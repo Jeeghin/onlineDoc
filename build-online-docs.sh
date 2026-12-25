@@ -51,6 +51,7 @@ vtool -set-build-version macos "$MINIMUM" "$SDK" -replace \
 mv "$APP/Contents/MacOS/$EXECUTABLE_NAME.sdk" "$APP/Contents/MacOS/$EXECUTABLE_NAME"
 
 cp Search.sdef "$APP/Contents/Resources/"
+cp "Resources/cloud-doc-icon.svg" "$APP/Contents/Resources/"
 # Simplified Chinese interface strings (Search-CN) and localized bundle metadata.
 for LOC in zh-Hans; do
   if [ -d "Resources/$LOC.lproj" ]; then

@@ -61,16 +61,21 @@ struct AboutView: View {
                 .foregroundStyle(Palette.muted)
                 .textSelection(.enabled)
                 .padding(.top, 3)
+            Text(verbatim: UpstreamFork.note)
+                .font(.system(size: 10.5))
+                .foregroundStyle(Palette.muted)
+                .textSelection(.enabled)
+                .padding(.top, 2)
             // The site, as a link: a web search for "Search" no longer
             // finds it first.
             Button { Links.openWebsite() } label: {
-                Text(verbatim: Links.website.host() ?? "searchbrowser.app")
+                Text(verbatim: "GitHub 仓库")
                     .font(.system(size: 11))
                     .underline()
                     .foregroundStyle(Palette.muted)
             }
             .buttonStyle(.plain)
-            .help("Open searchbrowser.app in a tab")
+            .help("在标签页中打开 GitHub 仓库")
             .padding(.top, 3)
             if WhatsNew.current != nil {
                 Pill(BrowserLocalization.text("What's New"), action: whatsNew)
@@ -91,13 +96,36 @@ struct AboutView: View {
         .background(Palette.ground)
     }
 
-    /// As the standard panel writes it: "Version 1.0.18 (202611221830)".
+    /// "版本 0.1（构建号）".
     static var versionLine: String {
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""
-        return build.isEmpty ? "Version \(Updater.version)" : "Version \(Updater.version) (\(build))"
+        return build.isEmpty ? "版本 \(Updater.version)" : "版本 \(Updater.version)（\(build)）"
     }
 
     static var copyright: String {
         Bundle.main.infoDictionary?["NSHumanReadableCopyright"] as? String ?? "© Office Commun · 云文档"
+    }
+}
+
+
+/// The fork's own mark, from `Resources/cloud-doc-icon.svg`. Falls back to
+/// the app icon for development builds where the SVG wasn't copied in.
+struct ForkBrandIcon: View {
+    var size: CGFloat = 34
+
+    var body: some View {
+        Group {
+            if let url = Bundle.main.url(forResource: "cloud-doc-icon", withExtension: "svg"),
+               let image = NSImage(contentsOf: url) {
+                Image(nsImage: image)
+                    .resizable()
+                    .interpolation(.high)
+            } else {
+                Image(nsImage: NSApp.applicationIconImage)
+                    .resizable()
+            }
+        }
+        .aspectRatio(contentMode: .fit)
+        .frame(width: size, height: size)
     }
 }

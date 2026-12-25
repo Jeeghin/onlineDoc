@@ -4348,8 +4348,10 @@ final class Browser: NSObject, ObservableObject {
             } else if prefs.agentsRefused {
                 announce(BrowserLocalization.text("“Let coding agents use 云文档” was turned on outside Settings, and stays off"))
             }
-            welcoming = !prefs.welcomed
-            newsShowing = WhatsNew.due(prefs: prefs, welcoming: welcoming)
+            // 云文档 opens straight into the browser: no first-run welcome
+            // and no release-notes card on launch.
+            welcoming = false
+            newsShowing = false
             // Once a day, quietly: is there a newer one?
             Updater.shared.checkIfDue { [weak self] line in self?.announce(line) }
             // With your other Macs, if that is on (see Sync.swift).

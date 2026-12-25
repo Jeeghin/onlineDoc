@@ -626,6 +626,7 @@ extension Store {
     static let settings: UserDefaults = {
         guard testing else {
             carryOver(into: .standard)
+            ForkDefaults.seedIfNeeded(into: .standard, bundleID: Bundle.main.bundleIdentifier)
             return .standard
         }
         let suite = world == "test" ? "com.officecommun.search.test" : "com.officecommun.search.test.\(world ?? "")"

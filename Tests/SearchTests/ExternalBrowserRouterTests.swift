@@ -16,8 +16,8 @@ struct ExternalBrowserRouterTests {
         defer { defaults.removePersistentDomain(forName: suite) }
 
         #expect(router.enabled == true)
-        #expect(router.allowedDomains == ["feishu.cn"])
-        #expect(router.browserBundleID == "com.microsoft.edgemac")
+        #expect(router.allowedDomains == ["feishu.cn", "mp.weixin.qq.com", "docs.qq.com", "gemini.google.com", "deepseek.com"])
+        #expect(router.browserBundleID == "com.apple.Safari")
 
         #expect(router.shouldRouteExternally(URL(string: "https://feishu.cn")!) == false)
         #expect(router.shouldRouteExternally(URL(string: "https://my.feishu.cn/drive/me/")!) == false)
@@ -28,6 +28,10 @@ struct ExternalBrowserRouterTests {
         #expect(router.shouldRouteExternally(URL(string: "https://not-feishu.cn")!) == true)
         #expect(router.shouldRouteExternally(URL(string: "https://evilfeishu.cn")!) == true)
         #expect(router.shouldRouteExternally(URL(string: "https://feishu.cn.evil.com/doc")!) == true)
+        #expect(router.shouldRouteExternally(URL(string: "https://mp.weixin.qq.com/s/abc")!) == false)
+        #expect(router.shouldRouteExternally(URL(string: "https://docs.qq.com/doc/xyz")!) == false)
+        #expect(router.shouldRouteExternally(URL(string: "https://gemini.google.com/app/1")!) == false)
+        #expect(router.shouldRouteExternally(URL(string: "https://chat.deepseek.com/")!) == false)
         #expect(router.shouldRouteExternally(URL(string: "https://github.com/driceroland/Search")!) == true)
     }
 
@@ -75,8 +79,8 @@ struct ExternalBrowserRouterTests {
             not a domain!
             docs.qq.com
         """)
-        #expect(added == 3)
-        #expect(router.allowedDomains == ["feishu.cn", "docs.qq.com", "kdocs.cn", "shimo.im"])
+        #expect(added == 2)
+        #expect(router.allowedDomains == ["feishu.cn", "mp.weixin.qq.com", "docs.qq.com", "gemini.google.com", "deepseek.com", "kdocs.cn", "shimo.im"])
 
         #expect(router.shouldRouteExternally(URL(string: "https://docs.qq.com/sheet/123")!) == false)
         #expect(router.shouldRouteExternally(URL(string: "https://sub.docs.qq.com/doc")!) == false)
@@ -103,7 +107,7 @@ struct ExternalBrowserRouterTests {
         let (router, defaults, suite) = makeRouter()
         defer { defaults.removePersistentDomain(forName: suite) }
 
-        router.addDomains(from: "docs.qq.com, notion.so")
+        router.addDomains(from: "notion.so")
         router.browserBundleID = "com.google.Chrome"
         router.routeManualInput = false
         let exported = try router.exportJSON()
@@ -111,7 +115,7 @@ struct ExternalBrowserRouterTests {
         let (other, otherDefaults, otherSuite) = makeRouter()
         defer { otherDefaults.removePersistentDomain(forName: otherSuite) }
         try other.importJSON(exported)
-        #expect(other.allowedDomains == ["feishu.cn", "docs.qq.com", "notion.so"])
+        #expect(other.allowedDomains == ["feishu.cn", "mp.weixin.qq.com", "docs.qq.com", "gemini.google.com", "deepseek.com", "notion.so"])
         #expect(other.browserBundleID == "com.google.Chrome")
         #expect(other.routeManualInput == false)
 
@@ -135,7 +139,7 @@ struct ExternalBrowserRouterTests {
         #expect(router.openExternally(webURL) == true)
         #expect(opened.count == 1)
         #expect(opened[0].0 == webURL)
-        #expect(opened[0].1 == "com.microsoft.edgemac")
+        #expect(opened[0].1 == "com.apple.Safari")
 
         #expect(router.openExternally(URL(string: "file:///etc/passwd")!) == false)
         #expect(opened.count == 1)
@@ -144,6 +148,6 @@ struct ExternalBrowserRouterTests {
         #expect(router.openExternally(htmlURL) == true)
         #expect(opened.count == 2)
         #expect(opened[1].0 == htmlURL)
-        #expect(opened[1].1 == "com.microsoft.edgemac")
+        #expect(opened[1].1 == "com.apple.Safari")
     }
 }

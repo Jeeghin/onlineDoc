@@ -641,8 +641,6 @@ struct SearchApp: App {
             CommandGroup(after: .appSettings) {
                 Button("Settings…") { browser.tuning = true }
                     .shortcut("app.settings")
-                Button("Welcome…") { browser.welcoming = true }
-                    .shortcut("app.welcome")
                 Button("Passwords…") { browser.managing = true }
                     .shortcut("app.passwords")
             }

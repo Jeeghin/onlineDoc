@@ -1843,15 +1843,12 @@ struct SettingsPanel: View {
 
     private var aboutHeader: some View {
         HStack(spacing: 14) {
-            Logomark()
-                .fill(Palette.ink, style: FillStyle(eoFill: true))
-                .aspectRatio(Logomark.canvas.width / Logomark.canvas.height, contentMode: .fit)
-                .frame(height: 34)
+            ForkBrandIcon(size: 34)
             VStack(alignment: .leading, spacing: 3) {
                 Text(verbatim: "云文档")
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(Palette.ink)
-                Text(BrowserLocalization.format("by Office Commun · version %1$@", "\(Updater.version)"))
+                Text(verbatim: "版本 \(Updater.version) · \(UpstreamFork.note)")
                     .font(.system(size: 12))
                     .foregroundStyle(Palette.muted)
             }
@@ -1870,6 +1867,9 @@ struct SettingsPanel: View {
     }
 
     private var versionDetail: String {
+        if !ForkIdentity.updatesEnabled {
+            return "社区分支，不连接上游更新服务"
+        }
         switch updater.stage {
         case .none:
             return updater.lastChecked.map { BrowserLocalization.format("Checked %1$@, every hour on its own", "\($0.formatted(.relative(presentation: .named)))") }
@@ -1887,23 +1887,25 @@ struct SettingsPanel: View {
 
     @ViewBuilder
     private var versionControl: some View {
-        switch updater.stage {
-        case .none:
-            Pill(updater.checking ? BrowserLocalization.text("Checking…") : BrowserLocalization.text("Check now")) {
-                updater.check { found in
-                    if found == nil { browser.announce(BrowserLocalization.text("This is the latest one")) }
+        if ForkIdentity.updatesEnabled {
+            switch updater.stage {
+            case .none:
+                Pill(updater.checking ? BrowserLocalization.text("Checking…") : BrowserLocalization.text("Check now")) {
+                    updater.check { found in
+                        if found == nil { browser.announce(BrowserLocalization.text("This is the latest one")) }
+                    }
                 }
+                .disabled(updater.checking)
+            case .fetching:
+                Ring(size: 12)
+            case .ready:
+                Pill(BrowserLocalization.text("Relaunch now"), filled: true) { updater.relaunch() }
+            case .offered:
+                Pill(updater.fetchingDisk ? BrowserLocalization.text("Downloading…") : BrowserLocalization.text("Download"), filled: true) { updater.openDisk() }
+                    .disabled(updater.fetchingDisk)
+            case .waiting:
+                Pill(BrowserLocalization.text("Install"), filled: true) { updater.install() }
             }
-            .disabled(updater.checking)
-        case .fetching:
-            Ring(size: 12)
-        case .ready:
-            Pill(BrowserLocalization.text("Relaunch now"), filled: true) { updater.relaunch() }
-        case .offered:
-            Pill(updater.fetchingDisk ? BrowserLocalization.text("Downloading…") : BrowserLocalization.text("Download"), filled: true) { updater.openDisk() }
-                .disabled(updater.fetchingDisk)
-        case .waiting:
-            Pill(BrowserLocalization.text("Install"), filled: true) { updater.install() }
         }
     }
 }

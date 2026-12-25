@@ -5,8 +5,9 @@ import UniformTypeIdentifiers
 // External browser allowlist router for 「云文档」.
 //
 // Keeps navigation inside this app only for configured domains (default:
-// feishu.cn and all *.feishu.cn subdomains). Every other http/https link
-// is handed directly to the chosen external browser (default: Microsoft Edge)
+// feishu.cn, mp.weixin.qq.com and docs.qq.com with their subdomains). Every
+// other http/https link is handed directly to the chosen external browser
+// (default: Safari)
 // by explicit bundle identifier — never via bare NSWorkspace.shared.open(url),
 // which would loop back into this app if it is the system default browser.
 
@@ -19,9 +20,9 @@ final class ExternalBrowserRouter: ObservableObject {
     nonisolated static let browserBundleIDKey = "externalRouter.browserBundleID"
     nonisolated static let routeManualInputKey = "externalRouter.routeManualInput"
 
-    nonisolated static let defaultDomains = ["feishu.cn"]
-    nonisolated static let defaultBrowserBundleID = "com.microsoft.edgemac"
-    nonisolated static let defaultBrowserFallbackName = "Microsoft Edge"
+    nonisolated static let defaultDomains = ["feishu.cn", "mp.weixin.qq.com", "docs.qq.com", "gemini.google.com", "deepseek.com"]
+    nonisolated static let defaultBrowserBundleID = "com.apple.Safari"
+    nonisolated static let defaultBrowserFallbackName = "Safari"
 
     struct Config: Codable, Equatable {
         var version: Int = 1
@@ -291,10 +292,10 @@ final class ExternalBrowserRouter: ObservableObject {
             BrowserChoice(id: $0.id, name: $0.name, path: $0.path)
         }
 
-        // Ensure Microsoft Edge appears even if macOS LaunchServices didn't list it for any reason.
+        // Ensure the default browser appears even if LaunchServices didn't list it.
         if !choices.contains(where: { $0.id == defaultBrowserBundleID }),
-           let edgeURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: defaultBrowserBundleID) {
-            choices.append(BrowserChoice(id: defaultBrowserBundleID, name: defaultBrowserFallbackName, path: edgeURL))
+           let fallbackURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: defaultBrowserBundleID) {
+            choices.append(BrowserChoice(id: defaultBrowserBundleID, name: defaultBrowserFallbackName, path: fallbackURL))
         }
 
         return choices.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
@@ -475,7 +476,7 @@ struct ExternalBrowserRouterSettings: View {
                     Spacer()
                     Pill("恢复默认") {
                         router.resetToDefaults()
-                        statusText = "已恢复默认（仅 feishu.cn → Microsoft Edge）"
+                        statusText = "已恢复默认配置"
                     }
                 }
 
@@ -485,7 +486,7 @@ struct ExternalBrowserRouterSettings: View {
                         .foregroundStyle(Palette.muted)
                 }
 
-                Text("说明：仅匹配 http/https 主框架跳转，会自动忽略图片/脚本等子资源；feishu.cn 会同时匹配 my.feishu.cn，但不会误匹配 not-feishu.cn 或 feishu.cn.evil.com。")
+                Text("说明：仅匹配 http/https 主框架跳转，会自动忽略图片/脚本等子资源；feishu.cn 会同时匹配 my.feishu.cn，但不会误匹配 not-feishu.cn 或 feishu.cn.evil.com。本地 HTML 文件也会交给外部浏览器打开。")
                     .font(.system(size: 11))
                     .foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
