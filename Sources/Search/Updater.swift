@@ -134,6 +134,7 @@ final class Updater: ObservableObject {
     func checkIfDue(then say: @escaping (String) -> Void) {
         self.say = say
         Swap.sweep()
+        guard ForkIdentity.updatesEnabled else { return }
         // And again every hour for as long as the app is up — a browser that
         // is left open for a week would otherwise never look.
         if clock == nil {
@@ -180,6 +181,11 @@ final class Updater: ObservableObject {
     /// names, or nil when this is the latest; what becomes of it after that
     /// is said through the line handed to `checkIfDue`.
     func check(byHand: Bool = false, then done: @escaping (Release?) -> Void) {
+        guard ForkIdentity.updatesEnabled else {
+            if byHand { say?("社区分支不连接上游更新服务，请从 GitHub Releases 获取新版本。") }
+            done(nil)
+            return
+        }
         guard !checking else { return }
         checking = true
         Task { [weak self] in

@@ -717,6 +717,14 @@ final class Links: NSObject, NSApplicationDelegate {
     /// Mail, that already knows what build this is. The person still reads
     /// it and presses send themselves — nothing here sends anything.
     static func writeFeedback() {
+        if ForkIdentity.isFork {
+            MainActor.assumeIsolated {
+                if Store.testing { Mail.seen.append("feedback: fork") ; return }
+                land(ForkIdentity.issues)
+                comeForward()
+            }
+            return
+        }
         var text = URLComponents()
         text.scheme = "mailto"
         text.path = "hello@searchbrowser.app"
@@ -745,7 +753,7 @@ final class Links: NSObject, NSApplicationDelegate {
     /// Search's own site, for Help › Search Website and the About window:
     /// with more people searching for "Search", a web search no longer
     /// brings it up first.
-    static let website = URL(string: "https://searchbrowser.app")!
+    static let website = ForkIdentity.repository
 
     /// The site in a tab of the window in front, as a link from another app.
     @MainActor

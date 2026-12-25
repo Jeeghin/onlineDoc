@@ -74,7 +74,9 @@ enum OptIn {
 
     /// Whether the card and the welcome offer the field: until an email has
     /// been given once.
-    static func offered(_ store: UserDefaults = Store.settings) -> Bool { !joined(store) }
+    static func offered(_ store: UserDefaults = Store.settings) -> Bool {
+        ForkIdentity.optInEnabled && !joined(store)
+    }
 
     /// The What's New card's "Get 云文档 for iPhone early" block, or the
     /// welcome's page with it, was put in front of this person once.
@@ -184,6 +186,10 @@ enum OptIn {
     /// failure waits for the person to press again.
     static func send(email: String, list: List, source: Source, base: URL = OptIn.base, session: URLSession = OptIn.session,
                      done: @escaping (Result<Void, Failure>) -> Void) {
+        guard ForkIdentity.optInEnabled else {
+            DispatchQueue.main.async { done(.failure(.unreachable)) }
+            return
+        }
         guard let email = cleaned(email) else { done(.failure(.notAnEmail)); return }
         let request = request(email: email, list: list, source: source, base: base)
         session.dataTask(with: request) { _, response, error in
