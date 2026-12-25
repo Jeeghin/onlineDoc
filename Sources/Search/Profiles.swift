@@ -340,8 +340,8 @@ struct ProfileBadge: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .help("Profile: \(name)")
-        .accessibilityLabel("Profile \(name)")
+        .help(BrowserLocalization.format("Profile: %1$@", "\(name)"))
+        .accessibilityLabel(BrowserLocalization.format("Profile %1$@", "\(name)"))
         .animation(Motion.quick, value: hovering)
     }
 }
@@ -399,10 +399,10 @@ enum ProfileMenu {
 
     /// Its name, then a window of its own.
     static func askNew() {
-        Ask.name("New Profile", detail: OneWindow.on
-                    ? "A separate set of spaces with its own sign-ins, history and bookmarks."
-                    : "A separate set of spaces with its own sign-ins, history and bookmarks, in a window of its own.",
-                 placeholder: "Work", confirm: "Create") { name in
+        Ask.name(BrowserLocalization.text("New Profile"), detail: OneWindow.on
+                    ? BrowserLocalization.text("A separate set of spaces with its own sign-ins, history and bookmarks.")
+                    : BrowserLocalization.text("A separate set of spaces with its own sign-ins, history and bookmarks, in a window of its own."),
+                 placeholder: BrowserLocalization.text("Work"), confirm: BrowserLocalization.text("Create")) { name in
             let made = Profiles.shared.add(named: name)
             Browsers.open(profile: made.id)
         }
@@ -438,8 +438,8 @@ struct OrderButtons: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            OrderButton(symbol: "chevron.up", label: "Move \(name) up", enabled: index > 0, step: -1, move: move)
-            OrderButton(symbol: "chevron.down", label: "Move \(name) down", enabled: index + 1 < count, step: 1, move: move)
+            OrderButton(symbol: "chevron.up", label: BrowserLocalization.format("Move %1$@ up", name), enabled: index > 0, step: -1, move: move)
+            OrderButton(symbol: "chevron.down", label: BrowserLocalization.format("Move %1$@ down", name), enabled: index + 1 < count, step: 1, move: move)
         }
     }
 }
@@ -491,8 +491,8 @@ struct ProfilesSettings: View {
 
     var body: some View {
         Card {
-            Line("Profiles", "Separate sets of spaces, each with its own sign-ins, history and bookmarks, in windows of their own. Passwords and settings are shared. Extensions can be kept separate.") {
-                Pill("New Profile…") { ProfileMenu.askNew() }
+            Line(BrowserLocalization.text("Profiles"), BrowserLocalization.text("Separate sets of spaces, each with its own sign-ins, history and bookmarks, in windows of their own. Passwords and settings are shared. Extensions can be kept separate.")) {
+                Pill(BrowserLocalization.text("New Profile…")) { ProfileMenu.askNew() }
             }
             ProfileList(browser: browser)
         }
@@ -513,17 +513,17 @@ struct ProfilesSettings: View {
                             Profiles.shared.move(profile.id, by: step)
                         }
                     }
-                    if !current { Pill("Open") { Browsers.open(profile: profile.id) } }
-                    Pill("Rename…") {
-                        Ask.name("Rename Profile", placeholder: profile.name, initial: profile.name, confirm: "Rename") {
+                    if !current { Pill(BrowserLocalization.text("Open")) { Browsers.open(profile: profile.id) } }
+                    Pill(BrowserLocalization.text("Rename…")) {
+                        Ask.name(BrowserLocalization.text("Rename Profile"), placeholder: profile.name, initial: profile.name, confirm: BrowserLocalization.text("Rename")) {
                             Profiles.shared.rename(profile.id, to: $0)
                         }
                     }
                     if !profile.isPersonal {
-                        Pill("Delete…", tint: .red) {
-                            Ask.sure("Delete “\(profile.name)”?",
-                                     detail: "Its windows close, its spaces go with their tabs and pins, and its cookies, sign-ins, history and bookmarks are erased from this Mac.",
-                                     confirm: "Delete", returnCancels: true) {
+                        Pill(BrowserLocalization.text("Delete…"), tint: .red) {
+                            Ask.sure(BrowserLocalization.format("Delete “%1$@”?", "\(profile.name)"),
+                                     detail: BrowserLocalization.text("Its windows close, its spaces go with their tabs and pins, and its cookies, sign-ins, history and bookmarks are erased from this Mac."),
+                                     confirm: BrowserLocalization.text("Delete"), returnCancels: true) {
                                 Profiles.shared.delete(profile.id)
                             }
                         }

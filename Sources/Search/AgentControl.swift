@@ -14,7 +14,7 @@ import WebKit
 // the repository is the client an agent runs.
 //
 // Each connection asks first. Its first line says who it is, and the window
-// shows "<name> wants to use Search" with Allow and Don't Allow; nothing
+// shows "<name> wants to use 云文档" with Allow and Don't Allow; nothing
 // else it sends is looked at until you answer, and only a mouse click in
 // that window answers. Allowed, it lasts as long as that connection does,
 // or until Stop (in the column's foot or the strip, on the row of the tab
@@ -408,12 +408,13 @@ enum AgentRules {
     /// What the question says was asked for: the space found, as Search
     /// names it; or the words the agent gave, for one that isn't there.
     @MainActor static func place(_ space: Space?, named: String, profile owner: String) -> String {
-        if let space {
-            let profile = Profiles.shared.profile(space.profileID).name
-            return "the space “\(space.name)”" + (Profiles.shared.several ? " of profile “\(profile)”" : "")
-        }
-        let of = owner.isEmpty ? "" : "profile “\(clientName(owner))”"
-        return named.isEmpty ? "the " + of : "the space “\(clientName(named))”" + (of.isEmpty ? "" : " of " + of)
+        let profile = space.map { Profiles.shared.profile($0.profileID).name } ?? clientName(owner)
+        let spaceName = space?.name ?? clientName(named)
+        let spaceLabel = BrowserLocalization.format("the space “%1$@”", spaceName)
+        let profileLabel = BrowserLocalization.format("profile “%1$@”", profile)
+        if spaceName.isEmpty { return BrowserLocalization.format("the profile “%1$@”", profile) }
+        let includeProfile = space == nil ? !owner.isEmpty : Profiles.shared.several
+        return includeProfile ? BrowserLocalization.format("%1$@ of %2$@", spaceLabel, profileLabel) : spaceLabel
     }
 }
 
@@ -508,8 +509,8 @@ final class AgentSession: ObservableObject, Identifiable {
 
     /// Why "Always allow" isn't offered, or nil when it is.
     var noAlways: String? {
-        guard AgentTrust.shared.usable else { return "this copy of Search has nowhere safe to keep it" }
-        guard let launcher else { return "Search couldn't tell which program started it" }
+        guard AgentTrust.shared.usable else { return "this copy of 云文档 has nowhere safe to keep it" }
+        guard let launcher else { return "云文档 couldn't tell which program started it" }
         return launcher.unrememberable
     }
 
@@ -700,7 +701,7 @@ final class AgentControl: ObservableObject {
         setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &quietly, socklen_t(MemoryLayout<Int32>.size))
         fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK)
         if Date() < quietUntil {
-            let refusal = AgentRefusal(code: "not_now", message: "Search was just told no, or stopped",
+            let refusal = AgentRefusal(code: "not_now", message: "云文档 was just told no, or stopped",
                                        hint: "Ask again in a few seconds, once.")
             Self.write(refusal.said, to: fd)
             close(fd)
@@ -708,7 +709,7 @@ final class AgentControl: ObservableObject {
             return
         }
         if sessions.count >= Self.mostAgents {
-            let refusal = AgentRefusal(code: "busy", message: "Too many agents are using Search",
+            let refusal = AgentRefusal(code: "busy", message: "Too many agents are using 云文档",
                                        hint: "Wait for one to finish.")
             Self.write(refusal.said, to: fd)
             close(fd)
@@ -891,8 +892,8 @@ final class AgentControl: ObservableObject {
         switch code {
         case "hello_first": return "Say hello first"
         case "said_hello": return "Already said"
-        case "not_allowed": return "You were not allowed to use Search"
-        default: return "Stopped in Search"
+        case "not_allowed": return "You were not allowed to use 云文档"
+        default: return "Stopped in 云文档"
         }
     }
 
@@ -915,7 +916,7 @@ final class AgentControl: ObservableObject {
             AgentTrust.shared.suspend(client: session.client, also: session.admittedBy)
             Self.log.notice("stopped: \(session.client, privacy: .public) is asked about again from now on")
         }
-        session.hello?(AgentRefusal(code: "stopped", message: "Stopped in Search").said)
+        session.hello?(AgentRefusal(code: "stopped", message: "Stopped in 云文档").said)
         session.hello = nil
         session.consent.end()
         // What was said last goes if the socket takes it now; nothing waits.
@@ -1083,7 +1084,7 @@ final class AgentControl: ObservableObject {
             pump(session)
             askNext()
         } else {
-            hello?(AgentRefusal(code: "not_allowed", message: "You were not allowed to use Search").said)
+            hello?(AgentRefusal(code: "not_allowed", message: "You were not allowed to use 云文档").said)
             // Nobody new for a few seconds, so the same program can't put
             // the question straight back up. Don't Allow All: every one
             // waiting its turn refused too, none of them asked on the way
@@ -1093,7 +1094,7 @@ final class AgentControl: ObservableObject {
                 let rest = sessions.filter { $0 !== session && $0.consent.state == .connected }
                 for other in rest { other.waiting = false }
                 for other in rest {
-                    other.hello?(AgentRefusal(code: "not_allowed", message: "You were not allowed to use Search").said)
+                    other.hello?(AgentRefusal(code: "not_allowed", message: "You were not allowed to use 云文档").said)
                     other.hello = nil
                     end(other, "not allowed, with the rest")
                 }
@@ -1214,7 +1215,7 @@ final class AgentControl: ObservableObject {
         // Folded away, icons only (no room for the line), or a page full screen.
         let bare = browser.folded || browser.prefs.iconColumn || browser.active.map { browser.fillsHere($0) } == true
         if bare {
-            browser.announce("\(session.client) was let in automatically — File › Stop Agent (⌃⌥⌘.) stops it")
+            browser.announce(BrowserLocalization.format("%1$@ was let in automatically — File › Stop Agent (⌃⌥⌘.) stops it", "\(session.client)"))
         }
     }
 
@@ -1245,7 +1246,7 @@ final class AgentControl: ObservableObject {
             // Said first, so the client knows to ask again when it next
             // needs Search, rather than taking it for Stop.
             say(["error": ["code": "idle", "message": "Let go after a while with nothing asked",
-                           "hint": "Connect again when you next need Search."]], to: session)
+                           "hint": "Connect again when you next need 云文档."]], to: session)
             end(session, "idle")
         }
     }
@@ -1340,7 +1341,7 @@ final class AgentControl: ObservableObject {
             session.browser = key.map { $0.privateWindow ? Browsers.regularWindow(profile: $0.profileID, foreground: true) : $0 }
                 ?? Browsers.primary
             guard session.browser != nil else {
-                refuse(AgentRefusal(code: "no_window", message: "Search has no window open"))
+                refuse(AgentRefusal(code: "no_window", message: "云文档 has no window open"))
                 end(session, "no window")
                 return
             }
@@ -1421,7 +1422,7 @@ final class AgentControl: ObservableObject {
                     throw AgentRefusal(code: "bad_key", message: "Not a key this can press",
                                        hint: "Enter, Tab, Escape, Backspace, an arrow, or one character, after shift+, alt+ or ctrl+. Never cmd.")
                 }
-                guard live(session) else { throw AgentRefusal(code: "stopped", message: "Stopped in Search") }
+                guard live(session) else { throw AgentRefusal(code: "stopped", message: "Stopped in 云文档") }
                 PageRoom.shared.house(tab)
                 let since = Date(), before = tab.address
                 PageHands.key(tab.web, code: key.code, characters: key.characters, flags: key.flags)
@@ -1436,7 +1437,7 @@ final class AgentControl: ObservableObject {
                 answer(["bye": true])
                 DispatchQueue.main.async { [weak self] in self?.end(session, "it said goodbye") }
             default:
-                throw AgentRefusal(code: "no_verb", message: "Search doesn't do “\(verb)” for an agent")
+                throw AgentRefusal(code: "no_verb", message: "云文档 doesn't do “\(verb)” for an agent")
             }
         } catch let refusal as AgentRefusal {
             refuse(refusal)
@@ -1447,7 +1448,7 @@ final class AgentControl: ObservableObject {
 
     private static let badAddress = AgentRefusal(
         code: "refused_address", message: "Only http and https addresses",
-        hint: "Search's own pages, Settings, extensions and files are not for agents."
+        hint: "云文档的 own pages, Settings, extensions and files are not for agents."
     )
 
     /// The tab a request's page handle names, if it may be used that way.
@@ -1497,7 +1498,7 @@ final class AgentControl: ObservableObject {
     private func page(_ tab: Tab, _ session: AgentSession, _ script: String,
                       _ done: @escaping (Result<[String: Any], AgentRefusal>) -> Void) {
         guard live(session) else {
-            done(.failure(AgentRefusal(code: "stopped", message: "Stopped in Search")))
+            done(.failure(AgentRefusal(code: "stopped", message: "Stopped in 云文档")))
             return
         }
         let web: WKWebView
@@ -1512,7 +1513,7 @@ final class AgentControl: ObservableObject {
         }
         web.evaluateJavaScript(script, in: nil, in: Web.world) { [weak self] result in
             guard let self, live(session) else {
-                done(.failure(AgentRefusal(code: "stopped", message: "Stopped in Search")))
+                done(.failure(AgentRefusal(code: "stopped", message: "Stopped in 云文档")))
                 return
             }
             switch result {
@@ -1583,7 +1584,7 @@ final class AgentControl: ObservableObject {
         func finish(late: Bool = false) {
             guard !answered else { return }
             answered = true
-            guard live(session) else { return answer(AgentRefusal(code: "stopped", message: "Stopped in Search").said) }
+            guard live(session) else { return answer(AgentRefusal(code: "stopped", message: "Stopped in 云文档").said) }
             var out = describe(tab, session)
             if late { out["timeout"] = true }
             answer(out)
@@ -1864,7 +1865,7 @@ final class AgentControl: ObservableObject {
             switch result {
             case .failure(let refusal): answer(refusal.said)
             case .success(let seen):
-                guard self.live(session) else { return answer(AgentRefusal(code: "stopped", message: "Stopped in Search").said) }
+                guard self.live(session) else { return answer(AgentRefusal(code: "stopped", message: "Stopped in 云文档").said) }
                 let since = Date()
                 guard let at = seen["at"] as? [Double], PageHands.click(tab.web, at: at) else {
                     answer(AgentRefusal(code: "not_clicked", message: "The page had nowhere to click").said)
@@ -1918,7 +1919,7 @@ final class AgentControl: ObservableObject {
                         SecureInput.resign(web)
                         SecureInput.scheduleRelease()
                     }
-                    return answer(AgentRefusal(code: "stopped", message: "Stopped in Search").said)
+                    return answer(AgentRefusal(code: "stopped", message: "Stopped in 云文档").said)
                 }
                 PageHands.type(text, into: web)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
@@ -2030,7 +2031,7 @@ final class AgentControl: ObservableObject {
             }
             guard self.live(session) else {
                 putBack()
-                return answer(AgentRefusal(code: "stopped", message: "Stopped in Search").said)
+                return answer(AgentRefusal(code: "stopped", message: "Stopped in 云文档").said)
             }
             PageHands.snapshot(tab.web, width: width) { taken in
                 putBack()

@@ -12,7 +12,7 @@ import IOKit
 // are SYNC.md, here and in the Search-iOS repository, followed to the
 // letter: change it there and here, or not at all.
 //
-//   - CloudKit container iCloud.com.officecommun.search, the private
+//   - CloudKit container iCloud.browser.search.orevx, the private
 //     database, one zone "Search", one record type "Item". CKSyncEngine.
 //   - A record's name says what it holds: device.<uuid> (one device's open
 //     tabs), pins.<space>, pinfolders.<space> (the folders a space's pinned
@@ -769,7 +769,7 @@ final class ICloudSync: ObservableObject {
         makeEngine: { owner, state in CloudKitEngine(owner: owner, state: state) }
     )
 
-    nonisolated static let containerID = "iCloud.com.officecommun.search"
+    nonisolated static let containerID = "iCloud.browser.search.orevx"
     nonisolated static let zoneName = "Search"
     nonisolated static let recordType = "Item"
     nonisolated static let onKey = "icloud.sync"
@@ -812,7 +812,7 @@ final class ICloudSync: ObservableObject {
         switch account {
         case .signedIn, .unknown: return nil
         case .signedOut: return "Sign in to iCloud in System Settings"
-        case .offForSearch: return "Turn on iCloud for Search in System Settings › Apple Account › iCloud"
+        case .offForSearch: return "Turn on iCloud for 云文档 in System Settings › Apple Account › iCloud"
         case .restricted: return "iCloud is restricted on this Mac"
         case .needsAttention: return "Your Apple Account needs attention in System Settings"
         case .unreachable: return "Couldn't reach iCloud. Trying again."
@@ -830,7 +830,7 @@ final class ICloudSync: ObservableObject {
     /// another profile's, whose tabs, pins and bookmarks don't sync.
     nonisolated static func profileLine(several: Bool, name: String, elsewhere: Bool) -> String? {
         guard several else { return nil }
-        return elsewhere ? "Syncs the \(name) profile · Switch to \(name) to sync" : "Syncs the \(name) profile"
+        return elsewhere ? BrowserLocalization.format("Syncs the %1$@ profile · Switch to %1$@ to sync", name) : BrowserLocalization.format("Syncs the %1$@ profile", name)
     }
 
     /// Turned on in Settings.
@@ -1813,7 +1813,7 @@ final class ICloudSync: ObservableObject {
         problem = nil
     }
 
-    static let deletedElsewhere = "Off: Search's data was deleted from iCloud, on another device. Turn on to start again"
+    static let deletedElsewhere = BrowserLocalization.text("Off: 云文档的 data was deleted from iCloud, on another device. Turn on to start again")
 
     /// Why it is off, when it turned itself off.
     var offReason: String? { on ? nil : defaults.string(forKey: ICloudSync.offKey) }
@@ -1869,7 +1869,7 @@ final class ICloudSync: ObservableObject {
         for (_, device) in devices {
             for page in device.tabs where page.title.lowercased().contains(words) || page.url.lowercased().contains(words) {
                 guard let url = URL(string: page.url) else { continue }
-                out.append(Suggestion(key: Address.editable(url), title: "On \(ICloudSync.title(device))", url: url, kind: .elsewhere))
+                out.append(Suggestion(key: Address.editable(url), title: BrowserLocalization.format("On %1$@", "\(ICloudSync.title(device))"), url: url, kind: .elsewhere))
                 if out.count == limit { return out }
             }
         }
@@ -1880,21 +1880,21 @@ final class ICloudSync: ObservableObject {
     func summary(otherwise: String) -> String {
         guard available else {
             // A signed build in a test run is a build that could: it says so.
-            return Store.testing && ICloudSync.entitled ? "Off in a test run" : "Needs a build of Search signed for iCloud"
+            return Store.testing && ICloudSync.entitled ? BrowserLocalization.text("Off in a test run") : BrowserLocalization.text("Needs a build of 云文档 signed for iCloud")
         }
         guard on else { return offReason ?? otherwise }
         if let bookmarkProblem { return bookmarkProblem }
         switch account {
-        case .unknown: return problem ?? "Checking iCloud…"
+        case .unknown: return problem ?? BrowserLocalization.text("Checking iCloud…")
         case .signedOut, .offForSearch, .restricted, .needsAttention, .unreachable:
-            return ICloudSync.line(account) ?? "Checking iCloud…"
+            return ICloudSync.line(account).map(BrowserLocalization.text) ?? BrowserLocalization.text("Checking iCloud…")
         case .signedIn:
-            if let problem { return "Signed in to iCloud · \(problem)" }
-            guard let lastSynced else { return "Signed in to iCloud · syncing…" }
+            if let problem { return BrowserLocalization.format("Signed in to iCloud · %1$@", "\(problem)") }
+            guard let lastSynced else { return BrowserLocalization.text("Signed in to iCloud · syncing…") }
             let when = RelativeDateTimeFormatter().localizedString(for: lastSynced, relativeTo: Date())
             let count = devices.count
             let with = count == 0 ? "" : count == 1 ? " · 1 other device" : " · \(count) other devices"
-            return "Signed in to iCloud · synced \(when)\(with)"
+            return BrowserLocalization.format("Signed in to iCloud · synced %1$@%2$@", "\(when)", "\(with)")
         }
     }
 
@@ -1923,10 +1923,10 @@ final class ICloudSync: ObservableObject {
     nonisolated static func say(_ error: Error) -> String {
         guard let error = error as? CKError else { return error.localizedDescription }
         switch error.code {
-        case .notAuthenticated: return "Sign in to iCloud in System Settings to sync"
-        case .quotaExceeded: return "Your iCloud is full"
+        case .notAuthenticated: return BrowserLocalization.text("Sign in to iCloud in System Settings to sync")
+        case .quotaExceeded: return BrowserLocalization.text("Your iCloud is full")
         case .limitExceeded: return "Too big for iCloud to take in one piece"
-        case .networkFailure, .networkUnavailable: return "Offline. Sync carries on when you're back"
+        case .networkFailure, .networkUnavailable: return BrowserLocalization.text("Offline. Sync carries on when you're back")
         default: return error.localizedDescription
         }
     }

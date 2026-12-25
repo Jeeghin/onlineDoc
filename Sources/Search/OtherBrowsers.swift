@@ -22,8 +22,7 @@ struct OtherBrowsers {
               url.host?.isEmpty == false, url.user == nil, url.password == nil else { return nil }
         var seen = Set<String>()
         let choices = installed().filter {
-            $0.id != Bundle.main.bundleIdentifier && !$0.id.hasPrefix("com.officecommun.search")
-                && seen.insert($0.id).inserted
+            $0.id != Bundle.main.bundleIdentifier && seen.insert($0.id).inserted
         }
         guard !choices.isEmpty else { return nil }
         self.url = url
@@ -31,12 +30,7 @@ struct OtherBrowsers {
     }
 
     static func installedApps() -> [App] {
-        let probe = URL(string: "https://example.com")!
-        return NSWorkspace.shared.urlsForApplications(toOpen: probe).compactMap { path in
-            guard let id = Bundle(url: path)?.bundleIdentifier else { return nil }
-            let name = FileManager.default.displayName(atPath: path.path).replacingOccurrences(of: ".app", with: "")
-            return App(id: id, name: name, path: path)
-        }
+        InstalledBrowsers.all().map { App(id: $0.id, name: $0.name, path: $0.path) }
     }
 
     private func open(_ app: App) {
@@ -49,7 +43,7 @@ struct OtherBrowsers {
     }
 
     var menu: some View {
-        Menu("Open in Another Browser") {
+        Menu(BrowserLocalization.text("Open in Another Browser")) {
             ForEach(apps) { app in
                 Button(app.name) { open(app) }
             }
@@ -57,7 +51,7 @@ struct OtherBrowsers {
     }
 
     var linkItem: NSMenuItem {
-        let item = NSMenuItem(title: "Open Link in Another Browser", action: nil, keyEquivalent: "")
+        let item = NSMenuItem(title: BrowserLocalization.text("Open Link in Another Browser"), action: nil, keyEquivalent: "")
         let menu = NSMenu()
         for app in apps {
             menu.addItem(Pick(app.name) { open(app) })

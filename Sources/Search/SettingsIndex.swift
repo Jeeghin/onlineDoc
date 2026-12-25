@@ -156,27 +156,32 @@ enum SettingsIndex {
     static let items: [SettingsItem] = ([
         // General
         .init(id: "general.default", group: "browser", icon: "link.badge.plus",
-              title: "Open links from other apps", detail: "Make Search the browser Mail, Slack and the rest send links to",
+              title: "Open links from other apps", detail: "Make 云文档 the browser Mail, Slack and the rest send links to",
               words: ["default browser"]),
+        .init(id: "external.router", group: "browser", icon: "arrow.up.right.square",
+              title: "白名单与外部浏览器", detail: "仅在「云文档」内打开白名单域名，其余链接跳转至 Edge 等外部浏览器",
+              more: "支持手动输入、剪贴板批量粘贴以及 JSON 导入/导出。例如填写 feishu.cn 会同时匹配 *.feishu.cn；未来可随时新增 docs.qq.com 等。",
+              keys: [ExternalBrowserRouter.enabledKey, ExternalBrowserRouter.domainsKey, ExternalBrowserRouter.browserBundleIDKey, ExternalBrowserRouter.routeManualInputKey],
+              words: ["whitelist", "allowlist", "external browser", "edge", "feishu", "lark", "tencent", "docs", "白名单", "飞书", "腾讯文档", "外部浏览器", "分流", "跳转", "导入", "导出"]),
         .init(id: "mail.webmail", group: "browser", icon: "envelope",
               title: "Email links open in", detail: "Write in Gmail or another webmail, in a tab, instead of your mail app",
-              more: "Email (mailto:) links clicked in a page open the webmail's new message in a tab beside it, with the address, subject and text filled in. From a private tab too, in an ordinary tab, where you're signed in. Links from other apps, and Send Feedback, go there once Search opens email links.",
+              more: "Email (mailto:) links clicked in a page open the webmail's new message in a tab beside it, with the address, subject and text filled in. From a private tab too, in an ordinary tab, where you're signed in. Links from other apps, and Send Feedback, go there once 云文档 opens email links.",
               keys: ["mail.webmail"], words: ["email", "mailto", "gmail", "mail", "outlook", "fastmail", "proton", "webmail", "compose"]),
         .init(id: "mail.default", group: "browser", icon: "envelope.badge",
-              title: "Make Search open email links", detail: "So links from other apps open your webmail too",
+              title: "Make 云文档 open email links", detail: "So links from other apps open your webmail too",
               more: "macOS asks you to confirm. Pick another app in Mail › Settings › General › Default email reader to undo it.",
               words: ["email", "mailto", "gmail", "mail", "default email", "handler"], parent: "mail.webmail"),
         .init(id: "general.import", group: "browser", icon: "square.and.arrow.down.on.square",
               title: "Bring things over", detail: "Bookmarks, history, passwords and extensions from another browser",
-              more: "From another browser on this Mac, or from a file it exported. You can also save and restore Search settings here.",
+              more: "From another browser on this Mac, or from a file it exported. You can also save and restore 云文档 settings here.",
               words: ["import", "backup", "chrome", "safari", "arc", "migrate"]),
         .init(id: "general.settingsFile", group: "browser", icon: "doc.badge.gearshape",
-              title: "Search settings", detail: "Save or restore layout, tab, privacy and ad blocking choices",
+              title: "云文档 settings", detail: "Save or restore layout, tab, privacy and ad blocking choices",
               more: "You can include custom filter rules and subscription addresses when exporting. Personal images, passwords, browsing history and shortcuts stay out of the file.",
               words: ["export settings", "import settings", "backup", "restore", "json", "preferences"], findOnly: true),
         .init(id: "general.exportSpaces", group: "browser", icon: "square.and.arrow.up.on.square",
               title: "Export spaces", detail: "Every space, its pins, folders and open tabs, to a file",
-              more: "A bookmarks file any browser imports, a folder per space with its pins and folders and its open tabs in a folder of their own; or Search's own spaces file, which keeps colours and icons and comes back in through Bring Things Over › File…. Also in File › Export Spaces….",
+              more: "A bookmarks file any browser imports, a folder per space with its pins and folders and its open tabs in a folder of their own; or 云文档的 own spaces file, which keeps colours and icons and comes back in through Bring Things Over › File…. Also in File › Export Spaces….",
               words: ["export", "backup", "spaces", "pins", "bookmarks", "html", "save", "leave", "moving"], findOnly: true),
         .init(id: "general.exportBookmarks", group: "browser", icon: "square.and.arrow.up",
               title: "Export bookmarks", detail: "A profile's bookmarks, to a file any browser imports",
@@ -184,21 +189,21 @@ enum SettingsIndex {
               words: ["export", "backup", "bookmarks", "html", "netscape", "save", "leave", "moving"], findOnly: true),
         .init(id: "icloud", group: "devices", icon: "icloud",
               title: "Sync with iCloud", detail: "Keeps tabs, pins, spaces and bookmarks the same on your iPhone and other Macs",
-              more: "Through your own iCloud, end to end encrypted: Search on your iPhone and your other Macs see this Mac's open tabs (under History and in the address field, as Tabs on Your Other Devices) and share its pins, spaces, bookmarks, search engine and look. Private tabs never go, nor your history, passwords, cookies or sign-ins. On for a new Search once you leave the welcome, where its switch is, so it can be turned off first; off for a Search you had before until you turn it on. Nothing leaves this Mac while it's off. The way to sync with your iPhone. With Sync Macs through a folder on as well, this Mac passes pins, spaces, bookmarks and settings between the two: your iPhone and a Mac on another iCloud account can share them through it.",
+              more: "Through your own iCloud, end to end encrypted: 云文档 on your iPhone and your other Macs see this Mac's open tabs (under History and in the address field, as Tabs on Your Other Devices) and share its pins, spaces, bookmarks, search engine and look. Private tabs never go, nor your history, passwords, cookies or sign-ins. On for a new 云文档 once you leave the welcome, where its switch is, so it can be turned off first; off for a 云文档 you had before until you turn it on. Nothing leaves this Mac while it's off. The way to sync with your iPhone. With Sync Macs through a folder on as well, this Mac passes pins, spaces, bookmarks and settings between the two: your iPhone and a Mac on another iCloud account can share them through it.",
               keys: ["icloud.sync"], words: ["restore bookmarks", "backup", "sync", "icloud", "iphone", "ios", "cloudkit", "other devices", "devices", "icloud tabs", "tabs on other devices", "handoff", "cloudkit sync", "iphone sync"]),
         .init(id: "icloud.erase", group: "devices", icon: "trash",
-              title: "Delete Search's data from iCloud", detail: "For every device. What is on each one stays, and sync turns off here",
+              title: "Delete 云文档的 data from iCloud", detail: "For every device. What is on each one stays, and sync turns off here",
               words: ["icloud", "delete", "erase", "remove", "sync"], parent: "icloud"),
         .init(id: "handoff", group: "devices", icon: "iphone.and.arrow.forward",
               title: "Handoff to your iPhone and iPad", detail: "The page in front comes up in their app switcher, as Safari's does",
-              more: "And at the end of the Dock on your other Macs. macOS carries the address to devices signed in to your Apple Account with Handoff on, in System Settings › General › AirDrop & Handoff on a Mac. Never a private tab or a space signed out of the others. Pages handed off from your iPhone open here when Search is your default browser.",
+              more: "And at the end of the Dock on your other Macs. macOS carries the address to devices signed in to your Apple Account with Handoff on, in System Settings › General › AirDrop & Handoff on a Mac. Never a private tab or a space signed out of the others. Pages handed off from your iPhone open here when 云文档 is your default browser.",
               keys: ["handoff"], words: ["handoff", "continuity", "iphone", "ipad", "devices", "app switcher", "multitasking"]),
         .init(id: "sync", group: "devices", icon: "folder.badge.gearshape",
               title: "Sync Macs through a folder", detail: "Keeps other Macs the same through a folder you choose. Macs only",
-              more: "The older way, from before Sync with iCloud: no iPhone and no open tabs, but no iCloud needed either, and every profile, not only Personal. Choose a folder your Macs share, in Dropbox or iCloud Drive for example, and turn this on with the same folder in Search on each Mac. Never your history, passwords, cookies, sign-ins or open tabs. No account and no server: only small files in that folder. With Sync with iCloud on as well, this Mac passes pins, spaces, bookmarks and settings between the two, so a Mac on another iCloud account reaches your iPhone through it (open tabs stay with iCloud).",
+              more: "The older way, from before Sync with iCloud: no iPhone and no open tabs, but no iCloud needed either, and every profile, not only Personal. Choose a folder your Macs share, in Dropbox or iCloud Drive for example, and turn this on with the same folder in 云文档 on each Mac. Never your history, passwords, cookies, sign-ins or open tabs. No account and no server: only small files in that folder. With Sync with iCloud on as well, this Mac passes pins, spaces, bookmarks and settings between the two, so a Mac on another iCloud account reaches your iPhone through it (open tabs stay with iCloud).",
               keys: ["sync.folder"], words: ["sync", "folder", "dropbox", "icloud drive", "other mac", "devices", "mac", "profiles", "legacy", "older"], advanced: true),
         .init(id: "quit.confirm", group: "browser", icon: "power",
-              title: "Confirm before quitting", detail: "Ask before ⌘Q or Quit Search closes the browser",
+              title: "Confirm before quitting", detail: "Ask before ⌘Q or Quit 云文档 closes the browser",
               keys: ["quit.confirm"], words: ["quit", "cmd q"], advanced: true),
         .init(id: "downloads.folder", group: "downloads", icon: "folder",
               title: "Save to", detail: "", keys: ["downloads"], words: ["download folder", "profile"]),
@@ -207,7 +212,7 @@ enum SettingsIndex {
               keys: ["downloads.ask"], within: "downloads.folder"),
         .init(id: "downloads.rememberFolder", group: "downloads", icon: "folder",
               title: "Remember the last download folder", detail: "Start each save sheet in the folder you last chose in this space",
-              more: "Search forgets the folder when it quits. Private downloads always start in the configured folder.",
+              more: "云文档 forgets the folder when it quits. Private downloads always start in the configured folder.",
               keys: ["downloads.rememberFolder"], words: ["save", "location", "directory"], within: "downloads.folder"),
         .init(id: "downloads.extras", group: "downloads", icon: "arrow.down.to.line",
               title: "Downloads and local files", detail: "Downloads button, screenshots and Markdown previews",
@@ -221,7 +226,7 @@ enum SettingsIndex {
               keys: ["downloads.button"], advanced: true, within: "downloads.extras"),
         .init(id: "downloads.screenshots", group: "downloads", icon: "camera.viewfinder",
               title: "Show screenshots in Downloads", detail: "Screenshots you take with ⇧⌘3, ⇧⌘4 or ⇧⌘5 appear in the list, ready to drag onto a page",
-              more: "Search watches the folder your Mac saves screenshots to (the Desktop, unless you chose another in ⇧⌘5 › Options) and lists each new one as it lands. Nothing already there is listed, the files stay where they are, and nothing leaves your Mac. macOS may ask once whether Search can see that folder.",
+              more: "云文档 watches the folder your Mac saves screenshots to (the Desktop, unless you chose another in ⇧⌘5 › Options) and lists each new one as it lands. Nothing already there is listed, the files stay where they are, and nothing leaves your Mac. macOS may ask once whether 云文档 can see that folder.",
               keys: [Screenshots.key],
               words: ["screenshot", "screen shot", "capture", "library", "arc", "desktop", "drag", "upload", "image"], advanced: true, within: "downloads.extras"),
         .init(id: "downloads.icons", group: "downloads", icon: "folder",
@@ -243,7 +248,7 @@ enum SettingsIndex {
         // Themes
         .init(id: "home.theme", group: "themes", icon: "photo.artframe",
               title: "Home background", detail: "Paint the blank tab: a colour, a gradient or your own picture",
-              more: "Off by default. Drawn once and kept, so it costs nothing while you browse, and only the blank tab shows it. A picture you choose is copied inside Search; nothing leaves your Mac.",
+              more: "Off by default. Drawn once and kept, so it costs nothing while you browse, and only the blank tab shows it. A picture you choose is copied inside 云文档; nothing leaves your Mac.",
               keys: ["home.theme", "home.theme.image", "home.tuning", "home.theme.behindSidebar"],
               words: ["themes", "wallpaper", "background", "gradient", "colour", "color", "solid", "new tab", "image", "picture", "photo", "sidebar", "behind", "tab bar", "translucent", "field", "upper", "transparency", "see-through"],
               kind: .wide),
@@ -257,7 +262,7 @@ enum SettingsIndex {
               more: "Sites with a dark look of their own already follow it. ⇧⌘D for the site you're on, ⌥⇧⌘D to pause everywhere.",
               keys: ["pages.dusk"], words: ["dark", "dusk", "night"], parent: "look"),
         .init(id: "inspector.colors", group: "theme", icon: "hammer",
-              title: "Web Inspector", detail: "Colours like Chrome's, and dark even when Search is light",
+              title: "Web Inspector", detail: "Colours like Chrome's, and dark even when 云文档 is light",
               kind: .wide, advanced: true),
         .init(id: "inspector.chrome", group: "theme", icon: "paintpalette",
               title: "Chrome's colors in the Web Inspector",
@@ -265,7 +270,7 @@ enum SettingsIndex {
               more: "Off, the inspector is left as it comes. The panels and the tools stay Web Inspector's.",
               keys: ["inspector.chrome"], words: ["devtools", "inspect", "console", "chrome"], advanced: true, within: "inspector.colors"),
         .init(id: "inspector.dark", group: "theme", icon: "moon.stars",
-              title: "Keep the Web Inspector dark", detail: "The tools stay dark while Search is light",
+              title: "Keep the Web Inspector dark", detail: "The tools stay dark while 云文档 is light",
               more: "Off, it follows Appearance. Chrome's colors, when they're on, follow this too.",
               keys: ["inspector.dark"], words: ["devtools", "inspect", "console", "dark"], advanced: true, within: "inspector.colors"),
         .init(id: "tabs.layout", group: "window", icon: "sidebar.left",
@@ -396,7 +401,7 @@ enum SettingsIndex {
               parent: "address.shown", advanced: true),
         .init(id: "scrollbars.fade", group: "window", icon: "scroll",
               title: "Fade scroll bars when scrolling stops", detail: "Thin bars over the page that come up only as it scrolls, even with a mouse",
-              more: "As macOS draws them with a trackpad, whatever System Settings › Appearance › Show scroll bars says. Off, Search follows that setting.",
+              more: "As macOS draws them with a trackpad, whatever System Settings › Appearance › Show scroll bars says. Off, 云文档 follows that setting.",
               keys: ["scrollbars.fade"], words: ["scroll bar", "scrollbar", "scrollbars", "overlay", "fade", "hide", "auto hide", "when scrolling"], advanced: true),
         .init(id: "window.glass", group: "window", icon: "square.on.square.intersection.dashed",
               title: "Glass", detail: "You see what is behind the window, blurred, through the tabs and the frame",
@@ -492,7 +497,7 @@ enum SettingsIndex {
               keys: ["sidebar.player"], words: ["media", "music", "now playing", "pause", "player", "sound", "audio"], kind: .note, findOnly: true),
         .init(id: SpotifyPlayer.settingKey, group: "window", icon: "music.note",
               title: "Spotify in the sidebar", detail: "The song playing in your Spotify app shows at the foot of the sidebar",
-              more: "Pause, play, skip or go back, or bring Spotify to the front from its row. macOS asks once whether Search may control Spotify; no Spotify account is connected. The Album art row loads the song's cover from Spotify's image server.",
+              more: "Pause, play, skip or go back, or bring Spotify to the front from its row. macOS asks once whether 云文档 may control Spotify; no Spotify account is connected. The Album art row loads the song's cover from Spotify's image server.",
               keys: [SpotifyPlayer.settingKey],
               words: ["spotify", "music", "now playing", "song", "track", "player", "pause", "play", "audio"], advanced: true, within: "window.column"),
         .init(id: SpotifyRowStyle.key, group: "window", icon: "rectangle.portrait",
@@ -549,7 +554,7 @@ enum SettingsIndex {
               keys: [SwipeGlide.snappyKey], words: ["spaces", "spring", "snappy", "faster", "animation", "motion", "arc", "switch", "click", "shortcut"], advanced: true, within: "motion.extras"),
         .init(id: "motion.instant", group: "motion", icon: "bolt",
               title: "Reduce animations", detail: "Switching tabs, spaces and panels happens at once, without sliding or fading",
-              more: "For Search alone, whatever Reduce Motion in System Settings says. The tab ⌘1–⌘9 picks is lit at once, and the page shows at once.",
+              more: "For 云文档 alone, whatever Reduce Motion in System Settings says. The tab ⌘1–⌘9 picks is lit at once, and the page shows at once.",
               keys: [Motion.instantKey], words: ["animations", "motion", "instant", "faster", "reduce motion", "transitions"], advanced: true, within: "motion.extras"),
 
         // Tabs
@@ -688,13 +693,13 @@ enum SettingsIndex {
               advanced: true, within: "tabs.marks"),
         .init(id: "tabs.keepAwakeRing", group: "tabbar", icon: "sun.max",
               title: "Ring kept-awake tabs in their icon's colours", detail: "A ring in the favicon's colours on a tab kept awake, while it holds its page",
-              more: "The ring follows Keep This Site Awake on a site's card. A kept-awake tab you're on keeps its open look without one; one put down or asleep has none. A letter pin or one of Search's own pages gets a grey ring. Shown on rows and pinned squares.",
+              more: "The ring follows Keep This Site Awake on a site's card. A kept-awake tab you're on keeps its open look without one; one put down or asleep has none. A letter pin or one of 云文档的 own pages gets a grey ring. Shown on rows and pinned squares.",
               keys: ["tabs.keepAwakeRing"],
               words: ["ring", "kept awake", "keep awake", "keep this site awake", "awake", "icon", "icon colours", "icon colors", "colour", "color", "pins", "pinned", "squares", "rows", "favicon", "border", "outline", "sleep", "standby"],
               advanced: true, within: "tabs.marks"),
         .init(id: "pins.colours", group: "memory", icon: "paintpalette",
               title: "Pinned squares in colour", detail: "Sleeping squares don't dim; the one you're on has a border in its icon's colours",
-              more: "As in Arc: the square you're on is solid (white in a light window, dark grey in a dark one), and its border carries the icon's colours where they sit in it. A black logo gives a black border and one on a white tile a light grey; a letter, or one of Search's own pages, gets grey. The squares at the top of the column only.",
+              more: "As in Arc: the square you're on is solid (white in a light window, dark grey in a dark one), and its border carries the icon's colours where they sit in it. A black logo gives a black border and one on a white tile a light grey; a letter, or one of 云文档的 own pages, gets grey. The squares at the top of the column only.",
               keys: ["pins.colours"],
               words: ["arc", "pins", "pinned", "squares", "favorites", "favourites", "ring", "border", "outline", "colour", "color", "dim", "fade", "faded", "grey", "gray", "sleeping", "favicon"],
               advanced: true, within: "tabs.marks"),
@@ -704,7 +709,7 @@ enum SettingsIndex {
               keys: ["tabs.memory"], words: ["ram", "process", "memory usage", "hover"], advanced: true, within: "tabs.marks"),
         .init(id: "tabs.close.after", group: "memory", icon: "timer",
               title: "Close tabs you leave alone", detail: "Pinned, named and grouped tabs stay. ⇧⌘T brings one back",
-              more: "Counted from when you last left the tab, while Search is quit too. Private tabs, sound, calls and anything typed stay.",
+              more: "Counted from when you last left the tab, while 云文档 is quit too. Private tabs, sound, calls and anything typed stay.",
               keys: ["tabs.close.after"], words: ["auto close", "archive", "clean up"]),
         .init(id: "tabs.shortcuts", group: "tabbar", icon: "command",
               title: "Show tab numbers while ⌘ is held", detail: "Which tab each ⌘1–9 selects; with a button per space, ⌃ numbers the spaces",
@@ -789,8 +794,8 @@ enum SettingsIndex {
               title: "Site shortcuts", detail: "A word before your search sends it to that site: \"yt cats\"",
               keys: ["search.keywords"], words: ["keyword", "bang"]),
         .init(id: "links.little", group: "links", icon: "rectangle.on.rectangle",
-              title: "Open links from other apps in", detail: "A quick look, or a tab in Search",
-              more: "A small window closes with Escape or becomes a tab with Open in Search (⌘O). A tab opens in the space your browser window shows. Space routing, the space chooser and reuse of open tabs still apply.",
+              title: "Open links from other apps in", detail: "A quick look, or a tab in 云文档",
+              more: "A small window closes with Escape or becomes a tab with Open in 云文档 (⌘O). A tab opens in the space your browser window shows. Space routing, the space chooser and reuse of open tabs still apply.",
               keys: [Preferences.littleKey], words: ["little arc", "mini window", "external links", "browser tab", "last-used space"]),
         .init(id: "links.little.tabs", group: "links", icon: "arrow.right.square",
               title: "Go to a tab that has the page", detail: "A link from another app switches to that tab instead of opening the page again",
@@ -800,14 +805,14 @@ enum SettingsIndex {
               more: "A small switch in its corner makes an article light, dark or as the window is, kept for the next one.",
               keys: ["reader.follows"], words: ["reader", "dark"], kind: .note, findOnly: true),
         .init(id: "float.style", group: "video", icon: "pip",
-              title: "The floating video", detail: "Search's own window, or macOS's picture in picture",
-              more: "Search's window floats a video without a click and keeps its page alive in it. Picture in picture is the one Safari uses, with the system's controls.",
+              title: "The floating video", detail: "云文档的 own window, or macOS's picture in picture",
+              more: "云文档的 window floats a video without a click and keeps its page alive in it. Picture in picture is the one Safari uses, with the system's controls.",
               keys: ["float.style"], words: ["pip", "picture in picture", "mini player"]),
         .init(id: YouTubePiPSkip.key, group: "video", icon: "forward.end",
-              title: "Show YouTube’s Skip Ad in floating video", detail: "In Search’s window, when YouTube lets you skip the ad",
+              title: "Show YouTube’s Skip Ad in floating video", detail: "In 云文档的 window, when YouTube lets you skip the ad",
               keys: [YouTubePiPSkip.key], words: ["youtube", "ads", "skip", "picture in picture", "pip"], within: "float.style"),
         .init(id: "float.own", group: "video", icon: "pip.exit",
-              title: "Float the video on its own", detail: "A playing video comes out when you leave its tab, or Search",
+              title: "Float the video on its own", detail: "A playing video comes out when you leave its tab, or 云文档",
               more: "It goes back into its tab when you return, and stays put while its window is still in view on another screen. ⇧⌘P still floats one by hand. A Google Meet call has its own switch: Google Meet's own mini window.",
               keys: ["float.leave", "float.away"], words: ["pip", "picture in picture", "switch apps"], kind: .wide),
         .init(id: "float.minimize", group: "video", icon: "minus.circle",
@@ -815,7 +820,7 @@ enum SettingsIndex {
               keys: ["float.minimize"], words: ["minimize", "pip", "collapse", "small"], kind: .note, findOnly: true),
         .init(id: "meet.pip", group: "video", icon: "person.2.crop.square.stack",
               title: "Google Meet's own mini window", detail: "Leave a Meet call's tab and the call comes along in a small window, with Meet's buttons",
-              more: "As in Chrome: the call's tiles and Meet's own mute, camera and leave, in a corner over every app. It closes when you go back to the call, or with Meet's own back-to-tab button. Meet is told Search is Chrome, which it asks for.",
+              more: "As in Chrome: the call's tiles and Meet's own mute, camera and leave, in a corner over every app. It closes when you go back to the call, or with Meet's own back-to-tab button. Meet is told 云文档 is Chrome, which it asks for.",
               keys: ["meet.pip"], words: ["google meet", "meet", "picture in picture", "pip", "mini window", "call", "video call", "document picture-in-picture"], kind: .note, findOnly: true),
         .init(id: "media.click", group: "video", icon: "play.slash",
               title: "Auto-play", detail: "Whether videos start by themselves, and with their sound",
@@ -866,14 +871,14 @@ enum SettingsIndex {
               keys: ["hiding.shapes"], words: ["hide elements", "move", "resize", "drag", "size", "position", "zap", "arc", "boost"], advanced: true, within: "pages.extras"),
         .init(id: "sites.scripts", group: "pages", icon: "chevron.left.forwardslash.chevron.right",
               title: "Run your own page scripts", detail: "JavaScript files in your Scripts folder that declare where to run",
-              more: "Off by default. Put .js files with a @match header in Application Support/Search/Scripts. Scripts never run in private tabs or on Search's own pages.",
+              more: "Off by default. Put .js files with a @match header in Application Support/云文档/Scripts. Scripts never run in private tabs or on 云文档的 own pages.",
               keys: ["sites.scripts"], words: ["userscript", "user script", "user scripts", "greasemonkey", "tampermonkey", "violentmonkey", "javascript", "js", "script", "scripts", "match", "inject", "custom script"], kind: .wide, advanced: true, within: "pages.extras"),
         .init(id: "find.center", group: "pages", icon: "magnifyingglass",
               title: "Center matches when finding", detail: "⌘F scrolls off-screen matches to the middle and marks the current one in a yellow bubble",
               keys: ["find.center"], words: ["find", "cmd f", "center", "middle", "scroll", "animation"], advanced: true, within: "pages.extras"),
         .init(id: "sites.styles", group: "pages", icon: "paintbrush",
               title: "Your own style for a site", detail: "Change how a site looks with rules of your own: View › Edit Site Style…",
-              more: "Applied as you type, to every page of that site, as Arc's Boosts. CSS only: Search never runs script you write in a page. Off, every style is kept but none is worn.",
+              more: "Applied as you type, to every page of that site, as Arc's Boosts. CSS only: 云文档 never runs script you write in a page. Off, every style is kept but none is worn.",
               keys: ["sites.styles"], words: ["boost", "boosts", "css", "style", "stylesheet", "customize", "custom css", "arc", "theme"], findOnly: true),
         .init(id: "pages.120", group: "pages", icon: "speedometer",
               title: "Pages at 120 Hz", detail: "Smoother scrolling on screens that can. On power spares the battery",
@@ -936,16 +941,16 @@ enum SettingsIndex {
               keys: [Preferences.spreadDoorKey],
               words: ["spaces", "all", "overview", "expand", "side by side", "columns", "panels", "spread", "footer", "bottom"], advanced: true, within: "spaces.extras"),
         .init(id: "spaces.spreadPages", group: "spaces", icon: "sidebar.left",
-              title: "Search's own pages beside the spaces", detail: "Bookmarks, Downloads, Settings, History and Archive in the panels' place",
+              title: "云文档的 own pages beside the spaces", detail: "Bookmarks, Downloads, Settings, History and Archive in the panels' place",
               more: "⌘, ⇧⌘J, History, Archived Tabs and the bookmarks list come up there too while the spaces are out, rather than in a tab behind them. Spaces brings the panels back.",
               keys: [Preferences.spreadPagesKey],
               words: ["spaces", "side by side", "tray", "bookmarks", "downloads", "settings", "history", "archive", "panel", "spread"], advanced: true, within: "spaces.extras"),
         .init(id: "profiles", group: "spaces", icon: "person.2",
               title: "Profiles", detail: "Spaces with their own sign-ins, history and bookmarks",
-              more: "In windows of their own, unless Profiles in one window is on. Passwords and settings are shared. Separating extensions takes effect after you restart Search. Existing extensions stay in the first profile. The arrows beside each profile change their order, which the numbered shortcuts follow.",
+              more: "In windows of their own, unless Profiles in one window is on. Passwords and settings are shared. Separating extensions takes effect after you restart 云文档. Existing extensions stay in the first profile. The arrows beside each profile change their order, which the numbered shortcuts follow.",
               words: ["profile", "accounts", "work", "personal", "reorder", "order", "shortcuts", "rename", "delete", "remove", "manage"], kind: .action),
         .init(id: "profiles.extensions", group: "spaces", icon: "puzzlepiece.extension",
-              title: "Separate extensions by profile", detail: "Each profile has its own extensions and their data after you restart Search",
+              title: "Separate extensions by profile", detail: "Each profile has its own extensions and their data after you restart 云文档",
               more: "Your current extensions stay in your first profile. Add the ones you want in each other profile in Settings › Extensions. Turn this off and restart to share the first profile’s extensions again. The other profiles keep their data.",
               keys: ["profiles.extensions"], words: ["profiles", "extensions", "password manager", "work", "personal"], parent: "profiles", within: "profiles"),
         .init(id: "profiles.oneWindow", group: "spaces", icon: "macwindow",
@@ -971,7 +976,7 @@ enum SettingsIndex {
               keys: ["pins.sameTab"], words: ["shared pins", "video", "playback", "scroll"], advanced: true, within: "spaces.extras"),
         .init(id: "pins.keep", group: "pins", icon: "pin.circle",
               title: "Pins keep their site", detail: "Links elsewhere open over the pin, and ⌘W takes it back home",
-              more: "As in Arc and Safari: a link from a pin to another site opens in a peek over it, and a pin closed with ⌘W, or left open when Search quits, comes back at the page it was pinned at. With Links from pinned tabs open in a new tab on, those links open as tabs instead of peeks.",
+              more: "As in Arc and Safari: a link from a pin to another site opens in a peek over it, and a pin closed with ⌘W, or left open when 云文档 quits, comes back at the page it was pinned at. With Links from pinned tabs open in a new tab on, those links open as tabs instead of peeks.",
               keys: ["pins.home", "pins.peek"], words: ["pinned tabs", "go home", "reset pin"], kind: .note, findOnly: true),
         .init(id: "pins.list", group: "pins", icon: "list.bullet.rectangle",
               title: "Pinned rows", detail: "Pins as rows under the squares, and Clear over the rest",
@@ -1011,7 +1016,7 @@ enum SettingsIndex {
               advanced: true, within: "pins.folderPeek"),
         .init(id: "pins.folderKeepsOpen", group: "pins", icon: "eye",
               title: "Open pins stay under a folded folder", detail: "Its pages you have open stay listed under its heading, as in Arc, until ⌘W",
-              more: "A folded pin folder keeps listing, under its heading, its own pins that are open, and those Search put to sleep after a while or that you put to sleep. One closed with ⌘W, or not opened since Search started, goes back in, still in the folder. Those in a folder inside it stay listed too, and live folders are left as they are. Off, only the page you are on shows under a folded folder.",
+              more: "A folded pin folder keeps listing, under its heading, its own pins that are open, and those 云文档 put to sleep after a while or that you put to sleep. One closed with ⌘W, or not opened since 云文档 started, goes back in, still in the folder. Those in a folder inside it stay listed too, and live folders are left as they are. Off, only the page you are on shows under a folded folder.",
               keys: ["pins.folderKeepsOpen"],
               words: ["arc", "folder", "folded", "collapsed", "open", "opened", "loaded", "awake", "visible", "keep", "pinned folder", "tabs"],
               advanced: true, within: "pins.folderPeek"),
@@ -1075,7 +1080,7 @@ enum SettingsIndex {
               title: "Show a note after updates", detail: "A short card the first time a new version opens",
               keys: [Preferences.updateNoteKey], words: ["update", "updates", "what's new", "whats new", "popup", "pop-up", "card", "release notes", "after update"]),
         .init(id: "start.fresh", group: "opening", icon: "sunrise",
-              title: "When Search opens", detail: "On a New Tab page, pins, groups and named tabs still come back; last time's others don't",
+              title: "When 云文档 opens", detail: "On a New Tab page, pins, groups and named tabs still come back; last time's others don't",
               keys: [Preferences.freshKey], words: ["restore", "session", "startup", "fresh window", "continue where you left off", "new tab page"]),
 
         // Spaces › Shared sign-ins: a line in the Spaces row, opening the
@@ -1097,12 +1102,12 @@ enum SettingsIndex {
               keys: ["passwords.fill"], words: ["autofill", "login"]),
         .init(id: "passwords.fill.prove", group: "passwords", icon: "touchid",
               title: "Ask for Touch ID before filling", detail: "Or your Mac's password, before a saved password goes into a page",
-              more: "Once you've said yes, Search doesn't ask again for a minute, until your Mac sleeps or locks. Apple Passwords and extensions ask in their own way.",
+              more: "Once you've said yes, 云文档 doesn't ask again for a minute, until your Mac sleeps or locks. Apple Passwords and extensions ask in their own way.",
               keys: ["passwords.fill.prove"], words: ["touch id", "authenticate", "autofill", "lock", "biometric", "fingerprint", "password", "secure"],
               parent: "passwords.fill"),
         .init(id: "passwords.messages", group: "passwords", icon: "message",
               title: "Offer codes from Messages", detail: "Choose a code suggested by macOS to fill a verification field",
-              more: "In regular tabs on HTTPS sites. Search doesn’t read your conversations. For SMS, the text must arrive in Messages on this Mac.",
+              more: "In regular tabs on HTTPS sites. 云文档 doesn’t read your conversations. For SMS, the text must arrive in Messages on this Mac.",
               keys: ["passwords.messages"], words: ["iMessage", "SMS", "OTP", "2FA", "autofill", "verification code"],
               within: "passwords.fill"),
         .init(id: "passkeys", group: "passwords", icon: "person.badge.key",
@@ -1110,7 +1115,7 @@ enum SettingsIndex {
               keys: ["passkeys"], words: ["webauthn", "touch id"]),
         .init(id: "passwords.apple", group: "apple", icon: "applelogo",
               title: "Passwords from Apple's Passwords app", detail: "Accounts and verification codes appear when Fill in sign-ins is on",
-              more: "Unofficial. Search talks to the helper Apple made for its Chrome extension, as that extension. Never in private tabs.",
+              more: "Unofficial. 云文档 talks to the helper Apple made for its Chrome extension, as that extension. Never in private tabs.",
               keys: ["passwords.apple"], words: ["icloud keychain", "apple"]),
         .init(id: "passwords.generate", group: "apple", icon: "key.fill",
               title: "Suggest strong passwords",
@@ -1119,14 +1124,14 @@ enum SettingsIndex {
               keys: ["passwords.generate"], words: ["generate password", "sign up", "icloud keychain"],
               within: "passwords.apple"),
         .init(id: "passwords.apple.keep", group: "apple", icon: "timer",
-              title: "Stay connected after Search quits", detail: "No new code when Search opens again or updates, until you disconnect",
-              more: "A small process of Search's own keeps Apple's helper running while Search is closed, and only Search can reach it. Disconnect or turning Apple Passwords off ends it. A restart of the Mac asks for the code again.",
+              title: "Stay connected after 云文档 quits", detail: "No new code when 云文档 opens again or updates, until you disconnect",
+              more: "A small process of 云文档的 own keeps Apple's helper running while 云文档 is closed, and only 云文档 can reach it. Disconnect or turning Apple Passwords off ends it. A restart of the Mac asks for the code again.",
               keys: ["passwords.apple.keep"], words: ["apple passwords", "code", "pairing", "relaunch", "restart", "keep"],
               within: "passwords.apple"),
         .init(id: "passwords.apple.save", group: "apple", icon: "square.and.arrow.down",
               title: "Save passwords to Apple Passwords",
               detail: "Offer to save or update accounts on HTTPS sites when connected",
-              more: "With Offer to save passwords on, Search asks before saving a new account or updating a matching password.",
+              more: "With Offer to save passwords on, 云文档 asks before saving a new account or updating a matching password.",
               keys: ["passwords.apple.save"], words: ["save password", "icloud keychain", "destination"],
               within: "passwords.apple"),
         .init(id: "contacts.fill", group: "forms", icon: "person.crop.rectangle",
@@ -1134,8 +1139,8 @@ enum SettingsIndex {
               more: "A click fills the rest of the form's empty boxes too. Only your own card is read, and macOS asks first.",
               keys: ["contacts.fill"], words: ["autofill", "address", "email", "phone", "name", "contacts", "me card"]),
         .init(id: "cards.fill", group: "forms", icon: "creditcard",
-              title: "Cards and addresses saved in Search", detail: "Under a checkout's card and address boxes, after Touch ID",
-              more: "Cards stay in this Mac's keychain, never synced, and their security code is never kept. Each fill asks for Touch ID or your Mac's password (a yes lasts a minute for that site). Only the card's own boxes get it, on the page or a known payment service's frame such as Stripe's. Never in private tabs. After a payment, Search offers to save the card you typed.",
+              title: "Cards and addresses saved in 云文档", detail: "Under a checkout's card and address boxes, after Touch ID",
+              more: "Cards stay in this Mac's keychain, never synced, and their security code is never kept. Each fill asks for Touch ID or your Mac's password (a yes lasts a minute for that site). Only the card's own boxes get it, on the page or a known payment service's frame such as Stripe's. Never in private tabs. After a payment, 云文档 offers to save the card you typed.",
               keys: ["cards.fill"], words: ["credit card", "debit card", "payment", "checkout", "autofill", "wallet", "visa", "mastercard", "address", "shipping", "billing"],
               within: "contacts.fill"),
 
@@ -1158,7 +1163,7 @@ enum SettingsIndex {
               keys: ["privacy.gpc"], words: ["gpc", "do not sell", "do not track", "dnt", "global privacy control"]),
         .init(id: "privacy.httpsFirst", group: "blocking", icon: "lock",
               title: "Try HTTPS first, and notice Wi-Fi sign-ins", detail: "Loads the secure version of a page when the site has one",
-              more: "HTTPS first: where a site hasn't HTTPS, the page loads as asked. Local addresses (localhost, .test, .local, IP addresses) are left as they are. Wi-Fi sign-in: with it on, Search checks (one request to captive.apple.com over http, one to 8.8.8.8 over https) only when the network changes or a page fails to load, then shows a bar offering the login page. Off, nothing runs.",
+              more: "HTTPS first: where a site hasn't HTTPS, the page loads as asked. Local addresses (localhost, .test, .local, IP addresses) are left as they are. Wi-Fi sign-in: with it on, 云文档 checks (one request to captive.apple.com over http, one to 8.8.8.8 over https) only when the network changes or a page fails to load, then shows a bar offering the login page. Off, nothing runs.",
               keys: ["privacy.httpsFirst", "network.captivePortal"], words: ["https", "https only", "https first", "secure", "upgrade", "http", "wifi", "wi-fi", "captive", "portal", "login", "sign in", "hotspot", "gateway"]),
         .init(id: "notifications.ask", group: "permissions", icon: "bell.badge",
               title: "Let sites ask to send notifications", detail: "Only a site you allow reaches your Mac's notifications",
@@ -1232,7 +1237,7 @@ enum SettingsIndex {
               keys: ["keys.escapeStops"], words: ["escape", "esc", "stop", "stop loading", "cancel", "loading", "safari", "keyboard"], advanced: true, within: "mouse.habits"),
         .init(id: "media.keepKeys", group: "mouse", icon: "playpause",
               title: "Keep media keys on a paused tab", detail: "The play key and AirPods stay on the tab you paused instead of handing back after 10 s",
-              more: "Off, Search hands the media keys back ten seconds after a pause in the background so another music app can take them. Turn this on if you listen in Search and pressing play would otherwise open Apple Music.",
+              more: "Off, 云文档 hands the media keys back ten seconds after a pause in the background so another music app can take them. Turn this on if you listen in 云文档 and pressing play would otherwise open Apple Music.",
               keys: ["media.keepKeys"], words: ["media keys", "play", "pause", "airpods", "now playing", "apple music", "youtube music", "spotify", "audio"], advanced: true, within: "mouse.habits"),
         .init(id: "swipe.taps", group: "mouse", icon: "hand.tap",
               title: "Trackpad taps on back and forward swipes", detail: "A tap when a swipe is far enough to go, a lighter one when it steps back",
@@ -1263,30 +1268,30 @@ enum SettingsIndex {
               keys: ["swipe.history"], words: ["gesture", "trackpad", "back"], kind: .note, findOnly: true),
         .init(id: "launcher.on", group: "anywhere", icon: "rectangle.and.text.magnifyingglass",
               title: "Open the address field from any app", detail: "A key of your own raises it over the app you're in, as Spotlight does",
-              more: "Return opens what you typed in a new tab of Search's window in front, or goes to the tab that already has it, and brings Search forward. Escape, a click outside or the key again puts it away and leaves you where you were. With a window of Search's in front, the key is left to the page: ⌘L is the field there.",
+              more: "Return opens what you typed in a new tab of 云文档的 window in front, or goes to the tab that already has it, and brings 云文档 forward. Escape, a click outside or the key again puts it away and leaves you where you were. With a window of 云文档的 in front, the key is left to the page: ⌘L is the field there.",
               keys: ["launcher.on", "launcher.key"],
               words: ["spotlight", "launcher", "global", "hotkey", "shortcut", "quick search", "raycast", "alfred", "anywhere"]),
         .init(id: "launcher.key", group: "anywhere", icon: "keyboard",
               title: "Key", detail: "Press it in any app to bring the address field up",
               keys: ["launcher.key"], words: ["hotkey", "global shortcut", "shift command space"], parent: "launcher.on"),
         .init(id: "launcher.inSearch", group: "anywhere", icon: "macwindow.on.rectangle",
-              title: "Also with Search in front", detail: "Your key brings the same field up over Search's window too",
-              more: "One key for the address field everywhere. Off, with a window of Search's in front the key is the page's, and ⌘L is the field there.",
+              title: "Also with 云文档 in front", detail: "Your key brings the same field up over 云文档的 window too",
+              more: "One key for the address field everywhere. Off, with a window of 云文档的 in front the key is the page's, and ⌘L is the field there.",
               keys: ["launcher.inSearch"], words: ["hotkey", "global shortcut", "search focused", "in front", "everywhere", "launcher", "spotlight"], within: "launcher.on"),
         .init(id: "launcher.little", group: "anywhere", icon: "macwindow",
-              title: "Open in a small window", detail: "Return opens the page in a small window over the app you're in, not in Search's window",
-              more: "As links from other apps can (Settings › Browsing › Links): a small window with the page and Open in Search, to read and close or to keep, off to the right of the screen. A page already open in a tab, picked from the list, still goes to its tab. With this on, the key brings the field up in Search too.",
+              title: "Open in a small window", detail: "Return opens the page in a small window over the app you're in, not in 云文档的 window",
+              more: "As links from other apps can (Settings › Browsing › Links): a small window with the page and Open in 云文档, to read and close or to keep, off to the right of the screen. A page already open in a tab, picked from the list, still goes to its tab. With this on, the key brings the field up in 云文档 too.",
               keys: ["launcher.little"], words: ["little arc", "little window", "small window", "quick look", "option command n"], parent: "launcher.on", within: "launcher.on"),
 
         // About
         .init(id: "updates.version", group: "updates", icon: "arrow.down.app",
               title: "Updates", detail: "Checked every hour on its own", words: ["version", "update"]),
         .init(id: "updates.auto", group: "updates", icon: "arrow.triangle.2.circlepath",
-              title: "Install updates on its own", detail: "Off, Search tells you and waits for Install",
+              title: "Install updates on its own", detail: "Off, 云文档 tells you and waits for Install",
               keys: [Updater.installKey], words: ["automatic updates"]),
         .init(id: "updates.notice", group: "updates", icon: "arrow.down.circle",
               title: "Show when an update is ready", detail: "\"Update ready\" and Restart at the foot of the column, or a pill by the tabs",
-              more: "Only while a new version is waiting. Its × or right-click › Hide puts it away until the next version; Restart is also in the Search menu.",
+              more: "Only while a new version is waiting. Its × or right-click › Hide puts it away until the next version; Restart is also in the 云文档 menu.",
               keys: [UpdateNotice.key], words: ["update ready", "restart to update", "update notice", "new version"], kind: .note, findOnly: true),
         .init(id: "about.feedback", group: "updates", icon: "envelope",
               title: "Found something wrong?", detail: "Opens a draft with the version already in it", words: ["bug", "feedback", "report"]),
@@ -1300,7 +1305,7 @@ enum SettingsIndex {
               keys: [OptIn.joinedKey],
               words: ["newsletter", "email", "mailing list", "subscribe", "news", "updates by email"], kind: .wide),
         .init(id: "news.iphone", group: "news", icon: "iphone",
-              title: "Search for iPhone beta", detail: "Ask for the iPhone beta, sent to your email",
+              title: "云文档 for iPhone beta", detail: "Ask for the iPhone beta, sent to your email",
               more: "Your email goes to searchbrowser.app with the word app-settings, for your beta access and now and then news about the beta. Every email has a link to stop them. This Mac remembers only that you asked, never the address.",
               keys: [OptIn.betaKey],
               words: ["iphone", "ios", "beta", "testflight", "mobile", "phone", "email"], kind: .wide),
@@ -1319,7 +1324,7 @@ enum SettingsIndex {
               words: ["developer mode", "dev mode", "localhost", "local", "127.0.0.1", "dev server", "full url", "full address",
                       "cache", "disable cache", "hard reload", "inspector", "devtools", "web developer"], advanced: true),
         .init(id: "bench", group: "developer", icon: "terminal",
-              title: "Let a script drive Search", detail: "Lets a program on this Mac control tabs of its own, for testing",
+              title: "Let a script drive 云文档", detail: "Lets a program on this Mac control tabs of its own, for testing",
               more: "Its tabs open beside yours with a flask on them. See ./bench.",
               keys: ["bench"], words: ["automation", "script", "developer", "socket"], advanced: true),
         // A line of the row above, not a row of its own (#2668).
@@ -1328,7 +1333,7 @@ enum SettingsIndex {
               more: "Only an http or https address, or about:blank, and only in a browser window's tabs: never a private tab or window, nor a small window. Each app still needs your permission in System Settings › Privacy & Security › Automation.",
               keys: ["scripting.setURL"], words: ["applescript", "automation", "script", "url", "focus", "block sites", "raycast"], advanced: true, within: "bench"),
         .init(id: "agents", group: "developer", icon: "cursorarrow.rays",
-              title: "Let coding agents use Search", detail: "Claude Code, Codex or Hermes can ask to browse in tabs of its own, while you watch",
+              title: "Let coding agents use 云文档", detail: "Claude Code, Codex or Hermes can ask to browse in tabs of its own, while you watch",
               more: "Each time one connects, the window asks you first, unless you ticked “Always allow” for it — offered only for Claude Code's own `claude`, signed by Anthropic; kept 30 days at most and 7 after its last use, never with your tabs, and asked again after you press Stop; forget it here. Nothing is drawn over the page: the tab it works in wears a small dot, and Stop is on the column's foot (or the tab strip) and in File › Stop Agent (⌃⌥⌘.) until it goes. It works in tabs of its own; your tabs it can read only if you tick “Let it see my open tabs”, and never uses. It never sees passwords, card numbers, one-time codes, private tabs, cookies or Settings, and can't download or choose files. It connects through a file on this Mac only, never the network: claude mcp add search -- /path/to/Search/search-mcp.",
               keys: ["agents"],
               words: ["agent", "ai", "claude", "claude code", "codex", "hermes", "mcp", "automation", "computer use", "developer"]),
@@ -1417,7 +1422,7 @@ enum SettingsIndex {
         return sought
             .filter { row in
                 zip(words, bytes).allSatisfy { word, bytes in
-                    word.count == 1 ? row.starts.contains(word.first!) : Self.holds(row.hay, bytes)
+                    word.utf8.count == 1 ? row.starts.contains(word.first!) : Self.holds(row.hay, bytes)
                 }
             }
             .map(\.item)
@@ -1445,9 +1450,10 @@ enum SettingsIndex {
             .map { item -> (item: SettingsItem, hay: String, starts: Set<Character>, rank: (Int, Int)) in
                 let page = pageOf[item.group] ?? .general
                 // A row under Advanced is found by that word too.
-                let hay = ([item.title, item.detail, item.more ?? "", group(item.group)?.title ?? "", page.title,
-                            item.advanced ? "advanced" : ""]
-                    + item.words + item.keys).joined(separator: " ").lowercased()
+                let labels = [item.title, item.detail, item.more ?? "", group(item.group)?.title ?? "", page.title,
+                            item.advanced ? "Advanced" : ""]
+                let terms = labels + item.words
+                let hay = (terms + terms.map(BrowserLocalization.text) + item.keys).joined(separator: " ").lowercased()
                 let starts = Set(hay.split { !$0.isLetter && !$0.isNumber }.compactMap(\.first))
                 return (item, hay, starts, (order.firstIndex(of: page) ?? 0, groupIndex[item.group] ?? 0))
             }
@@ -1562,13 +1568,13 @@ enum SettingsIndex {
         if item.id == "passwords.generate", let hint = strongPasswordHint(prefs) { return hint }
         // Not a `case … where`: its condition would hold for the last name only.
         if ["window.glass.dark", "window.glass.clear", "window.glass.grain"].contains(item.id), !prefs.glass {
-            return "Only with Glass on, in Appearance › Window"
+            return BrowserLocalization.text("Only with Glass on, in Appearance › Window")
         }
         if item.id == "extensions.atTop", !(prefs.addressLine && prefs.sidebar && !prefs.toolbar) {
             return "Only with Always show the address bar on and Address bar position set to Sidebar"
         }
         if item.id == SpotifyRowStyle.key, prefs.sidebar, !prefs.sideIcons, !prefs.showsSpotifyPlayer {
-            return "Turn on Spotify in the sidebar"
+            return BrowserLocalization.text("Turn on Spotify in the sidebar")
         }
         return needs(item)
     }
@@ -1577,53 +1583,53 @@ enum SettingsIndex {
     static func needs(_ item: SettingsItem) -> String {
         switch item.id {
         case "passwords.generate": return item.more ?? item.detail
-        case "pages.dusk": return "Only while Search isn't set to Light"
-        case "inspector.dark": return "Only while Search isn't set to Dark"
-        case "downloads.rememberFolder": return "Turn on Ask where to save each file in General › Downloads"
-        case YouTubePiPSkip.key: return "Choose Search’s window under Browsing › The floating video"
-        case "toolbar.left", "tabs.compact", "address.width", "window.top": return "Only with the tabs across the top"
-        case "bookmarks.extras": return "Only with the bookmarks bar shown"
-        case "tabs.click": return "Only with titles in the column or tabs across the top"
-        case "sidebar.roomy", "sidebar.doorsUp", "sidebar.foldButton", "sidebar.narrowIcons", "sidebar.arc": return "Only with titles in the column"
-        case "sidebar.narrowIcons.helm": return "Only with Narrow to icons on and back, forward or reload beside the tabs"
-        case "sidebar.evenHelm": return "Only with titles in the column and two or more of back, forward and reload in it"
-        case "sidebar.roomy.squares": return "Only with Roomier tabs on and titles in the column"
-        case "pins.corner", "pins.size": return "Only with titles in the column"
-        case "extensions.atAddress": return "Only with the address in the column"
-        case "extensions.atTop": return "Only with titles in the column, Buttons at the top off and the extensions button shown"
-        case "address.floatingOnCommand", "address.floatingOnClick": return "Only with Always show the address bar on"
-        case "tabs.livePages": return "Only with Same tabs in every window on"
-        case "address.paneToolbars": return "Only with Split View on and the address bar above the page"
-        case "address.panelBeside": return "Only with the address bar above the page"
-        case "address.panelToolbar": return "Only with A toolbar for the page beside the Side Panel on"
-        case "tabs.liquid": return LiquidTab.available ? "Only with titles in the column, or the tabs across the top" : "Liquid Glass needs macOS 26"
-        case "window.glass.style": return GlassStyle.liquidAvailable ? "Only with Glass on" : "Liquid Glass needs macOS 26"
-        case "window.glass.clear", "window.glass.grain": return "With spaces on, in the space's menu › Colour…"
-        case "sidebar.foldIcons", "sidebar.foldStays": return "Only with the column down a side and not hidden until the edge"
-        case "sidebar.icons.pills": return "Only with ⌘S makes the column icons only on"
-        case "layout.cardsFullScreen": return "Only with the tabs down a side and The page as a card on"
-        case "sidebar.floating": return "Only with the tabs down a side and Edge to edge"
-        case "icloud.erase": return "Only while Sync with iCloud is on"
-        case "tabs.clickKeepsName": return "Only with the address bar always shown, and titles in the column or tabs across the top"
-        case "tabs.clickRenames": return "Only with titles in the column or tabs across the top"
-        case "profiles.extensions": return "Needs macOS 15.4 or later and more than one profile"
-        case "profiles.oneWindow": return "Only with more than one profile"
-        case "spaces.links", "links.ask", "spaces.buttons", "spaces.spread", "spaces.wrap", "spaces.heading", "pins.sameTab", "signins.manage": return "Only with Spaces on"
-        case "spaces.dots", "spaces.plus": return "Only with One button per space on"
-        case "spaces.buttons.everyProfile": return "Only with One button per space and Profiles in one window on"
-        case "spaces.spreadPages": return "Only with Every space side by side on"
-        case "sidebar.player", "sidebar.spotify", SpotifyRowStyle.key: return "Only with titles in the sidebar"
-        case "tabs.frontBeside", "tabs.newAfterCurrent": return "Only with New tab position on After current"
-        case "newtab.recent", "newtab.arc": return "Only with the new tab in a floating field"
-        case "mail.default": return "Only with a webmail chosen for email links"
-        case "links.peek.stays", "links.peek.mission": return "Only when links or pins open peeks"
-        case "tabs.splitRow": return "Only with Drop a tab onto another to split them on"
-        case "launcher.key", "launcher.inSearch": return "Only with the address field from any app on"
-        case "bookmarks.side": return "Only with the bookmarks bar shown and the tabs down a side"
-        case "pins.folderPeek": return "Only with the tabs down a side or tab groups on"
-        case "pins.slash", "pins.listedTiles", "pins.folderKeepsOpen": return "Only with Pinned rows on"
-        case "fullscreen.keepsWindow": return "Only when Full screen in this window is off"
-        default: return "Only with the tabs down a side"
+        case "pages.dusk": return BrowserLocalization.text("Only while 云文档 isn't set to Light")
+        case "inspector.dark": return BrowserLocalization.text("Only while 云文档 isn't set to Dark")
+        case "downloads.rememberFolder": return BrowserLocalization.text("Turn on Ask where to save each file in General › Downloads")
+        case YouTubePiPSkip.key: return BrowserLocalization.text("Choose 云文档的 window under Browsing › The floating video")
+        case "toolbar.left", "tabs.compact", "address.width", "window.top": return BrowserLocalization.text("Only with the tabs across the top")
+        case "bookmarks.extras": return BrowserLocalization.text("Only with the bookmarks bar shown")
+        case "tabs.click": return BrowserLocalization.text("Only with titles in the column or tabs across the top")
+        case "sidebar.roomy", "sidebar.doorsUp", "sidebar.foldButton", "sidebar.narrowIcons", "sidebar.arc": return BrowserLocalization.text("Only with titles in the column")
+        case "sidebar.narrowIcons.helm": return BrowserLocalization.text("Only with Narrow to icons on and back, forward or reload beside the tabs")
+        case "sidebar.evenHelm": return BrowserLocalization.text("Only with titles in the column and two or more of back, forward and reload in it")
+        case "sidebar.roomy.squares": return BrowserLocalization.text("Only with Roomier tabs on and titles in the column")
+        case "pins.corner", "pins.size": return BrowserLocalization.text("Only with titles in the column")
+        case "extensions.atAddress": return BrowserLocalization.text("Only with the address in the column")
+        case "extensions.atTop": return BrowserLocalization.text("Only with titles in the column, Buttons at the top off and the extensions button shown")
+        case "address.floatingOnCommand", "address.floatingOnClick": return BrowserLocalization.text("Only with Always show the address bar on")
+        case "tabs.livePages": return BrowserLocalization.text("Only with Same tabs in every window on")
+        case "address.paneToolbars": return BrowserLocalization.text("Only with Split View on and the address bar above the page")
+        case "address.panelBeside": return BrowserLocalization.text("Only with the address bar above the page")
+        case "address.panelToolbar": return BrowserLocalization.text("Only with A toolbar for the page beside the Side Panel on")
+        case "tabs.liquid": return LiquidTab.available ? BrowserLocalization.text("Only with titles in the column, or the tabs across the top") : BrowserLocalization.text("Liquid Glass needs macOS 26")
+        case "window.glass.style": return GlassStyle.liquidAvailable ? BrowserLocalization.text("Only with Glass on") : BrowserLocalization.text("Liquid Glass needs macOS 26")
+        case "window.glass.clear", "window.glass.grain": return BrowserLocalization.text("With spaces on, in the space's menu › Colour…")
+        case "sidebar.foldIcons", "sidebar.foldStays": return BrowserLocalization.text("Only with the column down a side and not hidden until the edge")
+        case "sidebar.icons.pills": return BrowserLocalization.text("Only with ⌘S makes the column icons only on")
+        case "layout.cardsFullScreen": return BrowserLocalization.text("Only with the tabs down a side and The page as a card on")
+        case "sidebar.floating": return BrowserLocalization.text("Only with the tabs down a side and Edge to edge")
+        case "icloud.erase": return BrowserLocalization.text("Only while Sync with iCloud is on")
+        case "tabs.clickKeepsName": return BrowserLocalization.text("Only with the address bar always shown, and titles in the column or tabs across the top")
+        case "tabs.clickRenames": return BrowserLocalization.text("Only with titles in the column or tabs across the top")
+        case "profiles.extensions": return BrowserLocalization.text("Needs macOS 15.4 or later and more than one profile")
+        case "profiles.oneWindow": return BrowserLocalization.text("Only with more than one profile")
+        case "spaces.links", "links.ask", "spaces.buttons", "spaces.spread", "spaces.wrap", "spaces.heading", "pins.sameTab", "signins.manage": return BrowserLocalization.text("Only with Spaces on")
+        case "spaces.dots", "spaces.plus": return BrowserLocalization.text("Only with One button per space on")
+        case "spaces.buttons.everyProfile": return BrowserLocalization.text("Only with One button per space and Profiles in one window on")
+        case "spaces.spreadPages": return BrowserLocalization.text("Only with Every space side by side on")
+        case "sidebar.player", "sidebar.spotify", SpotifyRowStyle.key: return BrowserLocalization.text("Only with titles in the sidebar")
+        case "tabs.frontBeside", "tabs.newAfterCurrent": return BrowserLocalization.text("Only with New tab position on After current")
+        case "newtab.recent", "newtab.arc": return BrowserLocalization.text("Only with the new tab in a floating field")
+        case "mail.default": return BrowserLocalization.text("Only with a webmail chosen for email links")
+        case "links.peek.stays", "links.peek.mission": return BrowserLocalization.text("Only when links or pins open peeks")
+        case "tabs.splitRow": return BrowserLocalization.text("Only with Drop a tab onto another to split them on")
+        case "launcher.key", "launcher.inSearch": return BrowserLocalization.text("Only with the address field from any app on")
+        case "bookmarks.side": return BrowserLocalization.text("Only with the bookmarks bar shown and the tabs down a side")
+        case "pins.folderPeek": return BrowserLocalization.text("Only with the tabs down a side or tab groups on")
+        case "pins.slash", "pins.listedTiles", "pins.folderKeepsOpen": return BrowserLocalization.text("Only with Pinned rows on")
+        case "fullscreen.keepsWindow": return BrowserLocalization.text("Only when Full screen in this window is off")
+        default: return BrowserLocalization.text("Only with the tabs down a side")
         }
     }
 }
@@ -1639,10 +1645,10 @@ enum TabsLayout: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .top: return "Top"
-        case .left: return "Left"
-        case .right: return "Right"
-        case .icons: return "Icons only"
+        case .top: return BrowserLocalization.text("Top")
+        case .left: return BrowserLocalization.text("Left")
+        case .right: return BrowserLocalization.text("Right")
+        case .icons: return BrowserLocalization.text("Icons only")
         }
     }
 }
@@ -1651,11 +1657,15 @@ enum TabsLayout: String, CaseIterable, Identifiable {
 enum SleepChoice: String, CaseIterable, Identifiable {
     case never, later, normal, sooner
     var id: String { rawValue }
-    var title: String { self == .never ? "Never" : pace!.title }
+    var title: String { self == .never ? BrowserLocalization.text("Never") : pace!.title }
     var pace: SleepPace? { SleepPace(rawValue: rawValue) }
     var detail: String {
-        guard let pace else { return "Every tab keeps its page, however long you leave it." }
-        return pace.detail.replacingOccurrences(of: ".", with: "") + ", a tab rests and wakes when you go back to it."
+        guard let pace else { return BrowserLocalization.text("Every tab keeps its page, however long you leave it.") }
+        switch pace {
+        case .later: return BrowserLocalization.text("After two hours away, a tab rests and wakes when you go back to it.")
+        case .normal: return BrowserLocalization.text("After half an hour away, a tab rests and wakes when you go back to it.")
+        case .sooner: return BrowserLocalization.text("After ten minutes away, a tab rests and wakes when you go back to it.")
+        }
     }
 }
 
@@ -1665,9 +1675,9 @@ enum FloatOwn: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .never: return "Never"
-        case .tabs: return "Switching tabs"
-        case .tabsOrApps: return "Tabs or apps"
+        case .never: return BrowserLocalization.text("Never")
+        case .tabs: return BrowserLocalization.text("Switching tabs")
+        case .tabsOrApps: return BrowserLocalization.text("Tabs or apps")
         }
     }
 }
@@ -1690,7 +1700,7 @@ enum AutoplayChoice: String, CaseIterable, Identifiable {
 enum PeekChoice: String, CaseIterable, Identifiable {
     case off, shift, optionShift, optionCommand, middle
     var id: String { rawValue }
-    var title: String { self == .off ? "Off" : click!.title }
+    var title: String { self == .off ? BrowserLocalization.text("Off") : click!.title }
     var click: PeekClick? { PeekClick(rawValue: rawValue) }
 }
 
@@ -1794,7 +1804,7 @@ extension Preferences {
         if tabLife == .never { tabLife = .halfDay; changed.append("tabs close after 12 hours") }
         if floatOwn == .never { floatOwn = .tabs; changed.append("the video floats on its own") }
         if !swipeBackCloses { swipeBackCloses = true; changed.append("swipe back closes a link's tab") }
-        if !peeksLinks { peekChoice = .shift; changed.append("Shift-click peeks at a link") }
+        if !peeksLinks { peekChoice = .shift; changed.append(BrowserLocalization.text("Shift-click peeks at a link")) }
         return changed
     }
 
@@ -1847,7 +1857,7 @@ final class LikeArc: ObservableObject {
     func undoable(_ prefs: Preferences) -> Bool { before != nil && prefs.looksLikeArc }
 
     static func said(_ changed: [String]) -> String {
-        changed.isEmpty ? "Already set up like Arc" : "Turned on: " + changed.joined(separator: ", ")
+        changed.isEmpty ? BrowserLocalization.text("Already set up like Arc") : BrowserLocalization.text("Turned on: ") + changed.map(BrowserLocalization.text).joined(separator: ", ")
     }
 }
 

@@ -67,6 +67,27 @@ extension Browser {
         }
     }
 
+    /// A link handed to the external browser must not leave a blank tab
+    /// behind: a page's `window.open("")` that then points at a
+    /// non-allowlisted URL, or a link opened into a fresh tab just before
+    /// the router turns it away. Only a tab that has never shown a page
+    /// goes, and never the last tab of a normal window.
+    func closeRoutedTab(_ webView: WKWebView) {
+        DispatchQueue.main.async { [weak self, weak webView] in
+            guard let self, let webView else { return }
+            if let page = self.peekPage(of: webView) {
+                self.removePeekPage(page)
+                return
+            }
+            guard let tab = self.tab(for: webView),
+                  tab.committed == nil || tab.committed?.absoluteString == "about:blank",
+                  tab.pin == nil, !tab.agent, !tab.bench,
+                  self.tabs.contains(where: { $0 === tab }) else { return }
+            guard self.tabs.count > 1 || self.isPopup else { return }
+            self.dropLeftover(tab)
+        }
+    }
+
     private func dropLeftover(_ tab: Tab) {
         // A pop-up window is the one page it opened: it goes whole.
         if isPopup, tabs.count == 1 {

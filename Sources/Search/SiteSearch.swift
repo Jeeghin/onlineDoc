@@ -2,7 +2,7 @@ import Foundation
 
 // Search a site from the address field, as in Arc (Settings › General):
 // type the start of a site's name — "red", "yout", "chat" — and the list
-// offers "Search Reddit"; Tab puts the site in the field as a small chip,
+// offers "云文档 Reddit"; Tab puts the site in the field as a small chip,
 // and what is typed after it goes to that site's search. A short list of
 // popular sites comes built in; a site you have been to that says where its
 // search is (OpenSearch, as Chrome reads it) joins it by itself. Your own

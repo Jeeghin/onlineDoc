@@ -298,7 +298,7 @@ struct TabBar: View {
                             )
                     }
                     .buttonStyle(.plain)
-                    .shortcutHelp("New Tab", "file.newTab")
+                    .shortcutHelp(BrowserLocalization.text("New Tab"), "file.newTab")
                     .onHover { plussed = $0 }
                     .opacity(nearby ? 1 : 0)
                     .scaleEffect(nearby ? 1 : 0.7, anchor: .leading)
@@ -910,7 +910,7 @@ struct Helm: View {
             Helm.stack(vertical, spread: spread) {
                 // Each can be hidden in Settings › Appearance (idea 815).
                 if !browser.prefs.hidesBack {
-                    Door(icon: "chevron.left", help: "Back", shortcut: "tabs.back", held: { Rewind.menu(tab, back: true, in: browser) }) {
+                    Door(icon: "chevron.left", help: BrowserLocalization.text("Back"), shortcut: "tabs.back", held: { Rewind.menu(tab, back: true, in: browser) }) {
                         front()
                         browser.backClick(from: tab)
                     }
@@ -926,7 +926,7 @@ struct Helm: View {
                     .opacity(back ? 1 : Helm.dimmed)
                 }
                 if !browser.prefs.hidesForward {
-                    Door(icon: "chevron.right", help: "Forward", shortcut: "tabs.forward", held: { Rewind.menu(tab, back: false, in: browser) }) {
+                    Door(icon: "chevron.right", help: BrowserLocalization.text("Forward"), shortcut: "tabs.forward", held: { Rewind.menu(tab, back: false, in: browser) }) {
                         front()
                         browser.forwardClick(from: tab)
                     }
@@ -947,7 +947,7 @@ struct Helm: View {
                     Door(
                         icon: nav.loading ? "xmark" : "arrow.clockwise",
                         // Stop's ⌘. is the Mac's own, not one of Settings › Shortcuts.
-                        help: nav.loading ? "Stop   ⌘." : "Reload",
+                        help: nav.loading ? BrowserLocalization.text("Stop   ⌘.") : BrowserLocalization.text("Reload"),
                         shortcut: nav.loading ? nil : "view.reload"
                     ) {
                         front()
@@ -958,13 +958,13 @@ struct Helm: View {
                     // ⌥⌘R has no button. Nothing to offer while the door is Stop.
                     .contextMenu {
                         if !nav.loading && enabled {
-                            Button("Reload Page") { front(); browser.reload() }
+                            Button(BrowserLocalization.text("Reload Page")) { front(); browser.reload() }
                                 .shortcut("view.reload")
                         }
                         if !nav.loading && tab.isWeb {
-                            Button("Reload Page From Origin") { front(); browser.reload(fromOrigin: true) }
+                            Button(BrowserLocalization.text("Reload Page From Origin")) { front(); browser.reload(fromOrigin: true) }
                                 .shortcut("view.reloadOrigin")
-                            Button(SiteDataReload.title) { browser.clearSiteAndReload() }
+                            Button(BrowserLocalization.text(SiteDataReload.title)) { browser.clearSiteAndReload() }
                                 .shortcut(SiteDataReload.command)
                                 .disabled(!browser.canClearSiteAndReload)
                         }
@@ -1214,7 +1214,7 @@ private struct TabPill: View, Equatable {
     /// Its cross closes it, in a group as anywhere (idea 1412); putting a
     /// grouped tab's page away is ⌘W and the tab's menu.
     private var crossSymbol: String { "xmark" }
-    private var crossHelp: String { "Close Tab" }
+    private var crossHelp: String { BrowserLocalization.text("Close Tab") }
 
     /// A pinned tab is a square, an edited one is a field, everything else is
     /// its share of what is left.
@@ -2344,12 +2344,12 @@ struct TabMenu: View {
         let count = picked.count
         if picked.allSatisfy({ $0.pin == nil && !$0.shy && !$0.bench }) { groupMenu }
         if picked.allSatisfy({ $0.pin == nil && $0.isWeb && !$0.shy }) {
-            Button("Pin \(count) Tabs") { for each in picked { browser.pin(each) }; browser.clearTabSelection() }
+            Button(BrowserLocalization.format("Pin %1$@ Tabs", "\(count)")) { for each in picked { browser.pin(each) }; browser.clearTabSelection() }
             if browser.prefs.showsPinRows {
-                Button("Pin \(count) Tabs as Rows") { for each in picked { browser.pin(each, listed: true) }; browser.clearTabSelection() }
+                Button(BrowserLocalization.format("Pin %1$@ Tabs as Rows", "\(count)")) { for each in picked { browser.pin(each, listed: true) }; browser.clearTabSelection() }
             }
         } else if picked.allSatisfy({ $0.pin != nil }) {
-            Button("Unpin \(count) Tabs") { for each in picked { browser.unpin(each) }; browser.clearTabSelection() }
+            Button(BrowserLocalization.format("Unpin %1$@ Tabs", "\(count)")) { for each in picked { browser.unpin(each) }; browser.clearTabSelection() }
             pickedFolderMenu(picked)
         }
         if browser.showsSpaces, picked.allSatisfy({ !$0.bench && !$0.everywhere
@@ -2374,7 +2374,7 @@ struct TabMenu: View {
             .help("Pages moved to a Space with different sign-ins reopen there.")
         }
         if browser.prefs.splitView && !browser.pickedTabsArePaired {
-            Button("Open \(count) Tabs in Split View") { browser.pairPickedTabs(focus: tab) }
+            Button(BrowserLocalization.format("Open %1$@ Tabs in Split View", "\(count)")) { browser.pairPickedTabs(focus: tab) }
                 .disabled(browser.pickedSplit == nil)
         }
         // Into a window already open, as Move to Window lists them.
@@ -2396,15 +2396,15 @@ struct TabMenu: View {
         // Unmute when every one is muted; otherwise the ones still playing
         // are muted and the rest left as they are.
         let muted = picked.allSatisfy(\.muted)
-        Button(muted ? "Unmute \(count) Tabs" : "Mute \(count) Tabs") {
+        Button(muted ? BrowserLocalization.format("Unmute %1$@ Tabs", "\(count)") : BrowserLocalization.format("Mute %1$@ Tabs", "\(count)")) {
             for each in picked where each.muted == muted { each.toggleMute() }
         }
-        Button("Put \(count) Tabs to Sleep") {
+        Button(BrowserLocalization.format("Put %1$@ Tabs to Sleep", "\(count)")) {
             for each in picked where browser.awake(because: each, byHand: true) == nil { browser.sleep(each, byHand: true) }
         }
         .disabled(picked.allSatisfy { browser.awake(because: $0, byHand: true) != nil })
         Divider()
-        Button("Close \(count) Tabs") { browser.closePickedTabs() }
+        Button(BrowserLocalization.format("Close %1$@ Tabs", "\(count)")) { browser.closePickedTabs() }
             .disabled(!picked.contains { browser.canClose($0) })
         Button("Close Other Tabs") { browser.closeOthers(but: picked) }
             .disabled(browser.tabs.count <= count)
@@ -2416,7 +2416,7 @@ struct TabMenu: View {
     private func pickedFolderMenu(_ picked: [Tab]) -> some View {
         if browser.prefs.showsPinFolders && picked.allSatisfy({ browser.canEnterFolder($0) }), !picked.isEmpty {
             let allPinned = picked.allSatisfy { $0.pin != nil }
-            Button(allPinned ? "New Folder with \(picked.count) Pins" : "New Folder with \(picked.count) Tabs") {
+            Button(allPinned ? BrowserLocalization.format("New Folder with %1$@ Pins", "\(picked.count)") : BrowserLocalization.format("New Folder with %1$@ Tabs", "\(picked.count)")) {
                 _ = browser.newPinFolder(holding: picked)
             }
             let folders = browser.pinFolders
@@ -2455,7 +2455,7 @@ struct TabMenu: View {
         } else {
             // A split pinned whole is rows only.
             if rows && browser.pinnedPair(of: tab) == nil {
-                Button(tab.listed ? "Show as Square" : "Show as Row") { browser.setListed(tab, !tab.listed) }
+                Button(tab.listed ? BrowserLocalization.text("Show as Square") : BrowserLocalization.text("Show as Row")) { browser.setListed(tab, !tab.listed) }
             }
             // Settings › Tabs › Folders in pinned rows: a row of this
             // space's own into a folder, a new one or one there is.
@@ -2497,7 +2497,7 @@ struct TabMenu: View {
             // split in every other space. A pin in a split with a page that
             // isn't one (Add Page to Split View) goes alone, as it always has.
             if browser.prefs.showsSharedPins {
-                Button(tab.everywhere ? "Only in This Space" : "Keep in Every Space") {
+                Button(tab.everywhere ? BrowserLocalization.text("Only in This Space") : BrowserLocalization.text("Keep in Every Space")) {
                     if tab.everywhere { browser.keepHere(tab) } else { browser.shareEverywhere(tab) }
                 }
             }
@@ -2536,9 +2536,9 @@ struct TabMenu: View {
            let site = tab.address.flatMap(SpaceRoutes.site(of:)) {
             let space = browser.space
             if browser.prefs.spaceRoutes.contains(SpaceRoute(site: site, space: space.id)) {
-                Button("Stop Opening \(site) in \(space.name)") { SpaceRoutes.remove(site) }
+                Button(BrowserLocalization.format("Stop Opening %1$@ in %2$@", "\(site)", "\(space.name)")) { SpaceRoutes.remove(site) }
             } else {
-                Button("Always Open \(site) in \(space.name)") { SpaceRoutes.set(site, to: space.id) }
+                Button(BrowserLocalization.format("Always Open %1$@ in %2$@", "\(site)", "\(space.name)")) { SpaceRoutes.set(site, to: space.id) }
             }
         }
         if browser.prefs.splitView {
@@ -2552,7 +2552,7 @@ struct TabMenu: View {
                     Button("Remove from Split View") { browser.leaveSplit(tab, inRow: true) }
                 }
                 Button("Separate Split Tabs") { browser.detachSplit(tab) }
-                Button(pair.tabs.count > 2 ? "Close All Pages" : "Close Both Pages") {
+                Button(pair.tabs.count > 2 ? BrowserLocalization.text("Close All Pages") : BrowserLocalization.text("Close Both Pages")) {
                     browser.focusPane(tab)
                     browser.closeSplit()
                 }
@@ -2561,7 +2561,7 @@ struct TabMenu: View {
                 // page beside it. On a split with room, one more page in it.
                 let current = browser.active
                 let adding = browser.activeSplit != nil && current?.id != tab.id
-                Button(adding ? "Add to Split View" : "Open in Split View") { browser.openInSplit(tab) }
+                Button(adding ? BrowserLocalization.text("Add to Split View") : BrowserLocalization.text("Open in Split View")) { browser.openInSplit(tab) }
                     .disabled(tab.bench || (adding && current.map { !browser.canJoin(tab, beside: $0) } ?? true))
             }
         }
@@ -2589,6 +2589,11 @@ struct TabMenu: View {
                     .disabled(!browser.liftable(tab))
             }
         }
+        if let url = tab.address, ExternalBrowserRouter.isWebURL(url) {
+            Button(ExternalBrowserRouter.shared.openMenuLabel) {
+                _ = ExternalBrowserRouter.shared.openExternally(url)
+            }
+        }
         if let browsers = OtherBrowsers(tab.address, from: tab, enabled: browser.prefs.offersOtherBrowsers) {
             browsers.menu
         }
@@ -2599,7 +2604,7 @@ struct TabMenu: View {
         // Settings › Bookmarks from the right-click menu: this tab's page,
         // as ⇧⌘B does for the tab in front, or its card once it is kept.
         if browser.prefs.bookmarksFromMenu {
-            Button(tab.address.map(browser.bookmarks.contains) == true ? "Edit Bookmark\u{2026}" : "Bookmark This Tab") {
+            Button(tab.address.map(browser.bookmarks.contains) == true ? BrowserLocalization.text("Edit Bookmark…") : BrowserLocalization.text("Bookmark This Tab")) {
                 browser.bookmark(tab)
             }
             .disabled(!tab.isWeb || tab.address == nil)
@@ -2629,7 +2634,7 @@ struct TabMenu: View {
             Button("Open in Side Panel") { browser.openInSidePanel(tab) }
                 .disabled(!tab.isWeb || tab.shy)
         }
-        Button(tab.muted ? "Unmute Tab" : "Mute Tab") { tab.toggleMute() }
+        Button(tab.muted ? BrowserLocalization.text("Unmute Tab") : BrowserLocalization.text("Mute Tab")) { tab.toggleMute() }
         if let title = browser.groundTitle(tab) {
             Button(title) { browser.toggleGround(tab) }
         }
@@ -2643,16 +2648,16 @@ struct TabMenu: View {
         Divider()
         if browser.canPutAway(tab) {
             Button("Put Away") { browser.putAway(tab) }
-            Button("Close Tab") { browser.close(tab) }
+            Button(BrowserLocalization.text("Close Tab")) { browser.close(tab) }
         } else {
-            Button("Close Tab", action: close)
+            Button(BrowserLocalization.text("Close Tab"), action: close)
                 .disabled(!browser.canClose(tab))
         }
         Button("Close Other Tabs") { browser.closeOthers(but: tab) }
             .disabled(browser.tabs.count < 2)
-        Button(browser.prefs.sidebar ? "Close Tabs Above" : "Close Tabs to the Left") { browser.closeTabsAbove(tab) }
+        Button(BrowserLocalization.text(browser.prefs.sidebar ? "Close Tabs Above" : "Close Tabs to the Left")) { browser.closeTabsAbove(tab) }
             .disabled(browser.tabsAbove(tab).isEmpty)
-        Button(browser.prefs.sidebar ? "Close Tabs Below" : "Close Tabs to the Right") { browser.closeTabsBelow(tab) }
+        Button(browser.prefs.sidebar ? BrowserLocalization.text("Close Tabs Below") : BrowserLocalization.text("Close Tabs to the Right")) { browser.closeTabsBelow(tab) }
             .disabled(browser.tabsBelow(tab).isEmpty)
         // ⌘⇧T, and the History menu's Recently Closed, where few think to
         // look for it: here too, where tabs are closed.

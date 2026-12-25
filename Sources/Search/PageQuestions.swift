@@ -32,12 +32,12 @@ struct CaptureQuestion: View {
                   : ask.wants == "cookies" ? "person.crop.circle" : "video")
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(Palette.muted)
-            Text(ask.wants == "location" ? "\(ask.host) wants to know your location"
-                 : ask.wants == "notifications" ? "\(ask.host) wants to send you notifications"
+            Text(ask.wants == "location" ? BrowserLocalization.format("%1$@ wants to know your location", "\(ask.host)")
+                 : ask.wants == "notifications" ? BrowserLocalization.format("%1$@ wants to send you notifications", "\(ask.host)")
                  // Safari's question, in fewer words: a yes lets the framed
                  // site know you were on this one.
-                 : ask.wants == "cookies" ? "\(ask.host) wants to use its cookies and website data on \(ask.under), which also lets it see you were there"
-                 : "\(ask.host) wants to use your \(ask.wants)")
+                 : ask.wants == "cookies" ? BrowserLocalization.format("%1$@ wants to use its cookies and website data on %2$@, which also lets it see you were there", "\(ask.host)", "\(ask.under)")
+                 : BrowserLocalization.format("%1$@ wants to use your %2$@", "\(ask.host)", "\(ask.wants)"))
                 .font(.system(size: 12.5))
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -51,17 +51,17 @@ struct CaptureQuestion: View {
     @ViewBuilder
     private var buttons: some View {
         Button { ask.once ? browser.allowCaptureOnce() : browser.allowCapture() } label: {
-            Text(ask.once ? "Allow once" : "Allow")
+            Text(ask.once ? BrowserLocalization.text("Allow once") : BrowserLocalization.text("Allow"))
                 .foregroundStyle(Palette.ground)
                 .padding(.horizontal, 11)
                 .padding(.vertical, 5)
                 .background(Palette.ink, in: Capsule())
         }
         if ask.once, ask.keeps {
-            Button("Always allow") { browser.allowCapture() }
+            Button(BrowserLocalization.text("Always allow")) { browser.allowCapture() }
                 .foregroundStyle(Palette.ink)
         }
-        Button("Don't allow") { browser.denyCapture() }
+        Button(BrowserLocalization.text("Don't allow")) { browser.denyCapture() }
             .foregroundStyle(Palette.muted)
     }
 }
@@ -80,15 +80,15 @@ struct ScreenQuestion: View {
                     .font(.system(size: 13))
                     .foregroundStyle(Palette.muted)
                     .padding(.top, 2)
-                Text(ask.sound ? "\(ask.host) wants to share your screen and your Mac's sound"
-                               : "\(ask.host) wants to share your screen")
+                Text(ask.sound ? BrowserLocalization.format("%1$@ wants to share your screen and your Mac's sound", "\(ask.host)")
+                               : BrowserLocalization.format("%1$@ wants to share your screen", "\(ask.host)"))
                     .font(.system(size: 12.5))
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 12) {
                 Button { browser.denyShare() } label: {
-                    Text("Don't allow")
+                    Text(BrowserLocalization.text("Don't allow"))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 7)
                         .contentShape(Rectangle())
@@ -97,13 +97,13 @@ struct ScreenQuestion: View {
                 // A window gives away less than a whole screen: it is the
                 // one drawn as the answer.
                 Button { browser.shareScreen() } label: {
-                    Text("Share a Screen")
+                    Text(BrowserLocalization.text("Share a Screen"))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 7)
                         .contentShape(Rectangle())
                 }
                 Button { browser.shareWindow() } label: {
-                    Text("Share a Window")
+                    Text(BrowserLocalization.text("Share a Window"))
                         .foregroundStyle(Palette.ground)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 7)
@@ -162,22 +162,22 @@ struct PasswordOffer: View {
         let place: String
         if case let .apple(origin, _) = offer.destination {
             if offer.needsUsername {
-                place = "Enter the username for \(origin)"
+                place = BrowserLocalization.format("Enter the username for %1$@", origin)
             } else if !offer.accounts.isEmpty {
-                place = "Which account changed its password on \(origin)?"
+                place = BrowserLocalization.format("Which account changed its password on %1$@?", origin)
             } else if offer.changed {
-                place = "Update the password for \(login.user) on \(origin) in Apple Passwords?"
+                place = BrowserLocalization.format("Update the password for %1$@ on %2$@ in Apple Passwords?", login.user, origin)
             } else {
                 place = apple.state == .paired
-                    ? "Save the password for \(login.user) on \(origin) to Apple Passwords?"
-                    : "Connect Apple Passwords to save for \(origin)."
+                    ? BrowserLocalization.format("Save the password for %1$@ on %2$@ to Apple Passwords?", login.user, origin)
+                    : BrowserLocalization.format("Connect Apple Passwords to save for %1$@.", origin)
             }
         } else {
             place = offer.changed
-             ? "Update the password for \(login.user) on \(login.host)?"
+             ? BrowserLocalization.format("Update the password for %1$@ on %2$@?", login.user, login.host)
              : (login.user.isEmpty
-                ? "Save this password for \(login.host)?"
-                : "Save the password for \(login.user) on \(login.host)?")
+                ? BrowserLocalization.format("Save this password for %1$@?", login.host)
+                : BrowserLocalization.format("Save the password for %1$@ on %2$@?", login.user, login.host))
         }
         return Text(place)
             .font(.system(size: 12.5))
@@ -193,31 +193,31 @@ struct PasswordOffer: View {
     private var saveButton: some View {
         if case .apple = offer.destination {
             if offer.needsUsername {
-                Button("Continue") { browser.identifyAppleAccount(username, for: offer) }
+                Button(BrowserLocalization.text("Continue")) { browser.identifyAppleAccount(username, for: offer) }
                     .disabled(missingUsername)
             } else if apple.state == .paired {
-                Button(offer.changed ? "Update in Apple Passwords" : "Save to Apple Passwords") { browser.keepOffer(offer) }
+                Button(offer.changed ? BrowserLocalization.text("Update in Apple Passwords") : BrowserLocalization.text("Save to Apple Passwords")) { browser.keepOffer(offer) }
             } else {
-                Button("Open Passwords Settings…") {
+                Button(BrowserLocalization.text("Open Passwords Settings…")) {
                     browser.show(InternalPage(.settings, SettingsPanel.Page.passwords.rawValue))
                 }
             }
         } else {
-            Button(offer.changed ? "Update" : "Save") { browser.keepOffer(offer) }
+            Button(offer.changed ? BrowserLocalization.text("Update") : BrowserLocalization.text("Save")) { browser.keepOffer(offer) }
         }
     }
 
     @ViewBuilder
     private var buttons: some View {
         if offer.needsUsername {
-            TextField("Username or email", text: $username)
+            TextField(BrowserLocalization.text("Username or email"), text: $username)
                 .textFieldStyle(.roundedBorder)
                 .frame(width: 180)
                 .onSubmit { browser.identifyAppleAccount(username, for: offer) }
                 .onChange(of: offer) { _, _ in username = "" }
         }
         if apple.state == .paired && !offer.accounts.isEmpty {
-            Menu("Choose account") {
+            Menu(BrowserLocalization.text("Choose account")) {
                 ForEach(offer.accounts, id: \.self) { user in
                     Button(user) { browser.selectAppleAccount(user, for: offer) }
                 }
@@ -231,10 +231,10 @@ struct PasswordOffer: View {
                 .background(Palette.ink, in: Capsule())
                 .opacity(missingUsername ? 0.5 : 1)
         }
-        Button("Not now") { browser.dropOffer() }
+        Button(BrowserLocalization.text("Not now")) { browser.dropOffer() }
             .foregroundStyle(Palette.muted)
         if !offer.changed {
-            Button("Never here") { browser.neverOffer() }
+            Button(BrowserLocalization.text("Never here")) { browser.neverOffer() }
                 .foregroundStyle(Palette.muted)
         }
     }

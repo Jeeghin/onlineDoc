@@ -226,7 +226,7 @@ enum Swipe {
       // listener, even a passive one, has WebKit send every wheel event to
       // the page's main thread, hit-test it and hand it out, and keep the
       // page's event regions up to date as it scrolls: two thirds of what a
-      // page in Search spent scrolling over the same page in a bare
+      // page in 云文档 spent scrolling over the same page in a bare
       // WKWebView.
       var armed = false, rest = 0;
       function disarm() {

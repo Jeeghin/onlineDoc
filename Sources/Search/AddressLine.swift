@@ -24,8 +24,8 @@ enum AddressWidth: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .small: return "Small"
-        case .medium: return "Medium"
+        case .small: return BrowserLocalization.text("Small")
+        case .medium: return BrowserLocalization.text("Medium")
         }
     }
 
@@ -163,7 +163,7 @@ struct AddressLine: View {
         }
 
         private var words: some View {
-            Text(address.isEmpty ? "Search or enter address" : shown)
+            Text(address.isEmpty ? BrowserLocalization.text("Search or enter address") : shown)
                 .font(.system(size: bare ? 13 : 12, weight: bare ? .medium : .regular))
                 .foregroundStyle(address.isEmpty ? greys.faint : bare || prefs.highContrastText ? Palette.ink : greys.muted)
                 .lineLimit(1)
@@ -206,7 +206,7 @@ struct AddressLine: View {
                     Spacer(minLength: 0)
                     if let trailing { trailing }
                     if hovered || copied {
-                        button(copied ? "checkmark" : "link", help: copied ? "Copied" : "Copy Address") { copyFromPill() }
+                        button(copied ? "checkmark" : "link", help: copied ? BrowserLocalization.text("Copied") : BrowserLocalization.text("Copy Address")) { copyFromPill() }
                             .transition(.opacity)
                     }
                     siteCard.opacity(hovered ? 1 : 0.5)
@@ -220,7 +220,7 @@ struct AddressLine: View {
                         // split page's own line, on its page.
                         HStack(spacing: 2) {
                             if tab.isWeb {
-                                button("link", help: "Copy Address") { browser.copyAddress(of: tab) }
+                                button("link", help: BrowserLocalization.text("Copy Address")) { browser.copyAddress(of: tab) }
                             }
                             label
                         }
@@ -264,7 +264,7 @@ struct AddressLine: View {
                     browser.edit(inAddressLine: !floating, floating: floating)
                 }
             }
-            .shortcutHelp("Type an address or a search", "file.openAddress")
+            .shortcutHelp(BrowserLocalization.text("Type an address or a search"), "file.openAddress")
             // ⌘L's suggestions, hanging under the line at its width.
             .overlay(alignment: .topLeading) {
                 if editing {

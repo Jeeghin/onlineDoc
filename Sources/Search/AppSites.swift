@@ -75,7 +75,7 @@ enum AppSites {
 
     /// The box's words: for good, or, in a private tab, for the tab.
     static func offer(site: String, app: String, shy: Bool) -> String {
-        shy ? "Allow \(site) to open \(app) in this tab" : "Always allow \(site) to open \(app)"
+        shy ? BrowserLocalization.format("Allow %1$@ to open %2$@ in this tab", site, app) : BrowserLocalization.format("Always allow %1$@ to open %2$@", site, app)
     }
 
     static func adding(_ app: String, for site: String, to kept: [String: Set<String>]) -> [String: Set<String>] {
@@ -134,7 +134,7 @@ struct AppSiteList: View {
     var body: some View {
         ForEach(pairs) { pair in
             Rule()
-            Line(pair.site, "Opens \(AppSites.name(of: pair.app)) without asking") {
+            Line(pair.site, BrowserLocalization.format("Opens %1$@ without asking", AppSites.name(of: pair.app))) {
                 Pill("Remove") { prefs.appSites = AppSites.removing(pair.app, for: pair.site, from: prefs.appSites) }
             }
         }

@@ -128,7 +128,7 @@ final class Passkeys: NSObject {
         /// Match an account by the full name the site gave it. A shortened
         /// label or the stand-in for an unnamed key can name someone else.
         let name: String
-        var label: String { name.isEmpty ? "Passkey" : String(name.prefix(200)) }
+        var label: String { name.isEmpty ? BrowserLocalization.text("Passkey") : String(name.prefix(200)) }
         /// Where it is kept: iCloud Keychain, a password app.
         let provider: String?
     }
@@ -1096,7 +1096,7 @@ final class PasskeyRelay: NSObject, WKScriptMessageHandlerWithReply {
       if (!window.PublicKeyCredential || !window.CredentialsContainer) return;
       var proto = CredentialsContainer.prototype;
       // In once, whichever copy comes first — an extension's (see
-      // ExtensionShims.passkeys) or Search's own — and marked on the prototype
+      // ExtensionShims.passkeys) or 云文档的 own — and marked on the prototype
       // rather than on the window. The mark holds navigator.credentials too:
       // held, WebKit keeps it, and an extension's own get and create on it
       // with it.

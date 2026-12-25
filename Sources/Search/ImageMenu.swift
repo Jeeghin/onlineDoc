@@ -39,7 +39,7 @@ final class ImageRelay: NSObject, WKScriptMessageHandler {
       window.__officeImages = true;
       // A right-click on a picture: what this script makes of it, for the
       // listeners below and for the probe (picture_link_menu.py), in
-      // Search's world only. Nothing when it isn't one worth a menu.
+      // 云文档的 world only. Nothing when it isn't one worth a menu.
       function decide(e) {
         var el = e.target;
         while (el && el.tagName !== 'IMG') el = el.parentElement;
@@ -263,7 +263,7 @@ extension Browser {
     func pictureItems(for tab: Tab, at url: URL) -> [NSMenuItem] {
         guard let webView = tab.built else { return [] }
         let menu = NSMenu()
-        menu.addItem(ImageMenuItem("Open Image in New Tab") { [weak self] in
+        menu.addItem(ImageMenuItem(BrowserLocalization.text("Open Image in New Tab")) { [weak self] in
             self?.open(url, foreground: true, from: tab)
         })
         // As a link's menu has it: the picture beside its page (idea 474).
@@ -271,15 +271,15 @@ extension Browser {
         // only an address a tab can show again.
         if prefs.splitView, !tab.bench, tabs.contains(where: { $0.id == tab.id }),
            ["http", "https"].contains(url.scheme?.lowercased() ?? "") {
-            menu.addItem(ImageMenuItem("Open Image in Split View") { [weak self] in
+            menu.addItem(ImageMenuItem(BrowserLocalization.text("Open Image in Split View")) { [weak self] in
                 self?.openLinkBeside(url, from: tab)
             })
         }
         menu.addItem(.separator())
-        menu.addItem(ImageMenuItem("Copy Image") { [weak self] in
+        menu.addItem(ImageMenuItem(BrowserLocalization.text("Copy Image")) { [weak self] in
             self?.copyImage(at: url, in: tab)
         })
-        menu.addItem(ImageMenuItem("Download Image") { [weak self] in
+        menu.addItem(ImageMenuItem(BrowserLocalization.text("Download Image")) { [weak self] in
             self?.downloadImage(at: url, from: webView)
         })
         menu.addItem(.separator())
@@ -296,12 +296,12 @@ extension Browser {
     func copyImage(at url: URL, in tab: Tab) {
         Task {
             guard let data = await imageData(at: url, in: tab), Browser.reasonable(data), let image = NSImage(data: data) else {
-                announce("Couldn't copy that image")
+                announce(BrowserLocalization.text("Couldn't copy that image"))
                 return
             }
             NSPasteboard.general.clearContents()
             NSPasteboard.general.writeObjects([image])
-            announce("Image copied")
+            announce(BrowserLocalization.text("Image copied"))
         }
     }
 

@@ -523,7 +523,7 @@ final class UserScripts: ObservableObject {
         if scripts.count > fileLimit {
             let more = scripts.count - fileLimit
             skipped.append(Skipped(id: "\(more) more file\(more == 1 ? "" : "s")",
-                                   reason: "Only the first \(fileLimit) scripts are read"))
+                                   reason: BrowserLocalization.format("Only the first %1$@ scripts are read", String(fileLimit))))
         }
         return (found, skipped)
     }
@@ -551,15 +551,15 @@ struct UserScriptsControl: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Switch(on: $prefs.userScripts)
-                Pill("Open Folder") { scripts.openFolder() }
+                Pill(BrowserLocalization.text("Open Folder")) { scripts.openFolder() }
                 if prefs.userScripts {
-                    Pill("Reload") { scripts.reload() }
+                    Pill(BrowserLocalization.text("Reload")) { scripts.reload() }
                 }
                 Spacer(minLength: 0)
             }
             if prefs.userScripts {
                 if scripts.loaded.isEmpty, scripts.skipped.isEmpty {
-                    Caption("No scripts found. Put .js files with a // @match header in the Scripts folder, then Reload.")
+                    Caption(BrowserLocalization.text("No scripts found. Put .js files with a // @match header in the Scripts folder, then Reload."))
                 } else {
                     VStack(alignment: .leading, spacing: 4) {
                         ForEach(scripts.loaded) { item in
@@ -581,7 +581,7 @@ struct UserScriptsControl: View {
                                     .font(.system(size: 11, design: .monospaced))
                                     .foregroundStyle(Palette.muted)
                                     .lineLimit(1)
-                                Text("Skipped: \(item.reason)")
+                                Text(BrowserLocalization.format("Skipped: %1$@", BrowserLocalization.text(item.reason)))
                                     .font(.system(size: 11))
                                     .foregroundStyle(Palette.muted)
                                     .lineLimit(1)
@@ -601,6 +601,6 @@ struct UserScriptsControl: View {
         let first = item.matches.first?.raw ?? ""
         let count = item.matches.count
         let matchText = count == 1 ? first : "\(first) +\(count - 1)"
-        return item.world == .page ? "\(matchText) · page" : matchText
+        return item.world == .page ? BrowserLocalization.format("%1$@ · page", matchText) : matchText
     }
 }

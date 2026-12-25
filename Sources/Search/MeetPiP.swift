@@ -76,7 +76,7 @@ enum MeetPiP {
           }
 
           // Meet offers its window only to Chrome, which it tells by
-          // navigator.userAgent. Here only: every other site sees Search.
+          // navigator.userAgent. Here only: every other site sees 云文档.
           //
           // Except to Meet's camera effects (blur, backgrounds): the script
           // Meet loads for them from www.gstatic.com/video_effects reads the
@@ -85,7 +85,7 @@ enum MeetPiP {
           // MediaStreamTrackGenerator, which a WebKit page hasn't got: the
           // effect failed ("Can't find variable: MediaStreamTrackGenerator")
           // and Meet turned the camera off. Asked by that script, the answer
-          // is Search's own, and it takes the way it takes in Safari.
+          // is 云文档的 own, and it takes the way it takes in Safari.
           try {
             var ua = navigator.userAgent, av = navigator.appVersion;
             if (!/ Chrome\\//.test(ua)) {
@@ -107,7 +107,7 @@ enum MeetPiP {
           // (enumerateDevices' label and deviceId) before the page has had
           // one, and Meet took a blank list for none (idea 1440). So the
           // first list that comes back blank, the devices said "granted"
-          // are taken and put straight down, which Search lets in without
+          // are taken and put straight down, which 云文档 lets in without
           // a question as they are always allowed, and the list is asked
           // again, named. Nothing else is asked for, and nothing kept.
           try {
@@ -196,8 +196,8 @@ enum MeetPiP {
             if (current && !current.closed) { try { current.close(); } catch (e) {} }
             current = null;
             say({ kind: 'ask', width: width, height: height });
-            // Search turns this window into the floating panel. Refused —
-            // no click, or Search's switch off — it is null.
+            // 云文档 turns this window into the floating panel. Refused —
+            // no click, or 云文档的 switch off — it is null.
             var w = open.call(window, '', '_blank', 'popup,width=' + width + ',height=' + height);
             if (!w) throw new DOMException('Document Picture-in-Picture requires user activation', 'NotAllowedError');
             var d = w.document;
@@ -224,7 +224,7 @@ enum MeetPiP {
           // Meet's back-to-tab button, as in Chrome: a click in its window
           // focuses the call's page, and Chrome brings the call's tab forward
           // and closes the window. WebKit drops a page's focus() of itself;
-          // Search hears it instead, and acts only on a click in the window
+          // 云文档 hears it instead, and acts only on a click in the window
           // just now (MeetPiPWindow.back).
           try {
             var focusSelf = window.focus;
@@ -596,7 +596,7 @@ final class MeetPiPWebView: WKWebView {
 }
 
 /// Content view of `MeetPiPWindow`: hosts Meet's page beneath Search's own
-/// hover-revealed "Back to tab" button in the top-right corner. Holding the
+/// hover-revealed BrowserLocalization.text("Back to tab") button in the top-right corner. Holding the
 /// tracking area on the parent keeps the button visible as the pointer moves
 /// from the page onto the button.
 final class MeetPiPContainerView: NSView {
@@ -616,15 +616,15 @@ final class MeetPiPContainerView: NSView {
         web.frame = bounds
         addSubview(web)
 
-        let symbol = NSImage(systemSymbolName: "pip.exit", accessibilityDescription: "Back to tab")
+        let symbol = NSImage(systemSymbolName: "pip.exit", accessibilityDescription: BrowserLocalization.text("Back to tab"))
         let look = NSImage.SymbolConfiguration(pointSize: 12, weight: .medium)
             .applying(.init(paletteColors: [.white]))
         backButton.image = symbol?.withSymbolConfiguration(look)
         backButton.isBordered = false
         backButton.bezelStyle = .regularSquare
         backButton.imagePosition = .imageOnly
-        backButton.toolTip = "Back to tab"
-        backButton.setAccessibilityLabel("Back to tab")
+        backButton.toolTip = BrowserLocalization.text("Back to tab")
+        backButton.setAccessibilityLabel(BrowserLocalization.text("Back to tab"))
         backButton.wantsLayer = true
         backButton.layer?.backgroundColor = NSColor(white: 0.1, alpha: 0.55).cgColor
         backButton.layer?.cornerRadius = Self.buttonSize / 2

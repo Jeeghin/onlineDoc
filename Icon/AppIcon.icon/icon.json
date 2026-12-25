@@ -1,0 +1,113 @@
+{
+  "fill" : {
+    "linear-gradient" : [
+      "display-p3:0.19861,0.36145,1.00000,1.00000",
+      "srgb:0.00000,0.41526,1.00000,1.00000"
+    ]
+  },
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "blend-mode" : "screen",
+          "fill-specializations" : [
+            {
+              "value" : {
+                "linear-gradient" : [
+                  "extended-gray:1.00000,1.00000",
+                  "extended-gray:1.00000,0.90000"
+                ]
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "extended-gray:1.00000,0.90000"
+              }
+            }
+          ],
+          "glass" : true,
+          "hidden" : false,
+          "image-name" : "Union.svg",
+          "name" : "Union",
+          "opacity" : 1,
+          "position" : {
+            "scale" : 3,
+            "translation-in-points" : [
+              130.484375,
+              196.4296875
+            ]
+          }
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.6
+      },
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.2
+      }
+    },
+    {
+      "layers" : [
+        {
+          "blend-mode-specializations" : [
+            {
+              "appearance" : "dark",
+              "value" : "normal"
+            }
+          ],
+          "fill-specializations" : [
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "extended-gray:1.00000,0.90000"
+              }
+            }
+          ],
+          "image-name" : "Vector.svg",
+          "name" : "Vector",
+          "position" : {
+            "scale" : 3,
+            "translation-in-points" : [
+              0,
+              -96
+            ]
+          }
+        },
+        {
+          "fill" : {
+            "linear-gradient" : [
+              "srgb:0.21650,0.80919,0.85040,1.00000",
+              "extended-srgb:0.00000,0.75294,0.90980,1.00000"
+            ]
+          },
+          "image-name" : "Rectangle 4149 2.svg",
+          "name" : "Rectangle 4149 2",
+          "position" : {
+            "scale" : 3,
+            "translation-in-points" : [
+              0,
+              8.5
+            ]
+          }
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.6
+      },
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.2
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "circles" : [
+      "watchOS"
+    ],
+    "squares" : "shared"
+  }
+}

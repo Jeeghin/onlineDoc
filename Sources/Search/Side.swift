@@ -2864,13 +2864,13 @@ struct SideBar: View {
             if icons {
                 Quiet(icon: "plus", title: "", height: rowHeight, size: prefs.sideTitle, centred: true) { browser.launch() }
             } else {
-                Quiet(icon: "plus", title: "New tab", height: rowHeight, size: prefs.sideTitle, arc: arc) { browser.launch() }
+                Quiet(icon: "plus", title: BrowserLocalization.text("New tab"), height: rowHeight, size: prefs.sideTitle, arc: arc) { browser.launch() }
             }
         }
         // Opened over the page from the icons, the plus stays in their
         // column, as the tiles do (idea 1604).
         .frame(width: titled ? Metrics.iconColumn - 20 : nil)
-        .shortcutHelp("New Tab", "file.newTab")
+        .shortcutHelp(BrowserLocalization.text("New Tab"), "file.newTab")
         // The column's menu on a right-click, as round it.
         .overlay { RightClick(menu: columnMenu) }
         // Where it is drawn, for the bench (`columnscroll`). Test runs only.
@@ -3165,24 +3165,45 @@ struct LiveMatch: ViewModifier {
     }
 }
 
+private struct InSpaceMapKey: EnvironmentKey { static let defaultValue = false }
+private struct PageInSightKey: EnvironmentKey { static let defaultValue = true }
+private struct PinCornerKey: EnvironmentKey { static let defaultValue: CGFloat = PinCorner.rounded.ratio }
+private struct PinBareKey: EnvironmentKey { static let defaultValue = false }
+private struct ArcSidebarKey: EnvironmentKey { static let defaultValue = false }
+
 extension EnvironmentValues {
     /// Drawn in the map of every space's rows beside the column
     /// (SideBar.pages), out of sight until a space comes in: not the
     /// column's own rows, for what glides and what the bench counts.
-    @Entry var inSpaceMap = false
+    var inSpaceMap: Bool {
+        get { self[InSpaceMapKey.self] }
+        set { self[InSpaceMapKey.self] = newValue }
+    }
     /// False for a page the swipe keeps out of sight: the column's own rows
     /// hidden while it moves (SwipeHides), a page of the map parked
     /// (SwipeShift). What may start work only where seen, as a live
     /// square's border.
-    @Entry var pageInSight = true
+    var pageInSight: Bool {
+        get { self[PageInSightKey.self] }
+        set { self[PageInSightKey.self] = newValue }
+    }
     /// A pinned square's corner radius as a share of its shorter edge
     /// (Preferences.pinCorner). Rounded (9/34) unless chosen.
-    @Entry var pinCorner: CGFloat = PinCorner.rounded.ratio
+    var pinCorner: CGFloat {
+        get { self[PinCornerKey.self] }
+        set { self[PinCornerKey.self] = newValue }
+    }
     /// The space's own pins: no grey at rest, only under the pointer or live
     /// (Zen). The pins every space keeps keep their field.
-    @Entry var pinBare = false
+    var pinBare: Bool {
+        get { self[PinBareKey.self] }
+        set { self[PinBareKey.self] = newValue }
+    }
     /// Arc-inspired sidebar chrome, enabled via `Preferences.arcSidebar`.
-    @Entry var arcSidebar = false
+    var arcSidebar: Bool {
+        get { self[ArcSidebarKey.self] }
+        set { self[ArcSidebarKey.self] = newValue }
+    }
 }
 
 /// A live pinned square's border with Pinned squares in colour: its icon's
@@ -3896,7 +3917,7 @@ private struct SideRow: View, Equatable {
                         Image(systemName: "flask")
                             .font(.system(size: 9))
                             .foregroundStyle(colour.opacity(0.7))
-                            .help("Opened by a script")
+                            .help(BrowserLocalization.text("Opened by a script"))
                     }
                     if tab.shy {
                         Image(systemName: "eye.slash")
@@ -4222,7 +4243,7 @@ struct KeepLine: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .shortcutHelp { "Close the tabs under the line. Pins and groups stay; \($0.display("file.reopen") ?? "Reopen Closed Tab") brings them all back." }
+                .shortcutHelp { BrowserLocalization.format("Close the tabs under the line. Pins and groups stay; %1$@ brings them all back.", "\($0.display("file.reopen") ?? "Reopen Closed Tab")") }
                 .transition(.opacity)
             }
         }
@@ -4294,7 +4315,7 @@ struct Speaker: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .help(tab.muted ? "Unmute Tab" : "Mute Tab")
+        .help(tab.muted ? BrowserLocalization.text("Unmute Tab") : BrowserLocalization.text("Mute Tab"))
         .animation(Motion.quick, value: hovering)
     }
 }
@@ -4587,10 +4608,10 @@ struct FoldDoor: View {
 
     var body: some View {
         Door(icon: right ? "sidebar.right" : "sidebar.left",
-             help: browser.folded ? "Keep the Sidebar Out   ⌘S" : "Hide Sidebar   ⌘S") {
+             help: browser.folded ? BrowserLocalization.text("Keep the Sidebar Out   ⌘S") : BrowserLocalization.text("Hide Sidebar   ⌘S")) {
             browser.toggleFold()
         }
-        .accessibilityLabel(browser.folded ? "Show Sidebar" : "Hide Sidebar")
+        .accessibilityLabel(browser.folded ? BrowserLocalization.text("Show Sidebar") : BrowserLocalization.text("Hide Sidebar"))
     }
 }
 

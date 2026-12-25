@@ -36,7 +36,7 @@ extension PageScripts {
       var want = String(o.want || '').toLowerCase().trim();
       var open_ = (o.open || []).map(function (s) { return String(s).replace(/^§/, ''); });
       var mark = String(o.mark || '');
-      // Words match from the start of a word: "search" finds Search and
+      // Words match from the start of a word: "search" finds 云文档 and
       // searched, not research.
       var wantRe = want ? new RegExp('(^|[^\\p{L}\\p{N}])' + want.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'iu') : null;
       function has(t) { return !!wantRe && wantRe.test(String(t || '')); }

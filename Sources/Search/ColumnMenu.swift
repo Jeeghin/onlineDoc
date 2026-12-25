@@ -21,7 +21,7 @@ enum ColumnMenu {
         menu.autoenablesItems = false
         @discardableResult
         func add(_ title: String, _ run: @escaping () -> Void) -> NSMenuItem {
-            let item = NSMenuItem(title: title, action: #selector(Do.go), keyEquivalent: "")
+            let item = NSMenuItem(title: BrowserLocalization.text(title), action: #selector(Do.go), keyEquivalent: "")
             let does = Do(run)
             item.target = does
             // The target is weak: the item keeps it.
@@ -53,7 +53,7 @@ enum ColumnMenu {
         }
         if let url = pasted(for: browser) {
             menu.addItem(.separator())
-            add("Paste and Go") { [weak browser] in browser?.open(url, foreground: true) }
+            add(BrowserLocalization.text("Paste and Go")) { [weak browser] in browser?.open(url, foreground: true) }
         }
         menu.addItem(.separator())
         // As View says it: a hidden column, out over the page because the

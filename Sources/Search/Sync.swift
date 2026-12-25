@@ -23,7 +23,7 @@ import SystemConfiguration
 // Off unless turned on (Settings › General › Sync and other devices ›
 // Sync Macs through a folder; "Sync with your other Macs" until 1.0.20).
 //
-// In the folder, "Search Sync/<scope>/<device>.json": one file per Mac per
+// In the folder, "云文档 Sync/<scope>/<device>.json": one file per Mac per
 // scope, written only by that Mac, so two Macs never write the same file.
 // The scopes: "app" for the settings below, and "profile-<id>" for each
 // profile's spaces, pins and bookmarks — a profile's never mixes with
@@ -209,8 +209,8 @@ final class Sync: ObservableObject {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
-        panel.message = "Choose a folder your Macs share, in iCloud Drive or Dropbox for example. Turn on sync with the same folder in Search on each Mac."
-        panel.prompt = "Sync Here"
+        panel.message = BrowserLocalization.text("Choose a folder your Macs share, in iCloud Drive or Dropbox for example. Turn on sync with the same folder in 云文档 on each Mac.")
+        panel.prompt = BrowserLocalization.text("Sync Here")
         let drive = FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Mobile Documents/com~apple~CloudDocs", isDirectory: true)
         if FileManager.default.fileExists(atPath: drive.path) { panel.directoryURL = drive }
@@ -386,7 +386,7 @@ final class Sync: ObservableObject {
                   let file = SyncMerge.decode(data, scope: scope), file.device != device
             else { continue }
             out.theirs.append(file.items)
-            out.names.append(file.name ?? "Another Mac")
+            out.names.append(file.name ?? BrowserLocalization.text("Another Mac"))
         }
         out.written = (try? Data(contentsOf: own)).flatMap { SyncMerge.decode($0, scope: scope) }
         return out
@@ -409,7 +409,7 @@ final class Sync: ObservableObject {
         }.value
         guard live() else { return [] }
         guard got.made else {
-            problem = "Search can\u{2019}t write in that folder"
+            problem = BrowserLocalization.text("云文档 can\u{2019}t write in that folder")
             return []
         }
         problem = nil

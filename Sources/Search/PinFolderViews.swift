@@ -64,8 +64,8 @@ struct PinFolderHeading: View {
             .padding(16)
         }
         .accessibilityLabel(folder.name)
-        .accessibilityValue(folder.paletteIndex.map { Spaces.colourNames[$0] } ?? "")
-        .accessibilityHint(folder.collapsed ? "Folded folder" : "Folder")
+        .accessibilityValue(folder.paletteIndex.map { BrowserLocalization.text(Spaces.colourNames[$0]) } ?? "")
+        .accessibilityHint(folder.collapsed ? BrowserLocalization.text("Folded folder") : BrowserLocalization.text("Folder"))
     }
 
     private var short: some View {
@@ -80,7 +80,7 @@ struct PinFolderHeading: View {
         .frame(maxWidth: .infinity)
         .frame(height: GroupHeading.compactHeight)
         // The peek says its name, and more.
-        .help(peeks ? "" : folder.collapsed ? "\(folder.name) — folded" : (tip.isEmpty ? folder.name : "\(folder.name) — \(tip)"))
+        .help(peeks ? "" : folder.collapsed ? BrowserLocalization.format("%1$@ — folded", "\(folder.name)") : (tip.isEmpty ? folder.name : "\(folder.name) — \(tip)"))
         .popover(isPresented: Binding(get: { editing }, set: { if !$0 { browser.editingPinFolder = nil } }),
                  hangingFrom: browser.prefs.sidePosition == .right ? .leading : .trailing) {
             field
@@ -179,12 +179,12 @@ struct PinFolderHeading: View {
     /// A live folder's feed, or that its last fetch failed: nothing louder.
     private var tip: String {
         guard let feed = folder.feed else { return "" }
-        if LiveFolders.failed.contains(folder.id) { return "Couldn’t refresh" }
+        if LiveFolders.failed.contains(folder.id) { return BrowserLocalization.text("Couldn’t refresh") }
         return feed.host() ?? feed.absoluteString
     }
 
     private var field: some View {
-        TextField("Folder name", text: $draft)
+        TextField(BrowserLocalization.text("Folder name"), text: $draft)
             .textFieldStyle(.plain)
             .font(.system(size: prefs.sideTitle, weight: .medium))
             .keepsNameKeys($focused, while: { editing }, end: commit)
@@ -200,19 +200,19 @@ struct PinFolderHeading: View {
     @ViewBuilder
     private var menu: some View {
         let folders = browser.pinFolders
-        Button("Rename Folder") { browser.editingPinFolder = folder.id }
-        Button(folder.collapsed ? "Expand Folder" : "Collapse Folder") { browser.togglePinFolder(folder.id) }
-        Button("Colour…") { choosingColor = true }
+        Button(BrowserLocalization.text("Rename Folder")) { browser.editingPinFolder = folder.id }
+        Button(folder.collapsed ? BrowserLocalization.text("Expand Folder") : BrowserLocalization.text("Collapse Folder")) { browser.togglePinFolder(folder.id) }
+        Button(BrowserLocalization.text("Colour…")) { choosingColor = true }
         if folder.isLive {
             Button("Refresh") { LiveFolders.refresh(folder.id, in: browser.spaceID) }
         } else {
-            Button("New Folder Inside") { browser.newPinFolder(in: folder.id) }
+            Button(BrowserLocalization.text("New Folder Inside")) { browser.newPinFolder(in: folder.id) }
                 .disabled(!PinTree.canMake(in: folder.id, in: folders))
-            Button("New Live Folder Inside…") { LiveFolders.ask(for: browser, in: folder.id) }
+            Button(BrowserLocalization.text("New Live Folder Inside…")) { LiveFolders.ask(for: browser, in: folder.id) }
                 .disabled(!PinTree.canMake(in: folder.id, in: folders))
         }
-        Menu("Move Folder To") {
-            Button("Top of Pinned Rows") { browser.movePinFolder(folder.id, into: nil) }
+        Menu(BrowserLocalization.text("Move Folder To")) {
+            Button(BrowserLocalization.text("Top of Pinned Rows")) { browser.movePinFolder(folder.id, into: nil) }
                 .disabled(folder.parent == nil)
             let others = PinFolderMenu.entries(folders).filter { $0.folder.id != folder.id }
             if !others.isEmpty { Divider() }
@@ -222,7 +222,7 @@ struct PinFolderHeading: View {
             }
         }
         if browser.showsSpaces && browser.prefs.showsPinFolders {
-            Menu("Move Folder to Space") {
+            Menu(BrowserLocalization.text("Move Folder to Space")) {
                 ForEach(browser.spaces.filter { $0.id != browser.spaceID }) { space in
                     Button {
                         browser.move(pinFolder: folder.id, toSpace: space.id)
@@ -231,7 +231,7 @@ struct PinFolderHeading: View {
                     }
                 }
                 if browser.spaces.count > 1 { Divider() }
-                Button("New Space…") {
+                Button(BrowserLocalization.text("New Space…")) {
                     browser.askForSpace { space in
                         browser.move(pinFolder: folder.id, toSpace: space.id) {
                             browser.switchSpace(to: space.id)
@@ -239,10 +239,10 @@ struct PinFolderHeading: View {
                     }
                 }
             }
-            .help("Pages moved to a Space with different sign-ins reopen there.")
+            .help(BrowserLocalization.text("Pages moved to a Space with different sign-ins reopen there."))
         }
         Divider()
-        Button("Delete Folder") { browser.deletePinFolder(folder.id) }
+        Button(BrowserLocalization.text("Delete Folder")) { browser.deletePinFolder(folder.id) }
         if !folder.isLive && browser.hasPins(inFolder: folder.id) {
             Button("Delete Folder and Pins") { browser.deletePinFolder(folder.id, deletingPins: true) }
         }

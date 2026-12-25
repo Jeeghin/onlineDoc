@@ -201,8 +201,8 @@ final class AppleKeeper {
         channel.onEnd = { [weak self, weak channel] in
             guard let self, let channel, self.client === channel else { return }
             self.client = nil
-            guard self.keeping else { return self.end("Search went, with nothing to keep") }
-            Self.log.notice("Keeper: Search went, the pairing is kept for the next one")
+            guard self.keeping else { return self.end("云文档 went, with nothing to keep") }
+            Self.log.notice("Keeper: 云文档 went, the pairing is kept for the next one")
             // Kept: no time limit, until the pairing is let go.
             self.nudgeWhileAway()
         }
@@ -216,7 +216,7 @@ final class AppleKeeper {
         away?.cancel()
         let timer = DispatchSource.makeTimerSource(queue: .main)
         timer.schedule(wallDeadline: .now() + waits)
-        timer.setEventHandler { [weak self] in MainActor.assumeIsolated { self?.end("Search didn't come back") } }
+        timer.setEventHandler { [weak self] in MainActor.assumeIsolated { self?.end("云文档 didn't come back") } }
         timer.resume()
         away = timer
     }
@@ -234,7 +234,7 @@ final class AppleKeeper {
                 guard let self else { return }
                 guard self.socketIsOurs() else { return self.end("socket gone") }
                 self.missing = self.installed() ? 0 : self.missing + 1
-                guard self.missing < 2 else { return self.end("Search isn't on the Mac any more") }
+                guard self.missing < 2 else { return self.end("云文档 isn't on the Mac any more") }
                 do { try self.helper.send(AppleMessages.tabEvent(tab: 1)) } catch { self.end("the helper couldn't be written to") }
             }
         }
@@ -274,7 +274,7 @@ final class AppleKeeper {
                 keeping = true
             case "release":
                 keeping = false
-            case "stop": end("Search let go of the pairing")
+            case "stop": end("云文档 let go of the pairing")
             default: break
             }
             return

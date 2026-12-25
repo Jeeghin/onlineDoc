@@ -691,7 +691,7 @@ private struct PeekMissionHeader: View {
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1)
                 .truncationMode(.tail)
-            Text("\(count) \(count == 1 ? "peek" : "peeks")")
+            Text(BrowserLocalization.format(count == 1 ? "%1$@ peek" : "%1$@ peeks", String(count)))
                 .font(.system(size: 11))
                 .foregroundStyle(Palette.muted)
                 .fixedSize()
@@ -801,8 +801,8 @@ private struct PeekMissionControls: View {
                     .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
             .buttonStyle(PeekMissionPress(pressed: 0.98))
-            .accessibilityLabel("Bring \(page.label) to the front")
-            .accessibilityValue(page === browser.peekTab ? "In front" : "")
+            .accessibilityLabel(BrowserLocalization.format("Bring %1$@ to the front", page.label))
+            .accessibilityValue(page === browser.peekTab ? BrowserLocalization.text("In front") : "")
 
             Button { browser.removePeekPage(page) } label: {
                 Image(systemName: "xmark")
@@ -814,8 +814,8 @@ private struct PeekMissionControls: View {
                     .shadow(color: .black.opacity(0.12), radius: 3, y: 1)
             }
             .buttonStyle(PeekMissionPress(pressed: 0.9))
-            .help("Close this peek")
-            .accessibilityLabel("Close \(page.label)")
+            .help(BrowserLocalization.text("Close this peek"))
+            .accessibilityLabel(BrowserLocalization.format("Close %1$@", page.label))
             .padding(14)
             .scaleEffect(hovered == page.id ? 1 : 0.85)
             .opacity(hovered == page.id ? 1 : 0)
@@ -824,7 +824,7 @@ private struct PeekMissionControls: View {
         .frame(width: card.width, height: card.height)
         .overlay(alignment: .topLeading) {
             if page === browser.peekTab {
-                Text("In front")
+                Text(BrowserLocalization.text("In front"))
                     .font(.system(size: 9.5, weight: .semibold))
                     .foregroundStyle(Palette.ink)
                     .padding(.horizontal, 7)
@@ -859,7 +859,7 @@ private struct PeekMissionBack: View {
             HStack(spacing: 6) {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 10, weight: .semibold))
-                Text("Back to peek")
+                Text(BrowserLocalization.text("Back to peek"))
                     .font(.system(size: 12.5, weight: .medium))
                 Text("esc")
                     .font(.system(size: 9.5, weight: .medium))
@@ -878,9 +878,9 @@ private struct PeekMissionBack: View {
         .buttonStyle(PeekMissionPress(pressed: 0.97))
         .onHover { hovering = $0 }
         .animation(Motion.quick, value: hovering)
-        .help("Back to peek (esc)")
-        .accessibilityLabel("Back to peek")
-        .accessibilityValue("Returns to the stacked peek")
+        .help(BrowserLocalization.text("Back to peek (esc)"))
+        .accessibilityLabel(BrowserLocalization.text("Back to peek"))
+        .accessibilityValue(BrowserLocalization.text("Returns to the stacked peek"))
     }
 }
 
@@ -897,7 +897,7 @@ private struct PeekMissionCloseAll: View {
             HStack(spacing: 6) {
                 Image(systemName: "trash")
                     .font(.system(size: 10, weight: .semibold))
-                Text("Close All Peeks")
+                Text(BrowserLocalization.text("Close All Peeks"))
                     .font(.system(size: 12.5, weight: .medium))
             }
             .foregroundStyle(Color.red.opacity(hovering ? 1 : 0.86))
@@ -923,8 +923,8 @@ private struct PeekMissionCloseAll: View {
                 withAnimation(Motion.settle) { gulp = false }
             }
         }
-        .help("Close every peek in this window")
-        .accessibilityLabel("Close all peeks")
+        .help(BrowserLocalization.text("Close every peek in this window"))
+        .accessibilityLabel(BrowserLocalization.text("Close all peeks"))
     }
 }
 
@@ -944,7 +944,7 @@ private struct PeekStackKnobs: View {
                 PeekKnob("rectangle.split.2x1", help: "Keep beside this page (⌥⌘↩)") { browser.keepPeek(beside: true) }
             }
             if browser.prefs.peekMissionControl {
-                PeekKnob("rectangle.3.group", help: "Every peek (Mission Control)") { browser.openPeekMission() }
+                PeekKnob("rectangle.3.group", help: BrowserLocalization.text("Every peek (Mission Control)")) { browser.openPeekMission() }
             }
         }
     }

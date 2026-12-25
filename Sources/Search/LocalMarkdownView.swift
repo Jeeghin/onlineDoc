@@ -18,7 +18,7 @@ extension Tab {
         do {
             if copy {
                 let panel = NSSavePanel()
-                panel.title = "Save Markdown As"
+                panel.title = BrowserLocalization.text("Save Markdown As")
                 panel.allowedContentTypes = [UTType(filenameExtension: "md") ?? .plainText]
                 panel.directoryURL = document.url.deletingLastPathComponent()
                 panel.nameFieldStringValue = document.url.lastPathComponent
@@ -30,8 +30,8 @@ extension Tab {
             return true
         } catch {
             let alert = NSAlert()
-            alert.messageText = "Couldn’t save \(document.url.lastPathComponent)"
-            alert.informativeText = "\(error.localizedDescription)\n\nYour edits are still in the tab. Use Save As… to keep another copy."
+            alert.messageText = BrowserLocalization.format("Couldn’t save %1$@", document.url.lastPathComponent)
+            alert.informativeText = BrowserLocalization.format("%1$@\n\nYour edits are still in the tab. Use Save As… to keep another copy.", error.localizedDescription)
             alert.runModal()
             return false
         }
@@ -61,11 +61,11 @@ extension Tab {
             browser.select(self, taking: true)
         }
         let alert = NSAlert()
-        alert.messageText = "Save changes to “\(document.url.lastPathComponent)”?"
-        alert.informativeText = "Your edits haven’t been written to \(document.url.path)."
-        alert.addButton(withTitle: "Save")
-        alert.addButton(withTitle: "Cancel").keyEquivalent = "\u{1b}"
-        alert.addButton(withTitle: "Discard Changes").hasDestructiveAction = true
+        alert.messageText = BrowserLocalization.format("Save changes to “%1$@”?", document.url.lastPathComponent)
+        alert.informativeText = BrowserLocalization.format("Your edits haven’t been written to %1$@.", document.url.path)
+        alert.addButton(withTitle: BrowserLocalization.text("Save"))
+        alert.addButton(withTitle: BrowserLocalization.text("Cancel")).keyEquivalent = "\u{1b}"
+        alert.addButton(withTitle: BrowserLocalization.text("Discard Changes")).hasDestructiveAction = true
         switch alert.runModal() {
         case .alertFirstButtonReturn: return saveMarkdown()
         case .alertThirdButtonReturn:
@@ -87,7 +87,7 @@ struct MarkdownEditMenu: View {
     @ObservedObject var document: MarkdownDocument
 
     var body: some View {
-        Toggle("Edit Markdown", isOn: $document.isEditing)
+        Toggle(BrowserLocalization.text("Edit Markdown"), isOn: $document.isEditing)
     }
 }
 
@@ -100,34 +100,34 @@ struct LocalMarkdownView: View {
             let split = geometry.size.width >= 720
             VStack(spacing: 0) {
                 HStack(spacing: 12) {
-                    Picker("Document mode", selection: $document.isEditing) {
-                        Text("Preview").tag(false)
-                        Text("Edit").tag(true)
+                    Picker(BrowserLocalization.text("Document mode"), selection: $document.isEditing) {
+                        Text(BrowserLocalization.text("Preview")).tag(false)
+                        Text(BrowserLocalization.text("Edit")).tag(true)
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
                     .fixedSize()
                     Spacer(minLength: 0)
                     if !document.isEditing {
-                        Toggle("Full Width", isOn: $document.fullWidth)
+                        Toggle(BrowserLocalization.text("Full Width"), isOn: $document.fullWidth)
                             .toggleStyle(.checkbox)
-                            .help("Use the whole pane for the preview")
+                            .help(BrowserLocalization.text("Use the whole pane for the preview"))
                     }
                     if document.isDirty {
-                        Text("Edited")
+                        Text(BrowserLocalization.text("Edited"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                            .accessibilityLabel("Unsaved changes")
+                            .accessibilityLabel(BrowserLocalization.text("Unsaved changes"))
                     }
                     Menu {
-                        Button("Save As…") { tab.saveMarkdown(as: true) }
+                        Button(BrowserLocalization.text("Save As…")) { tab.saveMarkdown(as: true) }
                     } label: {
-                        Text("Save")
+                        Text(BrowserLocalization.text("Save"))
                     } primaryAction: {
                         tab.saveMarkdown()
                     }
                     .fixedSize()
-                    .help("Save \(document.url.lastPathComponent), or choose Save As…")
+                    .help(BrowserLocalization.format("Save %1$@, or choose Save As…", document.url.lastPathComponent))
                 }
                 .controlSize(.small)
                 .padding(.horizontal, 14)
@@ -182,7 +182,7 @@ final class MarkdownEditor: NSObject, NSTextViewDelegate {
         view.font = .monospacedSystemFont(ofSize: 13, weight: .regular)
         view.textContainerInset = NSSize(width: 15, height: 17)
         view.string = document.text
-        view.setAccessibilityLabel("Markdown source")
+        view.setAccessibilityLabel(BrowserLocalization.text("Markdown source"))
         view.delegate = self
         // Undo and redo edit the text storage too, but don't always send
         // textDidChange to this view's delegate.

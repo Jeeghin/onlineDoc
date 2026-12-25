@@ -1123,7 +1123,7 @@ final class Tab: ObservableObject, Identifiable, HandsKeysBack {
     var groundTitle: ((Tab) -> String?)?
     var onGround: ((Tab) -> Void)?
     var isKept: ((Tab) -> Bool)?
-    /// "Add to Search" was pressed on the Chrome Web Store page this tab shows.
+    /// "Add to 云文档" was pressed on the Chrome Web Store page this tab shows.
     var onStoreAdd: ((Tab) -> Void)?
     /// Only ⌘-click can start a group, though the middle button opens a
     /// tab behind the page too (see MiddleRelay).
@@ -1137,7 +1137,7 @@ final class Tab: ObservableObject, Identifiable, HandsKeysBack {
     /// WebKit keeps each kind of view to its own pages, so the tab has to be
     /// swapped for one built for the address (see Browser.replace).
     var onCross: ((Tab, URL) -> Void)?
-    /// The extension whose store page has its own "Add to Search" button in
+    /// The extension whose store page has its own "Add to 云文档" button in
     /// place — so the bar at the bottom of the window doesn't offer it twice.
     @Published var storePlaced: String?
 
@@ -1699,7 +1699,7 @@ final class Tab: ObservableObject, Identifiable, HandsKeysBack {
         if let worn { return worn }
         if !title.isEmpty { return title }
         if let address { return Address.pretty(address) }
-        return "New Tab"
+        return BrowserLocalization.text("New Tab")
     }
 
     init(shy: Bool = false, bench: Bool = false, configuration: WKWebViewConfiguration? = nil) {
@@ -2145,7 +2145,7 @@ final class Tab: ObservableObject, Identifiable, HandsKeysBack {
         // Every frame, so a video WebKit paused as the page went out of sight
         // still floats, including embedded players (see Isolate.watch).
         add(Isolate.watch, .atDocumentStart, mainFrameOnly: false, in: Web.world)
-        // The store's "Add to Search" only where Search can add extensions.
+        // The store's "Add to 云文档" only where Search can add extensions.
         // Before macOS 15.4 it was drawn all the same, and pressing it did
         // nothing at all; Settings › Extensions says what they need instead.
         if #available(macOS 15.4, *) {
@@ -3490,7 +3490,7 @@ final class Tab: ObservableObject, Identifiable, HandsKeysBack {
     func stop() {
         loadGeneration &+= 1
         if showsMarkdown {
-            if loading { loading = false; failure = "Opening the document was cancelled." }
+            if loading { loading = false; failure = BrowserLocalization.text("Opening the document was cancelled.") }
             return
         }
         web.stopLoading()
@@ -4065,8 +4065,8 @@ final class MiddleRelay: NSObject, WKScriptMessageHandler {
       }, true);
       // A page on this Mac linking to another file. WebKit lets a file page
       // read only its own folder, and drops a click on a link out of it
-      // before Search is asked: the page stayed where it was, and only the
-      // address typed in opened it. Search opens it the way it opens a typed
+      // before 云文档 is asked: the page stayed where it was, and only the
+      // address typed in opened it. 云文档 opens it the way it opens a typed
       // one. A plain click the page hasn't claimed, to a file, not a jump
       // within the page and not a download.
       if (location.protocol === 'file:') window.addEventListener('click', function (e) {
@@ -4407,7 +4407,7 @@ final class PageView: WKWebView, NSTextContent {
             }
         } else if let url, CleanLink.clean(url) != url,
                   let index = menu.items.firstIndex(where: { $0.identifier?.rawValue == "WKMenuItemIdentifierReload" }) {
-            let clean = NSMenuItem(title: "Copy Clean Link", action: #selector(copyCleanPage(_:)), keyEquivalent: "")
+            let clean = NSMenuItem(title: BrowserLocalization.text("Copy Clean Link"), action: #selector(copyCleanPage(_:)), keyEquivalent: "")
             clean.identifier = NSUserInterfaceItemIdentifier("SearchCopyCleanLink")
             clean.target = self
             clean.representedObject = url
@@ -4503,7 +4503,7 @@ final class PageView: WKWebView, NSTextContent {
     func translateItem() -> NSMenuItem? {
         guard PageTranslator.enabled, let on = translating?() else { return nil }
         let language = PageTranslator.name(PageTranslator.code(PageTranslator.preferredTarget))
-        let item = NSMenuItem(title: on ? "Show Original" : "Translate Page to \(language)", action: #selector(translatePage(_:)), keyEquivalent: "")
+        let item = NSMenuItem(title: on ? BrowserLocalization.text("Show Original") : BrowserLocalization.format("Translate Page to %1$@", "\(language)"), action: #selector(translatePage(_:)), keyEquivalent: "")
         item.target = self
         return item
     }

@@ -435,7 +435,7 @@ struct AppleLogin: Identifiable, Equatable, Hashable {
     var detail: String {
         let named = title.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.flatMap { $0.isEmpty ? nil : $0 }
             ?? sites.lazy.map(AppleLogin.site).first { !$0.isEmpty }
-        return named.map { "\($0) · Apple Passwords" } ?? "Apple Passwords"
+        return named.map { "\($0) · Apple Passwords" } ?? BrowserLocalization.text("Apple Passwords")
     }
 
     /// A site as the helper names it, by its host when it is an address.
@@ -448,7 +448,7 @@ struct AppleLogin: Identifiable, Equatable, Hashable {
 
 enum AppleMessages {
     /// What the helper is told it is talking to. Apple's extension sends
-    /// its browser's name; Search passes as Chrome, whose extension id it
+    /// its browser's name; 云文档 passes as Chrome, whose extension id it
     /// also gives (see ApplePasswords.swift).
     static let browser = "Chrome"
 

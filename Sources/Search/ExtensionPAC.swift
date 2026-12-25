@@ -31,7 +31,7 @@ final class PACScript: @unchecked Sendable {
 
     /// The longest script taken, in bytes, as pacScript.data or a data: URL.
     static let largest = 1_000_000
-    static let tooBig = "A PAC script can be up to 1 MB."
+    static let tooBig = BrowserLocalization.text("A PAC script can be up to 1 MB.")
 
     enum Found: Equatable { case answer(String), failed, stopped }
 

@@ -324,7 +324,7 @@ final class ApplePasswords: ObservableObject {
         if let lastEnd {
             Self.log.notice("Pairing again: the last pairing ended \(Int(began.timeIntervalSince(lastEnd.at)), privacy: .public)s ago because \(lastEnd.why, privacy: .public)")
         } else {
-            Self.log.notice("Pairing: no pairing before this one since Search started")
+            Self.log.notice("Pairing: no pairing before this one since 云文档 started")
         }
         state = .starting
         do {
@@ -355,9 +355,9 @@ final class ApplePasswords: ObservableObject {
             // (a launch constraint violation, signal 9 after 0s).
             if case ApplePasswordsError.gone? = error as? ApplePasswordsError, !heard,
                Date().timeIntervalSince(began) < goneAtOnce, entitled {
-                Self.log.notice("The helper was stopped as it started: its launch constraint doesn't admit Search on this macOS")
+                Self.log.notice("The helper was stopped as it started: its launch constraint doesn't admit 云文档 on this macOS")
                 refused = true
-                fail(Unavailable(errorDescription: "Apple's Passwords helper isn't available to Search on this version of macOS"), stop: true)
+                fail(Unavailable(errorDescription: "Apple's Passwords helper isn't available to 云文档 on this version of macOS"), stop: true)
                 return
             }
             fail(error, stop: true)
@@ -412,7 +412,7 @@ final class ApplePasswords: ObservableObject {
 
     /// Back to nothing: the helper told goodbye and stopped, every secret
     /// dropped. Also when the switch goes off and when Search quits.
-    func disconnect(because why: String = "asked in Search") {
+    func disconnect(because why: String = "asked in 云文档") {
         // Nothing held yet while the last Search's pairing is being picked
         // up: a pairing card cancelled meanwhile (it waits on the pick-up)
         // has nothing to let go, and the pick-up decides about the kept
@@ -466,7 +466,7 @@ final class ApplePasswords: ObservableObject {
         guard state == .paired else { return }
         guard let link = link as? KeptLink else {
             if keeps() {
-                Self.log.notice("Stay connected turned on while paired through Search's own helper: this pairing ends with Search, the next Connect is kept")
+                Self.log.notice("Stay connected turned on while paired through 云文档的 own helper: this pairing ends with 云文档, the next Connect is kept")
             }
             return
         }
@@ -492,7 +492,7 @@ final class ApplePasswords: ObservableObject {
     /// code now, rather than an unexpected one at the next launch.
     func reconnect() async {
         guard keptFromNextConnect else { return }
-        disconnect(because: "connecting again to stay connected after Search quits")
+        disconnect(because: "connecting again to stay connected after 云文档 quits")
         await connect()
     }
 
@@ -592,10 +592,10 @@ final class ApplePasswords: ObservableObject {
     func quitting() {
         guard link != nil || state != .idle else { return }
         guard state == .paired, kept, keeps(), let link = link as? KeptLink else {
-            disconnect(because: "Search quit")
+            disconnect(because: "云文档 quit")
             return
         }
-        Self.log.notice("Search quit: the pairing stays with the keeper, \(self.context, privacy: .public)")
+        Self.log.notice("云文档 quit: the pairing stays with the keeper, \(self.context, privacy: .public)")
         keepAlive?.cancel()
         keepAlive = nil
         link.onEnd = nil
@@ -653,12 +653,12 @@ final class ApplePasswords: ObservableObject {
                    wanted: @MainActor () -> Bool = { true }) async throws -> SaveResult {
         guard let url = URL(string: origin), Self.saveOrigin(for: url) == origin,
               let host = url.host(), !user.isEmpty, !password.isEmpty
-        else { throw Unavailable(errorDescription: "Saving to Apple Passwords needs a username and an HTTPS site") }
+        else { throw Unavailable(errorDescription: BrowserLocalization.text("Saving to Apple Passwords needs a username and an HTTPS site")) }
         let pairing = dropped
         do {
             return try await exclusive {
                 guard state == .paired, pairing == dropped, let client, let key else {
-                    throw Unavailable(errorDescription: "Connect Apple Passwords in Settings › Passwords and try again")
+                    throw Unavailable(errorDescription: BrowserLocalization.text("Connect Apple Passwords in Settings › Passwords and try again"))
                 }
                 guard wanted() else { throw CancellationError() }
                 let number = number(of: tab)
@@ -916,12 +916,12 @@ final class ApplePasswords: ObservableObject {
         switch error {
         case let error as Unavailable: return error.errorDescription ?? "Apple Passwords isn't available"
         case ApplePasswordsError.timedOut: return "Apple's Passwords helper didn't answer"
-        case ApplePasswordsError.gone: return "Apple's Passwords helper wouldn't run for this copy of Search"
+        case ApplePasswordsError.gone: return "Apple's Passwords helper wouldn't run for this copy of 云文档"
         case ApplePasswordsError.notTheHelper: return "The pairing couldn't be checked. Connect again."
-        case ApplePasswordsError.neverSave: return "Apple Passwords is set to never save for this site"
-        case ApplePasswordsError.status(5): return "Apple Passwords declined the save"
+        case ApplePasswordsError.neverSave: return BrowserLocalization.text("Apple Passwords is set to never save for this site")
+        case ApplePasswordsError.status(5): return BrowserLocalization.text("Apple Passwords declined the save")
         case ApplePasswordsError.badHello, ApplePasswordsError.malformed:
-            return "Apple's Passwords helper answered in a way Search doesn't know"
+            return "Apple's Passwords helper answered in a way 云文档 doesn't know"
         default: return "Apple Passwords isn't available on this Mac"
         }
     }

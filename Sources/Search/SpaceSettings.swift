@@ -54,8 +54,8 @@ private struct SpaceRow: View {
                         .font(.system(size: 13))
                         .foregroundStyle(Palette.ink)
                     Text(Spaces.ownsStore(space.id)
-                         ? "Signed out, with its own cookies"
-                         : "Signed in with your other spaces")
+                         ? BrowserLocalization.text("Signed out, with its own cookies")
+                         : BrowserLocalization.text("Signed in with your other spaces"))
                         .font(.system(size: 11.5))
                         .foregroundStyle(Palette.muted)
                 }
@@ -90,8 +90,8 @@ private struct SpaceRow: View {
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
         .animation(Motion.quick, value: hovering)
-        .help("Drag to reorder")
-        .accessibilityLabel("Reorder \(space.name)")
+        .help(BrowserLocalization.text("Drag to reorder"))
+        .accessibilityLabel(BrowserLocalization.format("Reorder %1$@", space.name))
         .onDrag {
             dragging = space.id
             return NSItemProvider(object: space.id.uuidString as NSString)

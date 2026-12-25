@@ -207,7 +207,7 @@ struct ThemesPage: View {
                                                        ? Palette.ink : Palette.hairline, lineWidth: 1.5))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Colour \(hex)")
+                .accessibilityLabel(BrowserLocalization.format("Colour %1$@", "\(hex)"))
             }
             ColorPicker("Colour", selection: Binding(
                 get: { Color(hex: prefs.homeTuning.solid) },
@@ -236,7 +236,7 @@ struct ThemesPage: View {
                     get: { Color(hex: prefs.homeTuning.gradientB) },
                     set: { prefs.homeTuning.gradientB = $0.hex; prefs.homeTheme = .gradient }), supportsOpacity: false)
             }
-            ThemeSlider(title: "Angle", value: prefs.homeTuning.angle, range: 0...360, unit: "°") {
+            ThemeSlider(title: BrowserLocalization.text("Angle"), value: prefs.homeTuning.angle, range: 0...360, unit: "°") {
                 prefs.homeTuning.angle = $0
                 prefs.homeTheme = .gradient
             }
@@ -256,7 +256,7 @@ struct ThemesPage: View {
             .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Palette.hairline, lineWidth: 1))
             VStack(alignment: .leading, spacing: 8) {
-                Pill("Choose Image…") {
+                Pill(BrowserLocalization.text("Choose Image…")) {
                     // Cancelled, or not copied: what was there stays.
                     guard let kept = HomeTheme.choose() else { return }
                     let old = prefs.homeThemeImage
@@ -265,13 +265,13 @@ struct ThemesPage: View {
                     prefs.homeTheme = .custom
                 }
                 if prefs.homeThemeImage != nil {
-                    Pill("Remove") {
+                    Pill(BrowserLocalization.text("Remove")) {
                         HomeTheme.forget(prefs.homeThemeImage)
                         prefs.homeThemeImage = nil
                         if prefs.homeTheme == .custom { prefs.homeTheme = .off }
                     }
                 }
-                Text("A copy is kept inside Search.")
+                Text("A copy is kept inside 云文档.")
                     .font(.system(size: 11)).foregroundStyle(Palette.muted)
             }
         }
@@ -282,7 +282,7 @@ struct ThemesPage: View {
     @ViewBuilder
     private var sliders: some View {
         VStack(alignment: .leading, spacing: 8) {
-            ThemeSlider(title: "Intensity", value: prefs.homeTuning.intensity * 100, range: 0...100, unit: "%") {
+            ThemeSlider(title: BrowserLocalization.text("Intensity"), value: prefs.homeTuning.intensity * 100, range: 0...100, unit: "%") {
                 prefs.homeTuning.intensity = $0 / 100
             }
             fieldLine
@@ -294,25 +294,25 @@ struct ThemesPage: View {
     /// Lined up under Intensity, its controls where that slider starts.
     private var fieldLine: some View {
         HStack(spacing: 10) {
-            Text("Field")
+            Text(BrowserLocalization.text("Field"))
                 .font(.system(size: 12)).foregroundStyle(Palette.muted)
                 .frame(width: 64, alignment: .leading)
-            Picker("Field position", selection: $prefs.homeTuning.fieldPosition) {
-                Text("Centre").tag(FieldPosition.centre)
-                Text("Upper").tag(FieldPosition.upper)
+            Picker(BrowserLocalization.text("Field position"), selection: $prefs.homeTuning.fieldPosition) {
+                Text(BrowserLocalization.text("Centre")).tag(FieldPosition.centre)
+                Text(BrowserLocalization.text("Upper")).tag(FieldPosition.upper)
             }
-            .help("Where the field stands on a blank tab")
-            Picker("Field size", selection: $prefs.homeTuning.fieldSize) {
+            .help(BrowserLocalization.text("Where the field stands on a blank tab"))
+            Picker(BrowserLocalization.text("Field size"), selection: $prefs.homeTuning.fieldSize) {
                 Text("S").tag(FieldSize.small).accessibilityLabel("Small")
                 Text("M").tag(FieldSize.medium).accessibilityLabel("Medium")
                 Text("L").tag(FieldSize.large).accessibilityLabel("Large")
             }
-            .help("The field's size")
-            ThemeSlider(title: "Field transparency", value: prefs.homeTuning.fieldClarity * 100, range: 0...100,
+            .help(BrowserLocalization.text("The field's size"))
+            ThemeSlider(title: BrowserLocalization.text("Field transparency"), value: prefs.homeTuning.fieldClarity * 100, range: 0...100,
                         unit: "%", showsTitle: false) {
                 prefs.homeTuning.fieldClarity = $0 / 100
             }
-            .help("How much of the background shows through the field")
+            .help(BrowserLocalization.text("How much of the background shows through the field"))
         }
         .pickerStyle(.segmented)
         .labelsHidden()

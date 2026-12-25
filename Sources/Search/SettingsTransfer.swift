@@ -211,10 +211,10 @@ struct SettingsTransfer: Codable, Equatable {
     @MainActor
     func turnsOff(_ prefs: Preferences, filters: CustomFilters) -> [String] {
         var off: [String] = []
-        if prefs.shielded, blocksAdsAndTrackers == false { off.append("Block ads and trackers") }
-        if prefs.removesClickIDs, removesClickIDs == false { off.append("Remove click trackers from links") }
-        if prefs.sendsPrivacySignal, sendsPrivacySignal == false { off.append("Tell sites not to sell or share your data") }
-        if filters.enabled, usesCustomFilters == false { off.append("your custom filters") }
+        if prefs.shielded, blocksAdsAndTrackers == false { off.append(BrowserLocalization.text("Block ads and trackers")) }
+        if prefs.removesClickIDs, removesClickIDs == false { off.append(BrowserLocalization.text("Remove click trackers from links")) }
+        if prefs.sendsPrivacySignal, sendsPrivacySignal == false { off.append(BrowserLocalization.text("Tell sites not to sell or share your data")) }
+        if filters.enabled, usesCustomFilters == false { off.append(BrowserLocalization.text("your custom filters")) }
         return off
     }
 
@@ -255,8 +255,8 @@ struct SettingsTransfer: Codable, Equatable {
 
         var errorDescription: String? {
             switch self {
-            case .size: return "The settings file is larger than 1 MB."
-            case .version: return "This settings file needs a newer version of Search."
+            case .size: return BrowserLocalization.text("The settings file is larger than 1 MB.")
+            case .version: return BrowserLocalization.text("This settings file needs a newer version of 云文档.")
             }
         }
     }
@@ -267,11 +267,11 @@ extension Browser {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.json]
         panel.prompt = "Import"
-        panel.message = "Choose a Search Settings JSON file to review before importing."
+        panel.message = "Choose a 云文档 Settings JSON file to review before importing."
         let open: (NSApplication.ModalResponse) -> Void = { [weak self] result in
             guard result == .OK, let file = panel.url, let self else { return }
             if !self.takeSettingsFile(file) {
-                self.announce("Choose a Search settings file (.json) up to 1 MB.")
+                self.announce("Choose a 云文档 settings file (.json) up to 1 MB.")
             }
         }
         if let window { panel.beginSheetModal(for: window, completionHandler: open) } else { open(panel.runModal()) }
@@ -280,9 +280,9 @@ extension Browser {
     func exportSettings() {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.json]
-        panel.nameFieldStringValue = "Search Settings.json"
-        panel.message = "Save layout, tab, privacy and ad blocking choices. Custom rules and subscription addresses may contain private information."
-        let includeFilters = NSButton(checkboxWithTitle: "Include custom rules and subscription addresses", target: nil, action: nil)
+        panel.nameFieldStringValue = "云文档 Settings.json"
+        panel.message = BrowserLocalization.text("Save layout, tab, privacy and ad blocking choices. Custom rules and subscription addresses may contain private information.")
+        let includeFilters = NSButton(checkboxWithTitle: BrowserLocalization.text("Include custom rules and subscription addresses"), target: nil, action: nil)
         includeFilters.sizeToFit()
         panel.accessoryView = includeFilters
         let save: (NSApplication.ModalResponse) -> Void = { [weak self] result in
@@ -290,9 +290,9 @@ extension Browser {
             do {
                 let settings = SettingsTransfer.capture(self.prefs, filters: .shared, includeFilters: includeFilters.state == .on)
                 try settings.write(to: file)
-                self.announce("Settings exported", file: file)
+                self.announce(BrowserLocalization.text("Settings exported"), file: file)
             } catch {
-                self.announce("Couldn't save settings: \(error.localizedDescription)")
+                self.announce(BrowserLocalization.format("Couldn't save settings: %1$@", "\(error.localizedDescription)"))
             }
         }
         if let window { panel.beginSheetModal(for: window, completionHandler: save) } else { save(panel.runModal()) }
@@ -305,29 +305,29 @@ extension Browser {
             let filters = CustomFilters.shared
             let subscriptions = transfer.newSubscriptions(excluding: filters.lists)
             let alert = NSAlert()
-            alert.messageText = "Import Search settings?"
-            alert.informativeText = "This replaces the layout, tab, privacy and ad blocking choices included in the file."
+            alert.messageText = BrowserLocalization.text("Import 云文档 settings?")
+            alert.informativeText = BrowserLocalization.text("This replaces the layout, tab, privacy and ad blocking choices included in the file.")
             if transfer.customFilters != nil {
-                alert.informativeText += " Custom rules from the file replace your current rules."
+                alert.informativeText += BrowserLocalization.text(" Custom rules from the file replace your current rules.")
             }
             let off = transfer.turnsOff(prefs, filters: filters)
             if !off.isEmpty {
-                alert.informativeText += " It turns off: \(off.joined(separator: ", "))."
+                alert.informativeText += BrowserLocalization.format(" It turns off: %1$@.", "\(off.joined(separator: ", "))")
             }
-            let addLists = NSButton(checkboxWithTitle: "Add filter subscriptions", target: nil, action: nil)
+            let addLists = NSButton(checkboxWithTitle: BrowserLocalization.text("Add filter subscriptions"), target: nil, action: nil)
             if !subscriptions.isEmpty {
                 addLists.sizeToFit()
                 alert.accessoryView = addLists
-                alert.informativeText += " These subscriptions will download rules from their providers when custom filters are on."
+                alert.informativeText += BrowserLocalization.text(" These subscriptions will download rules from their providers when custom filters are on.")
             }
-            alert.addButton(withTitle: "Import")
-            alert.addButton(withTitle: "Cancel")
+            alert.addButton(withTitle: BrowserLocalization.text("Import"))
+            alert.addButton(withTitle: BrowserLocalization.text("Cancel"))
             if alert.runModal() == .alertFirstButtonReturn {
                 transfer.apply(to: prefs, filters: filters, addSubscriptions: addLists.state == .on)
-                announce("Settings imported")
+                announce(BrowserLocalization.text("Settings imported"))
             }
         } catch {
-            announce("Couldn't import settings: \(error.localizedDescription)")
+            announce(BrowserLocalization.format("Couldn't import settings: %1$@", "\(error.localizedDescription)"))
         }
         return true
     }

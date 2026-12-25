@@ -76,13 +76,13 @@ enum IconTiles {
     /// a tile has no room to say it (X, 26 Nov) — and what a row would have
     /// said beside it.
     static func tip(_ tab: Tab, address: AtRest?) -> String {
-        var lines = [tab.label.isEmpty ? "New Tab" : tab.label]
+        var lines = [tab.label.isEmpty ? BrowserLocalization.text("New Tab") : tab.label]
         if let address { lines.append(address.text) }
         var marks: [String] = []
         if tab.shy { marks.append("Private") }
         if tab.recording { marks.append("Recording") }
         marks += CaptureSign.words(tab)
-        if !tab.nav.loading && tab.muted { marks.append("Muted") } else if !tab.nav.loading && tab.noisy { marks.append("Playing sound") }
+        if !tab.nav.loading && tab.muted { marks.append("Muted") } else if !tab.nav.loading && tab.noisy { marks.append(BrowserLocalization.text("Playing sound")) }
         if !marks.isEmpty { lines.append(marks.joined(separator: " · ")) }
         return lines.joined(separator: "\n")
     }
@@ -386,7 +386,7 @@ private struct IconColumnTitle: View {
     let size: CGFloat
 
     var body: some View {
-        Text(tab.label.isEmpty ? "New Tab" : tab.label)
+        Text(tab.label.isEmpty ? BrowserLocalization.text("New Tab") : tab.label)
             .font(.system(size: size))
             .lineLimit(1)
             .truncationMode(.tail)
@@ -656,7 +656,7 @@ struct CornerSpeaker: View {
                 .contentShape(Circle())
         }
         .buttonStyle(CornerSpeakerStyle(hovering: hovering))
-        .help(tab.muted ? "Unmute Tab" : "Mute Tab")
+        .help(tab.muted ? BrowserLocalization.text("Unmute Tab") : BrowserLocalization.text("Mute Tab"))
         .offset(x: size * 3 / 13, y: size * 3 / 13)
         .onHover { over in
             hovering = over
@@ -743,7 +743,7 @@ struct IconPair: View {
             if let a = now[0], let b = now[1] { IconTiles.pairs[a] = b }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Split tabs")
+        .accessibilityLabel(BrowserLocalization.text("Split tabs"))
     }
 
     private func half(_ tab: Tab) -> some View {

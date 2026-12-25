@@ -141,7 +141,7 @@ struct WelcomePanel: View {
     private var welcome: some View {
         VStack(spacing: 22) {
             VStack(spacing: 10) {
-                Text("Search")
+                Text(verbatim: "云文档")
                     .font(.system(size: 34, weight: .medium))
                     .foregroundStyle(Palette.ink)
                 Text("A browser with nothing in the way. Four megabytes, the engine already in your Mac, and as little around the page as we could manage.")
@@ -160,9 +160,9 @@ struct WelcomePanel: View {
     private var devices: some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 14) {
-                Choice("Sync with iCloud", "Open tabs, pins, spaces, bookmarks and a few settings, on your iPhone and other Macs. End-to-end encrypted, in your own iCloud.", on: $syncs, plain: true)
+                Choice(BrowserLocalization.text("Sync with iCloud"), BrowserLocalization.text("Open tabs, pins, spaces, bookmarks and a few settings, on your iPhone and other Macs. End-to-end encrypted, in your own iCloud."), on: $syncs, plain: true)
                 Rule(inset: 0)
-                Choice("Handoff", "The page in front shows up on your iPhone and iPad.", on: $handsOff, plain: true)
+                Choice(BrowserLocalization.text("Handoff"), BrowserLocalization.text("The page in front shows up on your iPhone and iPad."), on: $handsOff, plain: true)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
@@ -177,7 +177,7 @@ struct WelcomePanel: View {
 
     private var bring: some View {
         VStack(alignment: .leading, spacing: 22) {
-            heading("Bring things over.", "Passwords go into your keychain, bookmarks into the menu, and history means the address field already knows where you go. Nothing in the other browser changes.")
+            heading(BrowserLocalization.text("Bring things over."), BrowserLocalization.text("Passwords go into your keychain, bookmarks into the menu, and history means the address field already knows where you go. Nothing in the other browser changes."))
 
             let sources = ImportSource.installed()
             let unreadable = Chromium.unreadable()
@@ -199,19 +199,19 @@ struct WelcomePanel: View {
                         )
                         .disabled(bringing)
                     } else {
-                        Text("From \(sources[0].name)")
+                        Text(BrowserLocalization.format("From %1$@", "\(sources[0].name)"))
                             .font(.system(size: 13))
                             .foregroundStyle(Palette.muted)
                     }
                     // What can come from it at all; spaces and open tabs
                     // are in the full sheet (File › Bring Things Over…).
-                    Text("\((source ?? sources[0]).name) can bring: \((source ?? sources[0]).canBringLine.lowercased())")
+                    Text(BrowserLocalization.format("%1$@ can bring: %2$@", "\((source ?? sources[0]).name)", "\((source ?? sources[0]).canBringLine.lowercased())"))
                         .font(.system(size: 12))
                         .foregroundStyle(Palette.faint)
                     if !importsPasswords {
                         Text((source ?? sources[0]).passwordsInPasswordsApp
-                             ? "\((source ?? sources[0]).name) keeps passwords in the Passwords app: export them there, then bring in the file below."
-                             : "Passwords from \((source ?? sources[0]).name) aren't supported yet.")
+                             ? BrowserLocalization.format("%1$@ keeps passwords in the Passwords app: export them there, then bring in the file below.", "\((source ?? sources[0]).name)")
+                             : BrowserLocalization.format("Passwords from %1$@ aren't supported yet.", "\((source ?? sources[0]).name)"))
                             .font(.system(size: 13)).foregroundStyle(Palette.muted)
                     }
                     // Each kind on its own row: a switch until they're
@@ -219,19 +219,19 @@ struct WelcomePanel: View {
                     // a tick once it has.
                     VStack(alignment: .leading, spacing: 12) {
                         if importsPasswords {
-                            kind(.passwords, "Passwords", "macOS will ask once for that browser's keychain key", on: $wantsPasswords)
+                            kind(.passwords, BrowserLocalization.text("Passwords"), BrowserLocalization.text("macOS will ask once for that browser's keychain key"), on: $wantsPasswords)
                             Rule(inset: 0)
                         }
-                        kind(.bookmarks, "Bookmarks", "Folders and all, behind the bookmark button", on: $wantsBookmarks)
+                        kind(.bookmarks, BrowserLocalization.text("Bookmarks"), BrowserLocalization.text("Folders and all, behind the bookmark button"), on: $wantsBookmarks)
                         Rule(inset: 0)
-                        kind(.history, "History", "The last few thousand places, for finishing addresses", on: $wantsHistory)
+                        kind(.history, BrowserLocalization.text("History"), BrowserLocalization.text("The last few thousand places, for finishing addresses"), on: $wantsHistory)
                     }
                     .padding(.horizontal, 16)
                     .padding(.vertical, 14)
                     .background(Palette.wash, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
 
-                Big(bringing ? "Bringing…" : "Bring them in", filled: true) { bringAll() }
+                Big(bringing ? BrowserLocalization.text("Bringing…") : BrowserLocalization.text("Bring them in"), filled: true) { bringAll() }
                     .disabled(bringing || brought != nil || !((importsPasswords && wantsPasswords) || wantsHistory || wantsBookmarks))
                     .opacity(brought != nil ? 0.45 : 1)
             }
@@ -245,7 +245,7 @@ struct WelcomePanel: View {
 
             // Safari, a browser on another Mac, one Search can't read: what
             // it exported, bookmarks, passwords or Safari's own ZIP.
-            Pill("From a file another browser exported…") { browser.importFile() }
+            Pill(BrowserLocalization.text("From a file another browser exported…")) { browser.importFile() }
         }
     }
 
@@ -313,12 +313,12 @@ struct WelcomePanel: View {
 
     private var hold: some View {
         VStack(alignment: .leading, spacing: 22) {
-            heading("Two ways to hold it.", "Titles down the side, or across the top. The grey slides to the tab you pick either way, and you can change your mind with ⇧⌘S.")
+            heading(BrowserLocalization.text("Two ways to hold it."), BrowserLocalization.text("Titles down the side, or across the top. The grey slides to the tab you pick either way, and you can change your mind with ⇧⌘S."))
             HStack(spacing: 12) {
-                Way(title: "Sidebar", sidebar: true, glyph: prefs.glyph, chosen: prefs.sidebar) {
+                Way(title: BrowserLocalization.text("Sidebar"), sidebar: true, glyph: prefs.glyph, chosen: prefs.sidebar) {
                     withAnimation(Motion.glide) { prefs.sidebar = true }
                 }
-                Way(title: "Tab strip", sidebar: false, glyph: prefs.glyph, chosen: !prefs.sidebar) {
+                Way(title: BrowserLocalization.text("Tab strip"), sidebar: false, glyph: prefs.glyph, chosen: !prefs.sidebar) {
                     withAnimation(Motion.glide) { prefs.sidebar = false }
                 }
             }
@@ -340,23 +340,23 @@ struct WelcomePanel: View {
                 Text("Coming from Arc?")
                     .font(.system(size: 13.5))
                     .foregroundStyle(Palette.ink)
-                Text(arcSaid ?? "Tabs on the left, spaces, pinned rows, and Arc's habits: tabs that close after 12 hours, peek, the floating video.")
+                Text(arcSaid ?? BrowserLocalization.text("Tabs on the left, spaces, pinned rows, and Arc's habits: tabs that close after 12 hours, peek, the floating video."))
                     .font(.system(size: 11.5))
                     .foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)
             if arcSaid != nil, likeArc.undoable(prefs) {
-                Big("Undo") {
+                Big(BrowserLocalization.text("Undo")) {
                     withAnimation(Motion.glide) { likeArc.undo(prefs) }
                     arcSaid = nil
                 }
             } else if prefs.looksLikeArc {
-                Text(arcSaid == nil ? "Set up like Arc" : "")
+                Text(arcSaid == nil ? BrowserLocalization.text("Set up like Arc") : "")
                     .font(.system(size: 12))
                     .foregroundStyle(Palette.faint)
             } else {
-                Big("Set Up Like Arc") {
+                Big(BrowserLocalization.text("Set Up Like Arc")) {
                     arcSaid = LikeArc.said(withAnimation(Motion.glide) { likeArc.setUp(prefs) })
                 }
             }
@@ -369,18 +369,18 @@ struct WelcomePanel: View {
 
     private var links: some View {
         VStack(alignment: .leading, spacing: 22) {
-            heading("Links from other apps.", "A click in Mail, in Slack, in a PDF — macOS sends it to whichever browser is the default. It can be this one.")
+            heading(BrowserLocalization.text("Links from other apps."), BrowserLocalization.text("A click in Mail, in Slack, in a PDF — macOS sends it to whichever browser is the default. It can be this one."))
             // The ask in a card of its own, ticked once it's done.
             HStack(spacing: 12) {
                 if isDefault {
-                    Text("Search is the default browser")
+                    Text("云文档 is the default browser")
                         .font(.system(size: 13.5))
                         .foregroundStyle(Palette.ink)
                     Spacer(minLength: 8)
                     Badge(sign: "checkmark", filled: true)
                         .transition(.scale(scale: 0.6).combined(with: .opacity))
                 } else {
-                    Big("Make Search the default", filled: true) {
+                    Big(BrowserLocalization.text("Make 云文档 the default"), filled: true) {
                         asked = true
                         Links.becomeDefault { _ in isDefault = Links.isDefault }
                     }
@@ -416,7 +416,7 @@ struct WelcomePanel: View {
                         withAnimation(Motion.settle) { moreTips = true }
                     } label: {
                         HStack(spacing: 4) {
-                            Text("\(tips.count - Self.tipsInSight) more")
+                            Text(BrowserLocalization.format("%1$@ more", "\(tips.count - Self.tipsInSight)"))
                             Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold))
                         }
                         .font(.system(size: 12.5))
@@ -452,9 +452,9 @@ struct WelcomePanel: View {
             Tip(keys: "⌘", what: "Held, it can show each tab's number for ⌘1–9. Settings › Tabs."),
             Tip(keys: "⌘,", what: "A painted wall behind the blank tab, if you want one — Settings › Themes. Off until you choose."),
             Tip(keys: "⌘1", what: "Pressed again on its pin, back to where you were."),
-            Tip(keys: "⇧⌘P", what: "Float a video in Search's window, or in macOS's picture in picture. Settings › Browsing."),
+            Tip(keys: "⇧⌘P", what: "Float a video in 云文档的 window, or in macOS's picture in picture. Settings › Browsing."),
             Tip(keys: "⌃-click", what: "Claude or ChatGPT in a side panel beside the page: right-click a tab › Open in Side Panel, or View › Side Panel."),
-            Tip(keys: "⌘Q", what: "Search can ask before it quits. Settings › General."),
+            Tip(keys: "⌘Q", what: "云文档 can ask before it quits. Settings › General."),
             Tip(keys: "⌘,", what: "Your Apple passwords, under the sign-in field — Settings › Passwords."),
         ]
         if translator {
@@ -493,7 +493,7 @@ struct WelcomePanel: View {
                     .font(.system(size: 13))
                     .foregroundStyle(Palette.muted)
             }
-            Big(page < pages - 1 ? "Continue" : "Start browsing", filled: true) {
+            Big(page < pages - 1 ? BrowserLocalization.text("Continue") : BrowserLocalization.text("Start browsing"), filled: true) {
                 if page < pages - 1 { forward = true; page += 1 } else { finish() }
             }
             .keyboardShortcut(.defaultAction)
@@ -526,7 +526,7 @@ struct WelcomePanel: View {
         .frame(height: 18)
         .animation(Motion.settle, value: page)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Step \(page + 1) of \(pages)")
+        .accessibilityLabel(BrowserLocalization.format("Step %1$@ of %2$@", "\(page + 1)", "\(pages)"))
     }
 
     enum Stop: Equatable { case done, here, ahead }

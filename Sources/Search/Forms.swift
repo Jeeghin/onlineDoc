@@ -322,7 +322,7 @@ final class FormRelay: NSObject, WKScriptMessageHandler {
         try { Object.defineProperty(real, name, { configurable: true, writable: true, enumerable: true, value: wrapped }); } catch (e) {}
       });
       var proto = CredentialsContainer.prototype;
-      // Search's own handling, if it stands ahead of this: then `native` is it.
+      // 云文档的 own handling, if it stands ahead of this: then `native` is it.
       var relayed = !!proto[Symbol.for('search.passkeys')];
       function forKey(name, options) {
         var pk = options.publicKey;
@@ -352,7 +352,7 @@ final class FormRelay: NSObject, WKScriptMessageHandler {
 
     static let script = """
     (function () {
-      // Search's own forms object carries this; a page's frame named
+      // 云文档的 own forms object carries this; a page's frame named
       // "__officeForms" is reachable by that name too, and doesn't.
       var mark = Symbol.for('search.forms');
       try { if (window.__officeForms && window.__officeForms[mark] === true) return; } catch (err) {}
@@ -404,9 +404,9 @@ final class FormRelay: NSObject, WKScriptMessageHandler {
         }
       }
 
-      // Fields that hold a secret, kept in Search's own world where no page
+      // Fields that hold a secret, kept in 云文档的 own world where no page
       // reaches: a password box from the moment it is focused or typed in,
-      // and every box Search fills with a password or a code. A coding
+      // and every box 云文档 fills with a password or a code. A coding
       // agent's reads, checks and pictures (PageScripts, AgentControl)
       // keep their values back for good, even after a "show password"
       // button turns one into a text box.
@@ -490,7 +490,7 @@ final class FormRelay: NSObject, WKScriptMessageHandler {
         return out;
       }
       // Password boxes something typed or filled into: a keystroke, a
-      // paste, a password manager or Search's own fill all say so with an
+      // paste, a password manager or 云文档的 own fill all say so with an
       // input or a change. Only their passwords are offered a place in the
       // keychain. A box the page filled by itself — a masked key or secret
       // shown on a dashboard — never is, whatever button is pressed near it.
@@ -1000,7 +1000,7 @@ final class FormRelay: NSObject, WKScriptMessageHandler {
       }
 
       // A payment card's boxes (CardRelay.core), looked at only with Cards
-      // and addresses saved in Search on (__officeCards, set by Tab).
+      // and addresses saved in 云文档 on (__officeCards, set by Tab).
       \(CardRelay.core)
       var cards = null;
       function cardsOn() {
@@ -1806,7 +1806,7 @@ final class FormRelay: NSObject, WKScriptMessageHandler {
         // A box for your name, email, phone or address: your card's
         // details hang from it.
         var contact = judged.contact;
-        // A box for a payment card: the cards saved in Search hang from it.
+        // A box for a payment card: the cards saved in 云文档 hang from it.
         var card = judged.card;
         var rect = null;
         // A first step's name box: the accounts hang from it as from a

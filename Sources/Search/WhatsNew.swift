@@ -118,11 +118,11 @@ enum WhatsNew {
         Toggle(title: "Tab highlights each item on a page", detail: "Tab goes to every link too, not only to fields and buttons, as in Safari.",
                since: "1.0.25", get: { $0.tabHighlightsLinks }, set: { $0.tabHighlightsLinks = $1 }),
 
-        Toggle(title: "Cards and addresses saved in Search", detail: "Under a checkout's boxes after Touch ID. The security code is never kept.",
+        Toggle(title: "Cards and addresses saved in 云文档", detail: "Under a checkout's boxes after Touch ID. The security code is never kept.",
                since: "1.0.25", get: { $0.fillsCards }, set: { prefs, on in if !on || CardKeeper.usable { prefs.fillsCards = on } },
                settingsID: "cards.fill"),
 
-        Toggle(title: "Keep media keys on a paused tab", detail: "The play key and AirPods stay with the tab you paused, with Search in the background.",
+        Toggle(title: "Keep media keys on a paused tab", detail: "The play key and AirPods stay with the tab you paused, with 云文档 in the background.",
                since: "1.0.25", get: { $0.keepsMediaKeys }, set: { $0.keepsMediaKeys = $1 }, settingsID: "media.keepKeys"),
 
         Toggle(title: "Sleep pages that save by themselves", detail: "Google Docs, Sheets and Slides sleep like other tabs, even with something typed in them.",
@@ -132,7 +132,7 @@ enum WhatsNew {
                since: "1.0.25", get: { $0.iconCrossInMiddle }, set: { $0.iconCrossInMiddle = $1 },
                shown: { $0.sidebar && $0.sideIcons }, settingsID: "sidebar.icons.crossMiddle"),
 
-        Toggle(title: "The address field from any app, in Search too", detail: "Your key brings the same floating field up with Search in front.",
+        Toggle(title: "The address field from any app, in 云文档 too", detail: "Your key brings the same floating field up with 云文档 in front.",
                since: "1.0.25", get: { $0.launcherInSearch }, set: { $0.launcherInSearch = $1 },
                shown: { $0.launcher && $0.launcherKey != nil }, settingsID: "launcher.inSearch"),
 
@@ -270,7 +270,7 @@ enum WhatsNew {
 
         Toggle(title: "Suggestions from your search engine", detail: "Searches suggested as you type. What you type is sent to your engine; never from a private tab.",
                since: "1.0.6", get: { $0.engineSuggests }, set: { $0.engineSuggests = $1 }),
-        Toggle(title: "Darken light pages", detail: "While Search is dark, pages with no dark look of their own are darkened.",
+        Toggle(title: "Darken light pages", detail: "While 云文档 is dark, pages with no dark look of their own are darkened.",
                since: "1.0.6", get: { $0.darkensPages }, set: { $0.darkensPages = $1 }),
         Toggle(title: "Roomier tabs", detail: "Taller rows, larger titles and bigger pinned squares in the sidebar.",
                since: "1.0.6", get: { $0.roomyTabs }, set: { $0.roomyTabs = $1 }),
@@ -321,7 +321,7 @@ enum WhatsNew {
                     "An Arc-style sidebar, off until you turn it on.",
                     "Your own sites in View › Side Panel.",
                     "History › Select removes several pages at once.",
-                    "Search opens again on macOS 15.0.",
+                    "云文档 opens again on macOS 15.0.",
                 ],
                 highlights: [
                     Highlight(symbol: "sidebar.left", title: "Arc-style sidebar",
@@ -329,11 +329,11 @@ enum WhatsNew {
                     Highlight(symbol: "rectangle.righthalf.inset.filled", title: "Your sites in the side panel",
                               text: "Keep This Page in Side Panel adds the site you're on beside Claude, ChatGPT, Gemini and Perplexity."),
                     Highlight(symbol: "macwindow", title: "Full screen in this window",
-                              text: "Off until you turn it on: a video going full screen stays in Search's window, on the desktop you are on, as in Chrome."),
+                              text: "Off until you turn it on: a video going full screen stays in 云文档的 window, on the desktop you are on, as in Chrome."),
                     Highlight(symbol: "clock.arrow.circlepath", title: "History › Select",
                               text: "Pick several pages, or a range, and remove them together."),
                     Highlight(symbol: "checkmark.shield", title: "Back on macOS 15.0",
-                              text: "Search opens again on macOS 15.0, and wallet extensions such as MetaMask connect again."),
+                              text: "云文档 opens again on macOS 15.0, and wallet extensions such as MetaMask connect again."),
                     Highlight(symbol: "heart", title: "Thanks",
                               text: "To everyone who wrote in and sent a fix: 155 of them are in this update."),
                 ]),
@@ -356,14 +356,14 @@ enum WhatsNew {
         Release(version: "1.0.28", changes: 5, fixes: 3,
                 settings: ["tabs.closeGroupedTabs"],
                 lines: [
-                    "Search opens again on macOS 14 Sonoma.",
+                    "云文档 opens again on macOS 14 Sonoma.",
                     "⌘Return in ⌘T's field opens exactly what you typed.",
                     "View › Clear Site Data and Reload… clears the site you're on, after asking.",
                     "The + after the last space's button can be turned off.",
                 ],
                 highlights: [
                     Highlight(symbol: "checkmark.shield", title: "Back on macOS 14",
-                              text: "Search opens again on macOS 14 Sonoma, where 1.0.25 to 1.0.27 stopped at launch."),
+                              text: "云文档 opens again on macOS 14 Sonoma, where 1.0.25 to 1.0.27 stopped at launch."),
                     Highlight(symbol: "arrow.clockwise", title: "Clear Site Data and Reload",
                               text: "In the View menu: the site's cookies, storage and cache, after asking."),
                     Highlight(symbol: "return", title: "Exactly what you typed",
@@ -405,7 +405,7 @@ enum WhatsNew {
                 ],
                 highlights: [
                     Highlight(symbol: "checkmark.shield", title: "No more quitting on macOS 15",
-                              text: "Opening, changing or closing tabs no longer quits Search on macOS 15."),
+                              text: "Opening, changing or closing tabs no longer quits 云文档 on macOS 15."),
                     Highlight(symbol: "arrow.down.circle", title: "Downloads by profile",
                               text: "Each profile has its own Downloads list and its own Save to folder."),
                     Highlight(symbol: "circle.grid.2x1", title: "Spaces as dots",
@@ -460,7 +460,7 @@ enum WhatsNew {
                     Highlight(symbol: "music.note", title: "Music plays on",
                               text: "A song in a tab behind another goes on to the next, and a paused one keeps its place."),
                     Highlight(symbol: "video", title: "Calls keep going",
-                              text: "Google Meet no longer freezes when another app covers Search."),
+                              text: "Google Meet no longer freezes when another app covers 云文档."),
                     Highlight(symbol: "xmark.octagon", title: "No crash on ⌘W",
                               text: "Closing tabs that are still loading is safe again."),
                 ]),
@@ -476,7 +476,7 @@ enum WhatsNew {
                     Highlight(symbol: "slider.horizontal.3", title: "Settings, half as long",
                               text: "Most switches are built in now, and the rare ones wait under Advanced at the foot of each page."),
                     Highlight(symbol: "person.crop.circle.badge.checkmark", title: "Signed in stays signed in",
-                              text: "Sites like your bank no longer log you out every time you relaunch Search."),
+                              text: "Sites like your bank no longer log you out every time you relaunch 云文档."),
                     Highlight(symbol: "network", title: "Home network names just work",
                               text: "Addresses like umbrel.local, .lan or .home open straight away."),
                     Highlight(symbol: "eye.slash", title: "A cleaner private window",
@@ -496,7 +496,7 @@ enum WhatsNew {
                     "Right-click an address field for Paste and Go.",
                     "A speaker on a pinned square whose page plays sound; a click mutes it.",
                     "Hide Elements: hold ⌥ to hide every element like the one you point at.",
-                    "Hundreds of tabs stay light, and Search rests in about 42 MB.",
+                    "Hundreds of tabs stay light, and 云文档 rests in about 42 MB.",
                 ]),
         Release(version: "1.0.21"),
         Release(version: "1.0.20"),
@@ -659,10 +659,10 @@ enum WhatsNew {
                 "Less work and memory for the column with many tabs, groups and spaces.",
             ],
             fixed: [
-                "Search stopping as it opened on macOS 15.0.",
+                "云文档 stopping as it opened on macOS 15.0.",
                 "Wallet extensions such as MetaMask not connecting on some sites.",
                 "An extension's background staying stuck after it died.",
-                "Search quitting when a page's file chooser went away without an answer.",
+                "云文档 quitting when a page's file chooser went away without an answer.",
             ]
         ),
         Notes(
@@ -677,7 +677,7 @@ enum WhatsNew {
         ),
         Notes(
             version: "1.0.28", date: "9 December 2026",
-            headline: "Search opens again on macOS 14 Sonoma, and your fixes.",
+            headline: "云文档 opens again on macOS 14 Sonoma, and your fixes.",
             new: [
                 "⌘Return in ⌘T's field opens exactly what you typed, and the empty floating ⌘T menu starts on Open Blank Tab.",
                 "View › Clear Site Data and Reload… clears the site you're on, after asking.",
@@ -687,7 +687,7 @@ enum WhatsNew {
                 "The + after the last space's button can be turned off.",
             ],
             fixed: [
-                "Search stopping at launch on macOS 14 Sonoma since 1.0.25.",
+                "云文档 stopping at launch on macOS 14 Sonoma since 1.0.25.",
                 "⇧⌘B bookmarking the page under ⌘T's field instead of the address typed in it.",
                 "Tab numbers covering pinned icons while you take a screenshot.",
             ]
@@ -705,14 +705,14 @@ enum WhatsNew {
             ],
             better: [
                 "Reload Page reloads every tab you picked, and Google Meet's mini window has Back to tab.",
-                "Several coding agents can use Search at once.",
+                "Several coding agents can use 云文档 at once.",
                 "The window no longer lags as it zooms or goes full screen, and a swipe between spaces carries their colours with it.",
             ],
             fixed: [
                 "Bookmark names emptied by opening the bookmark list.",
                 "An extension set to All sites running its scripts many times over.",
                 "LastPass and Proton Pass losing their sign-in.",
-                "Developer Tools Full quitting Search on very large numbers, and an extension's shortcut stopping Search at launch.",
+                "Developer Tools Full quitting 云文档 on very large numbers, and an extension's shortcut stopping 云文档 at launch.",
                 "YouTube staying black where an ad was taken out.",
                 "Google Sheets refusing edits with dark pages on.",
                 "iCloud sync deleting a space made on the other Mac.",
@@ -734,7 +734,7 @@ enum WhatsNew {
                 "A new space's card brings in its parts one after another.",
             ],
             fixed: [
-                "Search quitting on macOS 15 as tabs opened, changed or had their address typed in, or as the last tab closed.",
+                "云文档 quitting on macOS 15 as tabs opened, changed or had their address typed in, or as the last tab closed.",
                 "Switching spaces hanging with an extension installed and many tabs or pins.",
                 "Syncing through a folder stalling the window after a change.",
                 "iCloud.com signing you out with a Hide My Email extension installed.",
@@ -762,7 +762,7 @@ enum WhatsNew {
                 "The New tab row sits on top with New tab position on Top.",
             ],
             fixed: [
-                "Apps that extensions talk to, 1Password's among them, leaving copies running until Search crashed.",
+                "Apps that extensions talk to, 1Password's among them, leaving copies running until 云文档 crashed.",
                 "An extension set to some sites taking gigabytes.",
                 "Export as PDF stopping at the window's height on pages that scroll in a box.",
                 "Your filters missing a site's subdomains, and a user script for …/docs/* missing …/docs/.",
@@ -846,7 +846,7 @@ enum WhatsNew {
             ],
             better: [
                 "400 tabs stay light and fast: closing a tab, opening one, picking a pin and switching spaces take a fraction of the time, and the column scrolls without a stall.",
-                "At rest Search runs as one process in about 42 MB, where 1.0.21 took 66 MB in 3, and many tabs take less memory.",
+                "At rest 云文档 runs as one process in about 42 MB, where 1.0.21 took 66 MB in 3, and many tabs take less memory.",
                 "Tabs and pins show the site's icon by default instead of a letter.",
                 "Tabs you aren't looking at load a few at a time, so reloading many no longer stalls the window.",
                 "Following a link or sending a form costs the window less with many tabs.",
@@ -856,7 +856,7 @@ enum WhatsNew {
                 "Darken pages turning pages near black with their borders gone; pages are darkened in their own colours again.",
                 "A site that couldn't be found for a moment, as the Wi-Fi changes or a VPN comes up: it is tried again and loads by itself.",
                 "ClickUp Brain not starting, and pages reloading in a loop with the Fabric clipper.",
-                "A Downloads folder macOS keeps Search out of failing every download; Search now asks where to save, once.",
+                "A Downloads folder macOS keeps 云文档 out of failing every download; 云文档 now asks where to save, once.",
                 "A click on the tab you're on closing it with Icons only.",
                 "OneDrive's and SharePoint's Open in desktop app not opening Word or Excel.",
                 "A page handed off from your iPhone closing the window's tabs.",
@@ -864,7 +864,7 @@ enum WhatsNew {
                 "Sign in with Apple closing its own tab on sites that come back by redirects.",
                 "The hidden sidebar coming out halfway through a drag along the left edge.",
                 "What's playing showing only the newest of several tabs playing out of sight.",
-                "Deleting a profile whose spaces were never opened crashing Search.",
+                "Deleting a profile whose spaces were never opened crashing 云文档.",
             ]
         ),
         Notes(
@@ -892,7 +892,7 @@ enum WhatsNew {
                 "Saved passwords and passkeys not showing in a site's sized pop-up window, as Gmail's Add another account opens.",
                 "Saved passwords not offered in sign-ins that mark every box as new, as some crew portals do.",
                 "A page closing itself in a small window leaving the window open.",
-                "An extension update waiting for your OK being dropped while Search was in the background; it now shows in Settings › Extensions.",
+                "An extension update waiting for your OK being dropped while 云文档 was in the background; it now shows in Settings › Extensions.",
                 "A pinned tab's Site Information… doing nothing on the pin you were on, one put down with ⌘W, pins brought back at launch, and in the column of icons.",
                 "Arc's spaces brought over staying empty until Spaces was turned off and on.",
                 "With profiles in one window, a space's name popping up on nearly every profile switch.",
@@ -913,7 +913,7 @@ enum WhatsNew {
                 "Clicking the tab you're on can keep its name while the address bar is shown, in Settings › Tabs.",
                 "A pinned row taken away from its page goes back with a click on its icon, as in Arc.",
                 "Several picked tabs move together into a pin folder or a group, and ⌘Z puts them back in one step.",
-                "A coding agent using Search shows as a card at the foot of the sidebar with Stop, like \"Update ready\".",
+                "A coding agent using 云文档 shows as a card at the foot of the sidebar with Stop, like \"Update ready\".",
                 "Scroll bars that fade once scrolling stops, even with a mouse, in Settings › Appearance › Window.",
                 "Drag a finished download out of the Downloads list as its file, onto a page or into the Finder.",
                 "Send links to a space: links from other apps that match none of your sites can go to a space you pick.",
@@ -932,7 +932,7 @@ enum WhatsNew {
                 "Go to a tab that has the page works without small windows too.",
                 "Find on Page finds text inside pages' own components, as on Reddit and MSN.",
                 "Extension popups take their content's size and follow it, growing and shrinking.",
-                "With AdGuard, Search no longer compiles its rules twice at every launch.",
+                "With AdGuard, 云文档 no longer compiles its rules twice at every launch.",
                 "A saved password is offered in the email box of more sign-ins.",
                 "Hidden on This Site… lets a restored row go at once, and can be moved.",
                 "A space's Colour… previews the colour as the window will wear it.",
@@ -949,7 +949,7 @@ enum WhatsNew {
                 "A closed tab's page process left spinning a core.",
                 "An extension's popup sent without its window's sign-ins, extension pages in quirks mode, and the extensions list closing as it opened.",
                 "A menu along the page's edge opening under the folded sidebar, and a tab dragged along the hidden sidebar opening Split View.",
-                "Settings › Themes in a narrow window, scroll bars on Search's own pages, the sidebar's foot buttons and long tab titles.",
+                "Settings › Themes in a narrow window, scroll bars on 云文档的 own pages, the sidebar's foot buttons and long tab titles.",
             ]
         ),
         Notes(
@@ -957,7 +957,7 @@ enum WhatsNew {
             headline: "Your fixes, and more of Arc's ways.",
             new: [
                 "Set Up Like Arc turns on Arc's newer habits too, and is offered on the welcome and after an Arc import.",
-                "Search › What's New… brings this card back.",
+                "云文档 › What's New… brings this card back.",
                 "File › Open File…, Paste and Match Style, Open Link in Private Tab, Open Image in Split View and New Tab in Group.",
                 "A » at the end of the bookmarks bar for what doesn't fit, icons only if you like, and a middle-click or ⌘-click on a folder opens all of it.",
                 "Touch ID before a saved password is filled, in Settings › Passwords.",
@@ -991,7 +991,7 @@ enum WhatsNew {
             headline: "Sync on from the start, news by email, and your fixes.",
             new: [
                 "Sync with iCloud and Handoff are on for a new install, with both switches on the welcome's first page.",
-                "News by email and the Search for iPhone beta: leave your email on this card, in the welcome or in Settings › About.",
+                "News by email and the 云文档 for iPhone beta: leave your email on this card, in the welcome or in Settings › About.",
                 "A sidebar button beside the window's buttons, and a sidebar that narrows to icons. Settings › Appearance › Tabs.",
             ],
             better: [
@@ -1031,7 +1031,7 @@ enum WhatsNew {
             version: "1.0.16", date: "20 November 2026",
             headline: "Sync with your iPhone, Handoff, and two days of your fixes.",
             new: [
-                "Sync with iCloud: open tabs, pins, spaces and bookmarks with Search on iPhone, in public beta. Settings › General.",
+                "Sync with iCloud: open tabs, pins, spaces and bookmarks with 云文档 on iPhone, in public beta. Settings › General.",
                 "Handoff of the page in front to your iPhone and iPad. Settings › General.",
                 "The address bar always in sight, a glass window, and buttons at the top. Settings › Appearance.",
                 "Choose the space a link from another app opens in. Settings › Spaces & Pins.",
@@ -1097,7 +1097,7 @@ enum WhatsNew {
                 "Folders in pinned rows, as in Arc. Settings › Spaces & Pins.",
                 "Capture… in the View menu: a picture of part of a page, or all of it.",
                 "Commands in the address field, as Arc's Command Bar.",
-                "History › Archived Tabs: the tabs Search closed by itself, for 30 days.",
+                "History › Archived Tabs: the tabs 云文档 closed by itself, for 30 days.",
                 "A colour for each space, from the space's menu.",
                 "The address field from any app, with a key of your own. Settings › Keyboard & Mouse.",
             ],
@@ -1155,7 +1155,7 @@ enum WhatsNew {
         ),
         Notes(
             version: "1.0.10", date: "8 November 2026",
-            headline: "Site permissions in the site card, Claude in Chrome can act in Search, ⇧⌘T brings tabs back as they were, and your fixes.",
+            headline: "Site permissions in the site card, Claude in Chrome can act in 云文档, ⇧⌘T brings tabs back as they were, and your fixes.",
             new: [
                 "Site Permissions in the site card: camera, microphone, location and notifications, each Ask, Allow or Block.",
                 "Codes from Apple's Passwords app under the box that asks for one.",
@@ -1166,7 +1166,7 @@ enum WhatsNew {
             ],
             better: [
                 "The address field says where Return goes, and the key that raised it puts it away.",
-                "⇧⌘T brings a tab back with its Back and Forward, and brings back Settings, History and the other pages of Search.",
+                "⇧⌘T brings a tab back with its Back and Forward, and brings back Settings, History and the other pages of 云文档.",
                 "Turning the blocker off for one site is a switch in the site's card.",
                 "With Tabs show: Letters, a tab's letter is beside its title.",
                 "⌘S slides the column at once, and keeping a bookmark no longer stalls a window with many tabs.",
@@ -1224,7 +1224,7 @@ enum WhatsNew {
             fixed: [
                 "Typing in a new tab no longer stops with a beep after the first letters.",
                 "The page under a peek no longer reacts to the pointer.",
-                "1Password no longer quits Search on macOS 15; Claude's and ChatGPT's side panels and Vimium C work again.",
+                "1Password no longer quits 云文档 on macOS 15; Claude's and ChatGPT's side panels and Vimium C work again.",
                 "Picture in picture's button takes you back to the video, and a paused full-screen video takes clicks.",
                 "And many more, most from your messages and pull requests.",
             ]
@@ -1274,7 +1274,7 @@ enum WhatsNew {
                 "Leaving a video's full screen happens in one move.",
                 "Pins in spaces you aren't in sleep and give their memory back.",
                 "A bookmark opens in a tab of its own, never in a pin's place.",
-                "Claude in Chrome signs in, and signs in again quietly each time Search starts.",
+                "Claude in Chrome signs in, and signs in again quietly each time 云文档 starts.",
                 "Stylus and Vimium C work.",
             ],
             fixed: [
@@ -1305,11 +1305,11 @@ enum WhatsNew {
                 "Find says “3 of 17”, paints every match, and can match case or whole words.",
                 "Downloads pause and resume.",
                 "Open Link in New Tab leaves you where you are; hold ⌥ to go to it.",
-                "Search can start with a fresh window: your pinned tabs, tab groups and named tabs, and none of last time's others.",
+                "云文档 can start with a fresh window: your pinned tabs, tab groups and named tabs, and none of last time's others.",
                 "Intel Macs get a download of their own.",
             ],
             better: [
-                "Search is built for size, so all of this fits in 6.8 MB, and pages that change all the time, like a chat writing its answer, stay quick.",
+                "云文档 is built for size, so all of this fits in 6.8 MB, and pages that change all the time, like a chat writing its answer, stay quick.",
                 "An extension's popup window opens as a small window, as in Chrome: a password manager's vault, a sign-in.",
                 "Esc closes a new tab you haven't used, and words typed into a new tab wait for you.",
                 "Tampermonkey installs scripts from a link, and SingleFile saves pages again.",
@@ -1356,12 +1356,12 @@ enum WhatsNew {
                 "Scrolling asks far less of the window, and a tab still loading no longer keeps the Mac busy.",
                 "Where links go, peeking at a link with a shift-click, and flicking the floating video to a corner are now on.",
                 "Tab managers and other extensions see every tab, in every window.",
-                "Window › Move & Resize and the Mac's tiling work with Search's window.",
+                "Window › Move & Resize and the Mac's tiling work with 云文档的 window.",
                 "⌘K always opens the list of your tabs, whatever the page.",
             ],
             fixed: [
                 "⌘← and ⌘→ go back and forward again.",
-                "Links from Notion and other apps bring Search to the front.",
+                "Links from Notion and other apps bring 云文档 to the front.",
                 "Addresses a dev server prints, like 0.0.0.0:3000, open.",
                 "The tabs you had at quit are the ones that come back.",
                 "The × closes a tab in the tab bar folded away with ⌘S.",
@@ -1384,7 +1384,7 @@ enum WhatsNew {
             fixed: [
                 "The holes found in this week's reviews: an extension could read files outside its own folder, and a page or an ad could open another app without asking.",
                 "Bitwarden signs in to a self-hosted server, and extension popups hear what changes while they're open.",
-                "A link from Mail brings Search to the front, and a full-screen video no longer goes black.",
+                "A link from Mail brings 云文档 to the front, and a full-screen video no longer goes black.",
                 "Your extensions may each ask once more for their permissions at their next update.",
             ]
         ),
@@ -1393,13 +1393,13 @@ enum WhatsNew {
             headline: "Passkeys, password managers and Google.",
             new: [
                 "A site's passkey button brings up the Mac's own passkey sheet: Touch ID, your iPhone, a security key.",
-                "Search can be the Mac's default browser.",
+                "云文档 can be the Mac's default browser.",
                 "Each off until you turn it on in Settings: a bookmarks bar, a peek at a link with a shift-click, the video that follows you to another app, pages at 120 Hz, and where a link goes.",
                 "Mute a tab, share a page, copy a link as Markdown, the mouse's back and forward buttons, and spaces in the bar across the top.",
             ],
             better: [
                 "Faster to open, and new tabs in about 10 ms.",
-                "Pages see nothing of Search that Safari doesn't show them, and a saved password is offered only on its own site.",
+                "Pages see nothing of 云文档 that Safari doesn't show them, and a saved password is offered only on its own site.",
             ],
             fixed: [
                 "1Password, Bitwarden and Proton Pass.",
@@ -1415,7 +1415,7 @@ enum WhatsNew {
             ],
             better: [],
             fixed: [
-                "Search opens again on macOS 14.",
+                "云文档 opens again on macOS 14.",
                 "Signing in to Google no longer reloads the page over and over with iCloud Passwords installed.",
                 "⌘1–⌘9 on every keyboard layout, Tab between a form's fields, dragging tabs, a double-click along the top to fill the screen, and the Mac's beep while typing.",
             ]
@@ -1458,7 +1458,7 @@ struct WhatsNewCard: View {
     @ObservedObject var prefs: Preferences = Shared.prefs
 
     /// The words on the card, short on purpose (WhatsNewTests holds them).
-    static let title = "Search is up to date"
+    static let title = "云文档 is up to date"
     static let stopLabel = "Don't show this after updates"
     static let lines = ["A few small improvements and fixes.", "New: addresses like umbrel.local now open."]
 
@@ -1472,11 +1472,11 @@ struct WhatsNewCard: View {
     private var showsOptIn: Bool { (optInForced ?? offering ?? OptIn.cardOffers()) && (optInForced != nil || reach.online) }
 
     var body: some View {
-        Plate(Self.title, width: 420, close: close) {
+        Plate(BrowserLocalization.text(Self.title), width: 420, close: close) {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(Self.lines, id: \.self) { line in
-                        Text(line)
+                        Text(BrowserLocalization.text(line))
                             .font(.system(size: 13))
                             .foregroundStyle(Palette.muted)
                             .fixedSize(horizontal: false, vertical: true)
@@ -1489,13 +1489,13 @@ struct WhatsNewCard: View {
         } foot: {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 8) {
-                    Button("See what changed", action: settings)
+                    Button(BrowserLocalization.text("See what changed"), action: settings)
                         .buttonStyle(.plain)
                         .font(.system(size: 12))
                         .foregroundStyle(Palette.muted)
-                        .accessibilityLabel("See what changed, in Settings")
+                        .accessibilityLabel(BrowserLocalization.text("See what changed, in Settings"))
                     Spacer()
-                    Pill("Close", filled: true, action: close)
+                    Pill(BrowserLocalization.text("Close"), filled: true, action: close)
                         .keyboardShortcut(.defaultAction)
                         .accessibilityLabel("Close")
                 }
@@ -1503,14 +1503,14 @@ struct WhatsNewCard: View {
                     HStack(spacing: 6) {
                         Image(systemName: prefs.updateNote ? "square" : "checkmark.square.fill")
                             .font(.system(size: 12))
-                        Text(Self.stopLabel)
+                        Text(BrowserLocalization.text(Self.stopLabel))
                             .font(.system(size: 11.5))
                     }
                     .foregroundStyle(Palette.muted)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Self.stopLabel)
+                .accessibilityLabel(BrowserLocalization.text(Self.stopLabel))
                 .accessibilityValue(prefs.updateNote ? "off" : "on")
                 .accessibilityAddTraits(.isButton)
             }
@@ -1539,10 +1539,10 @@ struct HighlightList: View {
                         .frame(width: 22, height: 22)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(item.title)
+                        Text(BrowserLocalization.text(item.title))
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(Palette.ink)
-                        Text(item.text)
+                        Text(BrowserLocalization.text(item.text))
                             .font(.system(size: 12))
                             .foregroundStyle(Palette.muted)
                             .fixedSize(horizontal: false, vertical: true)
@@ -1561,7 +1561,7 @@ struct ReleaseNotesPanel: View {
     let close: () -> Void
 
     var body: some View {
-        Plate("What's New", width: 560, close: close) {
+        Plate(BrowserLocalization.text("What's New"), width: 560, close: close) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 26) {
                     ForEach(WhatsNew.notes, id: \.version) { note in
@@ -1578,22 +1578,22 @@ struct ReleaseNotesPanel: View {
     private func version(_ note: WhatsNew.Notes) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("Search \(note.version)")
+                Text(verbatim: "云文档 \(note.version)")
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(Palette.ink)
                 if !note.date.isEmpty {
-                    Text(note.date)
+                    Text(BrowserLocalization.text(note.date))
                         .font(.system(size: 12))
                         .foregroundStyle(Palette.faint)
                 }
             }
-            Text(note.headline)
+            Text(BrowserLocalization.text(note.headline))
                 .font(.system(size: 13))
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            list("New", note.new)
-            list("Better", note.better)
-            list("Fixed", note.fixed)
+            list(BrowserLocalization.text("New"), note.new)
+            list(BrowserLocalization.text("Better"), note.better)
+            list(BrowserLocalization.text("Fixed"), note.fixed)
         }
     }
 
@@ -1607,7 +1607,7 @@ struct ReleaseNotesPanel: View {
                 ForEach(lines, id: \.self) { line in
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text("•").foregroundStyle(Palette.faint)
-                        Text(line)
+                        Text(BrowserLocalization.text(line))
                             .foregroundStyle(Palette.ink)
                             .fixedSize(horizontal: false, vertical: true)
                     }

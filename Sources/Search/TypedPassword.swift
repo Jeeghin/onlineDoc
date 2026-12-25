@@ -43,8 +43,8 @@ struct TypedPasswordBox: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help(shown ? "Hide password" : "Show password")
-                .accessibilityLabel(shown ? "Hide password" : "Show password")
+                .help(shown ? BrowserLocalization.text("Hide password") : BrowserLocalization.text("Show password"))
+                .accessibilityLabel(shown ? BrowserLocalization.text("Hide password") : BrowserLocalization.text("Show password"))
             }
             .padding(.leading, 10)
             .padding(.trailing, 6)

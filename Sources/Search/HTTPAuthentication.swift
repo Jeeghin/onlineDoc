@@ -73,13 +73,13 @@ final class HTTPAuthPrompt {
     let remember = NSButton(checkboxWithTitle: "Remember this sign-in", target: nil, action: nil)
 
     init(space: URLProtectionSpace, failures: Int, canRemember: Bool) {
-        alert.messageText = "\(HTTPAuthSpace(space)?.origin ?? space.host) asks you to sign in"
-        alert.informativeText = space.realm.map { "“\($0)”" } ?? "The site wants a name and a password."
-        if failures > 0 { alert.informativeText += "\nThat wasn't accepted. Try again." }
-        alert.addButton(withTitle: "Sign In")
-        alert.addButton(withTitle: "Cancel")
-        name.placeholderString = "Name"
-        password.placeholderString = "Password"
+        alert.messageText = BrowserLocalization.format("%1$@ asks you to sign in", HTTPAuthSpace(space)?.origin ?? space.host)
+        alert.informativeText = space.realm.map { "“\($0)”" } ?? BrowserLocalization.text("The site wants a name and a password.")
+        if failures > 0 { alert.informativeText += BrowserLocalization.text("\nThat wasn't accepted — try again.") }
+        alert.addButton(withTitle: BrowserLocalization.text("Sign In"))
+        alert.addButton(withTitle: BrowserLocalization.text("Cancel"))
+        name.placeholderString = BrowserLocalization.text("Name")
+        password.placeholderString = BrowserLocalization.text("Password")
         for field in [name, password] {
             field.cell?.usesSingleLineMode = true
             field.cell?.wraps = false

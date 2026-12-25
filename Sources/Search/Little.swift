@@ -393,6 +393,7 @@ final class LittleWindow: NSObject, NSWindowDelegate {
         window.delegate = self
         let id = tab.id
         window.contentView = NSHostingView(rootView: LittleView(tab: tab, note: note, keep: { [weak self] in self?.keep() },
+                                                             copyLink: { [weak self] in self?.copyPageLink() },
                                                              keepIn: { [weak self] in self?.keep(in: $0) },
                                                              spaces: spaces,
                                                              home: { [weak self] in self?.home })
@@ -713,7 +714,15 @@ final class LittleWindow: NSObject, NSWindowDelegate {
         guard let url = tab.address else { return }
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(markdown ? Browser.markdownLink(Browser.ownTitle(of: tab), url) : url.absoluteString, forType: .string)
-        note.say(markdown ? "Link copied" : "Address copied")
+        note.say(markdown ? BrowserLocalization.text("Link copied") : BrowserLocalization.text("Address copied"))
+    }
+
+    /// The page's address on the pasteboard, from the small window's button.
+    private func copyPageLink() {
+        guard let url = tab.address else { return }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(url.absoluteString, forType: .string)
+        note.say(BrowserLocalization.text("Link copied"))
     }
 
     /// Into the browser's row, after the tab on screen (never among the
@@ -879,6 +888,8 @@ struct LittleView: View {
     /// Its window's line at the foot; an extension's popup has none.
     var note: LittleNote? = nil
     let keep: (() -> Void)?
+    /// Copies the page's address, to the left of Open as Tab.
+    var copyLink: (() -> Void)? = nil
     /// Open in another space, from the menu beside Open in.
     var keepIn: ((UUID) -> Void)? = nil
     /// The list of other spaces under the chevron; none for a popup.
@@ -942,10 +953,22 @@ struct LittleView: View {
                 .background(LittleTitleStrip(spaces: spaces))
                 Group {
                     if let keep, let spaces, keepIn != nil {
-                        OpenInPill(keep: keep, home: home(), spaces: spaces)
+                        HStack(spacing: 8) {
+                            if let copyLink {
+                                Pill(BrowserLocalization.text("Copy Page Link"), glass: LittleGlass.on, action: copyLink)
+                                    .help(BrowserLocalization.text("Copy Page Link"))
+                            }
+                            OpenInPill(keep: keep, home: home(), spaces: spaces)
+                        }
                     } else if let keep {
-                        Pill("Open in Search", glass: LittleGlass.on, action: keep)
-                            .help("Open in Search   ⌘O")
+                        HStack(spacing: 8) {
+                            if let copyLink {
+                                Pill(BrowserLocalization.text("Copy Page Link"), glass: LittleGlass.on, action: copyLink)
+                                    .help(BrowserLocalization.text("Copy Page Link"))
+                            }
+                            Pill(BrowserLocalization.text("Open in 云文档"), glass: LittleGlass.on, action: keep)
+                                .help("Open in 云文档   ⌘O")
+                        }
                     } else {
                         Spacer().frame(width: 64)
                     }
@@ -973,9 +996,9 @@ struct LittleView: View {
         guard let url = arrived ?? opened else { return "" }
         switch url.scheme?.lowercased() {
         case "https": return SiteCard.site(url)
-        case "http": return "Not secure — " + SiteCard.site(url)
-        case "chrome-extension", "webkit-extension": return "Extension page"
-        default: return url.absoluteString == "about:blank" ? "" : "Not a website"
+        case "http": return BrowserLocalization.text("Not secure — ") + SiteCard.site(url)
+        case "chrome-extension", "webkit-extension": return BrowserLocalization.text("Extension page")
+        default: return url.absoluteString == "about:blank" ? "" : BrowserLocalization.text("Not a website")
         }
     }
 
@@ -1100,9 +1123,9 @@ struct OpenInPill: View {
     /// menu with one space, or spaces off: Open in Search.
     @MainActor static func choices(home: UUID?) -> (label: String, others: [LinkChooser.Row]) {
         let all = Shared.prefs.usesSpaces ? LinkChooserPanel.allRows : []
-        guard all.count > 1 else { return ("Open in Search", []) }
+        guard all.count > 1 else { return ("Open in 云文档", []) }
         let here = all.first { $0.space == home }
-        return ("Open in \(here?.name ?? "Search")", all.filter { $0.space != here?.space })
+        return ("Open in \(here?.name ?? "云文档")", all.filter { $0.space != here?.space })
     }
 
     static let font = Font.system(size: 11.5)
@@ -1148,15 +1171,15 @@ struct OpenInPill: View {
                 .buttonStyle(.plain)
                 .onHover { hovering = $0 ? .more : (hovering == .more ? nil : hovering) }
                 .help(LittleSpaces.shortcutAvailable
-                      ? "Open in Another Space   \(LittleSpaces.shortcut.display)" : "Open in Another Space")
+                      ? BrowserLocalization.format("Open in Another Space   %1$@", LittleSpaces.shortcut.display) : BrowserLocalization.text("Open in Another Space"))
             }
             .fixedSize()
             .modifier(LittleGlass.Capsuled())
             .animation(Motion.quick, value: hovering)
             .animation(Motion.quick, value: spaces.open)
         } else {
-            Pill("Open in Search", glass: LittleGlass.on, action: keep)
-                .help("Open in Search   ⌘O")
+            Pill(BrowserLocalization.text("Open in 云文档"), glass: LittleGlass.on, action: keep)
+                .help("Open in 云文档   ⌘O")
         }
     }
 }

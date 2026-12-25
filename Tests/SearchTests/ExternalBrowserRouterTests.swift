@@ -1,0 +1,149 @@
+import Foundation
+import Testing
+@testable import Search
+
+@MainActor
+struct ExternalBrowserRouterTests {
+    private func makeRouter() -> (ExternalBrowserRouter, UserDefaults, String) {
+        let suite = "com.officecommun.search.router-tests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        let router = ExternalBrowserRouter(store: defaults, openExternalHook: { _, _ in true })
+        return (router, defaults, suite)
+    }
+
+    @Test func defaultAllowlistMatchesFeishuAndBlocksSpoofs() {
+        let (router, defaults, suite) = makeRouter()
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        #expect(router.enabled == true)
+        #expect(router.allowedDomains == ["feishu.cn"])
+        #expect(router.browserBundleID == "com.microsoft.edgemac")
+
+        #expect(router.shouldRouteExternally(URL(string: "https://feishu.cn")!) == false)
+        #expect(router.shouldRouteExternally(URL(string: "https://my.feishu.cn/drive/me/")!) == false)
+        #expect(router.shouldRouteExternally(URL(string: "https://a.b.feishu.cn/docx/123")!) == false)
+        #expect(router.shouldRouteExternally(URL(string: "https://FEISHU.CN/wiki/abc")!) == false)
+
+        // Spoofed / look-alike domains must route externally.
+        #expect(router.shouldRouteExternally(URL(string: "https://not-feishu.cn")!) == true)
+        #expect(router.shouldRouteExternally(URL(string: "https://evilfeishu.cn")!) == true)
+        #expect(router.shouldRouteExternally(URL(string: "https://feishu.cn.evil.com/doc")!) == true)
+        #expect(router.shouldRouteExternally(URL(string: "https://github.com/driceroland/Search")!) == true)
+    }
+
+    @Test func ignoresNonHTTPSchemes() {
+        let (router, defaults, suite) = makeRouter()
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        for raw in [
+            "about:blank",
+            "data:text/html,hi",
+            "blob:https://github.com/abc",
+            "file:///tmp/report.pdf",
+            "feishu://open",
+            "lark://msg",
+            "mailto:test@example.com",
+            "chrome-extension://abc/options.html",
+        ] {
+            let url = URL(string: raw)!
+            #expect(router.shouldRouteExternally(url) == false)
+        }
+    }
+
+    @Test func localHTMLFilesRouteExternally() {
+        let (router, defaults, suite) = makeRouter()
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        #expect(router.shouldRouteExternally(URL(fileURLWithPath: "/tmp/test.html")) == true)
+        #expect(router.shouldRouteExternally(URL(fileURLWithPath: "/tmp/test.HTM")) == true)
+        #expect(router.shouldRouteExternally(URL(fileURLWithPath: "/tmp/test.xhtml")) == true)
+        #expect(router.shouldRouteExternally(URL(fileURLWithPath: "/tmp/report.pdf")) == false)
+
+        router.routeManualInput = false
+        #expect(router.shouldRouteExternally(URL(fileURLWithPath: "/tmp/test.html"), isManualInput: true) == false)
+        #expect(router.shouldRouteExternally(URL(fileURLWithPath: "/tmp/test.html"), isManualInput: false) == true)
+    }
+
+    @Test func supportsBatchPasteNormalizationAndTencentDocs() {
+        let (router, defaults, suite) = makeRouter()
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let added = router.addDomains(from: """
+            *.docs.qq.com, https://www.kdocs.cn/latest；
+            feishu.cn
+            https://shimo.im/desktop/
+            not a domain!
+            docs.qq.com
+        """)
+        #expect(added == 3)
+        #expect(router.allowedDomains == ["feishu.cn", "docs.qq.com", "kdocs.cn", "shimo.im"])
+
+        #expect(router.shouldRouteExternally(URL(string: "https://docs.qq.com/sheet/123")!) == false)
+        #expect(router.shouldRouteExternally(URL(string: "https://sub.docs.qq.com/doc")!) == false)
+        #expect(router.shouldRouteExternally(URL(string: "https://qq.com")!) == true)
+        #expect(router.shouldRouteExternally(URL(string: "https://kdocs.cn/l/xyz")!) == false)
+        #expect(router.shouldRouteExternally(URL(string: "https://shimo.im/docs/1")!) == false)
+    }
+
+    @Test func disabledAndManualInputFlagsWork() {
+        let (router, defaults, suite) = makeRouter()
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let external = URL(string: "https://example.com")!
+        #expect(router.shouldRouteExternally(external, isManualInput: true) == true)
+        router.routeManualInput = false
+        #expect(router.shouldRouteExternally(external, isManualInput: true) == false)
+        #expect(router.shouldRouteExternally(external, isManualInput: false) == true)
+
+        router.enabled = false
+        #expect(router.shouldRouteExternally(external, isManualInput: false) == false)
+    }
+
+    @Test func exportAndImportRoundTripAndPlainArrayImport() throws {
+        let (router, defaults, suite) = makeRouter()
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        router.addDomains(from: "docs.qq.com, notion.so")
+        router.browserBundleID = "com.google.Chrome"
+        router.routeManualInput = false
+        let exported = try router.exportJSON()
+
+        let (other, otherDefaults, otherSuite) = makeRouter()
+        defer { otherDefaults.removePersistentDomain(forName: otherSuite) }
+        try other.importJSON(exported)
+        #expect(other.allowedDomains == ["feishu.cn", "docs.qq.com", "notion.so"])
+        #expect(other.browserBundleID == "com.google.Chrome")
+        #expect(other.routeManualInput == false)
+
+        let plainArray = Data(#"["https://www.Feishu.cn/a", "*.docs.qq.com", "docs.qq.com"]"#.utf8)
+        try other.importJSON(plainArray)
+        #expect(other.allowedDomains == ["feishu.cn", "docs.qq.com"])
+    }
+
+    @Test func openExternallyCallsHookAndNeverOpensInvalidScheme() {
+        var opened: [(URL, String)] = []
+        let suite = "com.officecommun.search.router-tests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let router = ExternalBrowserRouter(store: defaults, openExternalHook: { url, bundleID in
+            opened.append((url, bundleID))
+            return true
+        })
+
+        let webURL = URL(string: "https://github.com")!
+        #expect(router.openExternally(webURL) == true)
+        #expect(opened.count == 1)
+        #expect(opened[0].0 == webURL)
+        #expect(opened[0].1 == "com.microsoft.edgemac")
+
+        #expect(router.openExternally(URL(string: "file:///etc/passwd")!) == false)
+        #expect(opened.count == 1)
+
+        let htmlURL = URL(fileURLWithPath: "/tmp/local-page.html")
+        #expect(router.openExternally(htmlURL) == true)
+        #expect(opened.count == 2)
+        #expect(opened[1].0 == htmlURL)
+        #expect(opened[1].1 == "com.microsoft.edgemac")
+    }
+}

@@ -16,7 +16,7 @@ import Security
 //
 // What the updater leaves alone, on purpose: everything in
 // ~/Library/Application Support/Search, the defaults under
-// com.officecommun.search, and the keychain. The session, the pins, the
+// browser.search.orevx, and the keychain. The session, the pins, the
 // history, the passwords — none of it is read, moved or rewritten here. Only
 // the bundle changes hands, and it keeps its bundle id and its signing
 // identity, so the keychain items the old build made open for the new one.
@@ -34,7 +34,7 @@ final class Updater: ObservableObject {
     /// else — and is the only way plain http is accepted, so a build that
     /// was not handed the variable only ever listens to the real site.
     /// SEARCH_FEED points a test run at a feed of its own. Only a test run:
-    /// the browser people use reads Office Commun's feed whatever the
+    /// the browser people use reads Orevx's feed whatever the
     /// environment it was started with says.
     static let feed: URL = {
         if overridden, let set = ProcessInfo.processInfo.environment["SEARCH_FEED"], let url = URL(string: set) {
@@ -44,9 +44,9 @@ final class Updater: ObservableObject {
         // SEARCH_ARCH=x86_64) and a feed beside it naming only Intel builds,
         // so neither kind of Mac is ever offered the other's.
         #if arch(x86_64)
-        return URL(string: "https://officecommun.com/search/intel/appcast.json")!
+        return URL(string: "https://io.orevx.com/update/Browser/Search/current/intel/appcast.json")!
         #else
-        return URL(string: "https://officecommun.com/search/appcast.json")!
+        return URL(string: "https://io.orevx.com/update/Browser/Search/current/appcast.json")!
         #endif
     }()
 
@@ -160,10 +160,10 @@ final class Updater: ObservableObject {
     func checkByHand() {
         switch stage {
         case .ready(let next):
-            say?("Search \(next.version) is ready — relaunch to use it")
+            say?("云文档 \(next.version) is ready — relaunch to use it")
             return
         case .fetching(let next):
-            say?("Search \(next.version) is downloading…")
+            say?("云文档 \(next.version) is downloading…")
             return
         default: break
         }
@@ -171,7 +171,7 @@ final class Updater: ObservableObject {
         say?("Checking for updates…")
         check(byHand: true) { [weak self] found in
             guard let self else { return }
-            if found == nil { self.say?("Search is up to date"); return }
+            if found == nil { self.say?("云文档 is up to date"); return }
             // The waiting branch or `take` announces the next state afterward.
         }
     }
@@ -214,7 +214,7 @@ final class Updater: ObservableObject {
             case .waiting(let known) where known == found: break
             case .none, .offered, .waiting:
                 stage = .waiting(found)
-                say?("Search \(found.version) is out — choose Install Update in the Search menu")
+                say?("云文档 \(found.version) is out — choose Install Update in the 云文档 menu")
             }
         }
     }
@@ -261,7 +261,7 @@ final class Updater: ObservableObject {
 
     /// The disk image, when the bundle can't be swapped where it is: fetched
     /// by Search itself, never through a web page, and opened only if its
-    /// hash is the signed feed's and its signature is Office Commun's.
+    /// hash is the signed feed's and its signature is Orevx's.
     @Published private(set) var fetchingDisk = false
     /// What a test run decided about a disk image, for the bench.
     static var diskVerdict = ""
@@ -269,7 +269,7 @@ final class Updater: ObservableObject {
     func openDisk() {
         guard case .offered(let release) = stage, !fetchingDisk else { return }
         fetchingDisk = true
-        say?("Downloading Search \(release.version)…")
+        say?("Downloading 云文档 \(release.version)…")
         Task.detached(priority: .utility) {
             let result: Result<URL, Error>
             do { result = .success(try await Swap.disk(release)) } catch { result = .failure(error) }
@@ -281,7 +281,7 @@ final class Updater: ObservableObject {
                     if Store.testing { Updater.diskVerdict = "verified" } else { NSWorkspace.shared.open(dmg) }
                 case .failure(let error):
                     Updater.diskVerdict = "refused: \(error)"
-                    say?("That download didn't check out — get Search from searchbrowser.app")
+                    say?("That download didn't check out — get 云文档 from searchbrowser.app")
                 }
             }
         }
@@ -304,7 +304,7 @@ final class Updater: ObservableObject {
         case .none, .offered, .waiting: break
         }
         stage = .fetching(release)
-        say?("Search \(release.version) is downloading…")
+        say?("云文档 \(release.version) is downloading…")
         Task.detached(priority: .utility) {
             let worked: Bool
             do {
@@ -333,8 +333,8 @@ final class Updater: ObservableObject {
         }
         stage = worked ? .ready(release) : .offered(release)
         say?(worked
-            ? "Search \(release.version) is ready — it's there the next time you open it"
-            : "Search \(release.version) is out — choose Download Update in the Search menu")
+            ? "云文档 \(release.version) is ready — it's there the next time you open it"
+            : "云文档 \(release.version) is out — choose Download Update in the 云文档 menu")
     }
 
     /// A test run's stage, set as told (the bench's `update stage`, and the
@@ -372,7 +372,7 @@ final class Updater: ObservableObject {
     }
 
     private static func fetch() async -> Release? {
-        // The feed as Office Commun signed it: appcast.json.zip, next to the
+        // The feed as Orevx signed it: appcast.json.zip, next to the
         // plain one older builds read, holding the same file with its code
         // signature (build.sh). Only what comes out of it, checked, is read:
         // a feed a server or a hijacked answer made up is no feed at all.
@@ -431,10 +431,10 @@ final class Updater: ObservableObject {
     }
 
     /// The team that signs Search's releases, and with them its feed.
-    nonisolated static let team = "7BYKA895MC"
-    nonisolated static let feedIdentifier = "com.officecommun.search.appcast"
+    nonisolated static let team = "SMW8RR529T"
+    nonisolated static let feedIdentifier = "browser.search.orevx.appcast"
 
-    /// The feed inside `packed`, if it is Office Commun's: appcast.json with
+    /// The feed inside `packed`, if it is Orevx's: appcast.json with
     /// a code signature (codesign keeps it in the file's extended attributes,
     /// and ditto carries those in the ZIP) that holds up and meets the
     /// Developer ID requirement for the team and the feed's own identifier.
@@ -490,9 +490,9 @@ final class Updater: ObservableObject {
     /// passes, so losing one key never strands anyone. build.sh signs with
     /// this one only when asked (SEARCH_MLDSA_WITH_BACKUP=1).
     nonisolated static let postQuantumBackupKey = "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"  // gitleaks:allow (a public key)
-    /// Signed with this context, so the signature means "Search's feed" and
+    /// Signed with this context, so the signature means "云文档的 feed" and
     /// nothing else signed by the same key.
-    nonisolated static let postQuantumContext = Data("com.officecommun.search.appcast".utf8)
+    nonisolated static let postQuantumContext = Data(feedIdentifier.utf8)
     nonisolated static let postQuantumFile = "appcast.json.mldsa65"
 
     enum PostQuantum: Equatable {

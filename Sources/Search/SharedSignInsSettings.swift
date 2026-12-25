@@ -16,9 +16,9 @@ struct SharedSignInsSite: Identifiable, Equatable {
 
     var detail: String {
         guard cookies > 0 else {
-            return shared ? "Shared · no cookies yet" : "No cookies"
+            return shared ? BrowserLocalization.text("Shared · no cookies yet") : BrowserLocalization.text("No cookies")
         }
-        let count = cookies == 1 ? "1 cookie" : "\(cookies) cookies"
+        let count = cookies == 1 ? BrowserLocalization.text("1 cookie") : BrowserLocalization.format("%1$@ cookies", "\(cookies)")
         let shown = places.sorted().prefix(2).joined(separator: ", ")
         let rest = places.count > 2 ? " +\(places.count - 2)" : ""
         return "\(count) · \(shown)\(rest)"
@@ -126,14 +126,14 @@ struct SharedSignInsSettings: View {
 
             if prefs.usesSpaces {
                 VStack(alignment: .leading, spacing: 10) {
-                    Hunt(text: $query, prompt: "Find a site", focus: $finding)
+                    Hunt(text: $query, prompt: BrowserLocalization.text("Find a site"), focus: $finding)
                         .accessibilityLabel("Find a site")
                         .onExitCommand { query = "" }
                     HStack(alignment: .top, spacing: 7) {
                         Image(systemName: "info.circle")
                             .font(.system(size: 11, weight: .medium))
                             .foregroundStyle(Palette.muted)
-                        Text("A shared sign-in is one session, even after you stop sharing it: the spaces still hold the same cookie, so signing out in one can sign out the others. To give a space its own, sign in there again.")
+                        Text(BrowserLocalization.text("A shared sign-in is one session, even after you stop sharing it: the spaces still hold the same cookie, so signing out in one can sign out the others. To give a space its own, sign in there again."))
                             .font(.system(size: 11.5))
                             .foregroundStyle(Palette.muted)
                             .fixedSize(horizontal: false, vertical: true)
@@ -143,13 +143,13 @@ struct SharedSignInsSettings: View {
 
             if !prefs.usesSpaces {
                 Card {
-                    Nothing("Spaces are off. Turn them on in Settings › Tabs to choose which sites share their sign-ins.")
+                    Nothing(BrowserLocalization.text("Spaces are off. Turn them on in Settings › Tabs to choose which sites share their sign-ins."))
                 }
             } else if reading && sites.isEmpty {
                 Card {
                     HStack(spacing: 10) {
                         ProgressView().controlSize(.small)
-                        Text("Reading your cookies…")
+                        Text(BrowserLocalization.text("Reading your cookies…"))
                             .font(.system(size: 12.5))
                             .foregroundStyle(Palette.muted)
                         Spacer(minLength: 0)
@@ -158,25 +158,25 @@ struct SharedSignInsSettings: View {
                 }
             } else {
                 if sites.isEmpty {
-                    Card { Nothing("No cookies yet. Open a site and sign in, then Refresh.") }
+                    Card { Nothing(BrowserLocalization.text("No cookies yet. Open a site and sign in, then Refresh.")) }
                 } else if searching && sharedRows.isEmpty && unsharedRows.isEmpty {
-                    Card { Nothing("No site called “\(query.trimmingCharacters(in: .whitespaces))”.") }
+                    Card { Nothing(BrowserLocalization.format("No site called “%1$@”.", "\(query.trimmingCharacters(in: .whitespaces))")) }
                 }
                 if !sharedRows.isEmpty {
-                    GroupBlock(title: "Shared with every space", icon: "person.2") {
+                    GroupBlock(title: BrowserLocalization.text("Shared with every space"), icon: "person.2") {
                         listCard { rows(sharedRows) }
                     }
                     .zIndex(movingTo == true ? 1 : 0)
                 }
                 if !unsharedRows.isEmpty {
-                    GroupBlock(title: "Not shared", icon: "square.stack.3d.up") {
+                    GroupBlock(title: BrowserLocalization.text("Not shared"), icon: "square.stack.3d.up") {
                         listCard { rows(unsharedRows) }
                     }
                     .zIndex(movingTo == false ? 1 : 0)
                 }
                 if ownSpaces.isEmpty {
                     Card {
-                        Nothing("Every space here already shares all its sign-ins. Make a space signed out with its own cookies to share only some sites.")
+                        Nothing(BrowserLocalization.text("Every space here already shares all its sign-ins. Make a space signed out with its own cookies to share only some sites."))
                     }
                 }
             }
@@ -224,13 +224,13 @@ struct SharedSignInsSettings: View {
         .animation(Motion.quick, value: reading)
         .onHover { hoveringRefresh = $0 }
         .animation(Motion.quick, value: hoveringRefresh)
-        .help("Read the sites with cookies again")
-        .accessibilityLabel("Refresh sites")
+        .help(BrowserLocalization.text("Read the sites with cookies again"))
+        .accessibilityLabel(BrowserLocalization.text("Refresh sites"))
     }
 
     private var intro: String {
-        let scope = profiles.several ? "every space in the \(profile.name) profile" : "every space"
-        return "Choose which sites' sign-ins follow \(scope). A shared site signs you in once, and its cookies follow the rest; everything else stays in the space it was signed in. The sign-in in the space you're in is the one shared; if it has none, the first space that has one. Only cookies follow: a site that keeps its sign-in in storage other than cookies won't. Private tabs never share."
+        let scope = profiles.several ? BrowserLocalization.format("every space in the %1$@ profile", "\(profile.name)") : BrowserLocalization.text("every space")
+        return BrowserLocalization.format("Choose which sites' sign-ins follow %1$@. A shared site signs you in once, and its cookies follow the rest; everything else stays in the space it was signed in. The sign-in in the space you're in is the one shared; if it has none, the first space that has one. Only cookies follow: a site that keeps its sign-in in storage other than cookies won't. Private tabs never share.", "\(scope)")
     }
 
     @ViewBuilder
@@ -259,7 +259,7 @@ struct SharedSignInsSettings: View {
                 get: { site.shared },
                 set: { setShared($0, for: site) }
             ))
-            .accessibilityLabel("Share \(site.name)'s sign-in with every space")
+            .accessibilityLabel(BrowserLocalization.format("Share %1$@'s sign-in with every space", "\(site.name)"))
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
@@ -280,10 +280,10 @@ struct SharedSignInsSettings: View {
         .zIndex(moving == site.id ? 1 : 0)
         .contextMenu {
             if site.shared {
-                Button("Separate Sign-In…") { askToSeparate(site) }
+                Button(BrowserLocalization.text("Separate Sign-In…")) { askToSeparate(site) }
                 Button("Stop Sharing") { stopSharing(site) }
             } else {
-                Button("Share With Every Space") { share(site) }
+                Button(BrowserLocalization.text("Share With Every Space")) { share(site) }
             }
         }
     }
@@ -388,12 +388,12 @@ struct SharedSignInsSettings: View {
         Task { @MainActor in
             guard let keeper = await SharedSignIns.keeperName(for: site.name, of: browser.profileID,
                                                               preferring: browser.spaceID) else {
-                Ask.tell("No Sign-In to Keep", detail: "No space has cookies for \(site.name). Stop sharing it instead.")
+                Ask.tell(BrowserLocalization.text("No Sign-In to Keep"), detail: BrowserLocalization.format("No space has cookies for %1$@. Stop sharing it instead.", "\(site.name)"))
                 return
             }
-            Ask.sure("Separate \(site.name)?",
-                     detail: "Keep this sign-in in \(keeper) and sign out the other spaces. They'll need to sign in again to have their own sessions.",
-                     confirm: "Separate", returnCancels: true) {
+            Ask.sure(BrowserLocalization.format("Separate %1$@?", "\(site.name)"),
+                     detail: BrowserLocalization.format("Keep this sign-in in %1$@ and sign out the other spaces. They'll need to sign in again to have their own sessions.", "\(keeper)"),
+                     confirm: BrowserLocalization.text("Separate"), returnCancels: true) {
                 separate(site)
             }
         }

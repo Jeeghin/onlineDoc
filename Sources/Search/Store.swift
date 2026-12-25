@@ -212,7 +212,7 @@ enum Store {
     /// differ from stores made by identifier in how long extension workers
     /// are let live.
     static var ownContainer: Bool {
-        (Bundle.main.bundleIdentifier ?? "") != "com.officecommun.search"
+        (Bundle.main.bundleIdentifier ?? "") != "browser.search.orevx"
     }
 
     /// The fixed identifiers of a test world's WebKit stores: 1 for websites,
@@ -237,12 +237,34 @@ enum Store {
     static let folder: URL = {
         let support = FileManager.default
             .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        let home = support.appendingPathComponent(world.map { "Search (\($0))" } ?? "Search", isDirectory: true)
+        let appFolderName: String = {
+            if let world { return "Search (\(world))" }
+            if Bundle.main.bundleIdentifier == "com.officecommun.search.onlinedocs" { return "云文档" }
+            return "Search"
+        }()
+        let home = support.appendingPathComponent(appFolderName, isDirectory: true)
         if !testing {
-            let old = support.appendingPathComponent("Office Browser", isDirectory: true)
             let files = FileManager.default
+            let old = support.appendingPathComponent("Office Browser", isDirectory: true)
             if !files.fileExists(atPath: home.path), files.fileExists(atPath: old.path) {
                 try? files.moveItem(at: old, to: home)
+            }
+            // 在线文档 was renamed 云文档: bring the old profile across once,
+            // so the session, window frames, pins and history carry over too.
+            if appFolderName == "云文档", !UserDefaults.standard.bool(forKey: "carried.onlinedocs") {
+                let legacy = support.appendingPathComponent("在线文档", isDirectory: true)
+                if files.fileExists(atPath: legacy.path) {
+                    if !files.fileExists(atPath: home.path) {
+                        try? files.copyItem(at: legacy, to: home)
+                    } else if let items = try? files.contentsOfDirectory(at: legacy, includingPropertiesForKeys: nil) {
+                        for item in items {
+                            let destination = home.appendingPathComponent(item.lastPathComponent)
+                            try? files.removeItem(at: destination)
+                            try? files.copyItem(at: item, to: destination)
+                        }
+                    }
+                    UserDefaults.standard.set(true, forKey: "carried.onlinedocs")
+                }
             }
         }
         return home

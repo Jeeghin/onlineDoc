@@ -850,6 +850,10 @@ private final class SitePanelDelegate: NSObject, ObservableObject, WKNavigationD
         if navigationAction.shouldPerformDownload { return decisionHandler(.cancel, preferences) }
         guard navigationAction.targetFrame?.isMainFrame == true else { return decisionHandler(.allow, preferences) }
         let url = navigationAction.request.url
+        if let url, ExternalBrowserRouter.shared.shouldRouteExternally(url) {
+            _ = ExternalBrowserRouter.shared.openExternally(url)
+            return decisionHandler(.cancel, preferences)
+        }
         guard PanelSites.allowed(url) || url?.scheme?.lowercased() == "about" else { return decisionHandler(.cancel, preferences) }
         refreshStyleOnCommit = navigationAction.navigationType == .backForward
         prepareStyle(for: url, in: webView)
@@ -868,6 +872,11 @@ private final class SitePanelDelegate: NSObject, ObservableObject, WKNavigationD
     /// A link to a new window: a tab, after a click in the panel.
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
                  for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        if let url = navigationAction.request.url,
+           ExternalBrowserRouter.shared.shouldRouteExternally(url) {
+            _ = ExternalBrowserRouter.shared.openExternally(url)
+            return nil
+        }
         if !isKept(webView), PanelSites.allowed(navigationAction.request.url), let url = navigationAction.request.url {
             browser?.open(url, foreground: true)
         }
@@ -970,7 +979,12 @@ private final class PanelDelegate: NSObject, WKNavigationDelegate, WKUIDelegate 
     /// The same rule as tabs.create and a popup's links: never a file on
     /// this Mac, never javascript:.
     private func openInTab(_ url: URL?) {
-        guard #available(macOS 15.4, *), let url, (try? Extensions.mayOpen(url)) != nil, let browser else { return }
+        guard let url else { return }
+        if ExternalBrowserRouter.shared.shouldRouteExternally(url) {
+            _ = ExternalBrowserRouter.shared.openExternally(url)
+            return
+        }
+        guard #available(macOS 15.4, *), (try? Extensions.mayOpen(url)) != nil, let browser else { return }
         browser.open(url, foreground: true)
     }
 
@@ -1113,7 +1127,7 @@ struct SidePanelView: View {
                         .foregroundStyle(Palette.ink)
                         .lineLimit(1)
                     Spacer(minLength: 0)
-                    Door(icon: "xmark", help: "Close") { browser.closeSidePanel() }
+                    Door(icon: "xmark", help: BrowserLocalization.text("Close")) { browser.closeSidePanel() }
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
@@ -1176,8 +1190,8 @@ private struct SiteLine: View {
                 .lineLimit(1)
                 .truncationMode(.middle)
             Spacer(minLength: 0)
-            Door(icon: "arrow.up.forward.square", help: "Open in a Tab") { browser.sitePanelToTab() }
-            Door(icon: "xmark", help: "Close") { browser.closeSidePanel() }
+            Door(icon: "arrow.up.forward.square", help: BrowserLocalization.text("Open in a Tab")) { browser.sitePanelToTab() }
+            Door(icon: "xmark", help: BrowserLocalization.text("Close")) { browser.closeSidePanel() }
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)

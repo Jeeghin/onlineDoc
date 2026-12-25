@@ -63,22 +63,22 @@ struct Trouble: View {
                 .fill(Palette.ink, style: FillStyle(eoFill: true))
                 .aspectRatio(Logomark.canvas.width / Logomark.canvas.height, contentMode: .fit)
                 .frame(height: compact ? 12 : 15)
-            Text("Search")
+            Text(verbatim: "云文档")
                 .font(.system(size: compact ? 12 : 12.5, weight: .medium))
                 .foregroundStyle(Palette.ink)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Search")
+        .accessibilityLabel("云文档")
     }
 
     /// Two tones: the failure in grey, what became of it in ink, as
     /// Cloudflare's missing page sets "Failed to find Worker".
     private func headline(compact: Bool, wide: Bool) -> some View {
         let size: CGFloat = compact ? 21 : (wide ? 34 : 28)
-        let lead = Text(words.lead)
+        let lead = Text(BrowserLocalization.text(words.lead))
             .font(.system(size: size, weight: .medium))
             .foregroundStyle(Palette.muted)
-        let tail = Text(words.tail)
+        let tail = Text(BrowserLocalization.text(words.tail))
             .font(.system(size: size, weight: .medium))
             .foregroundStyle(Palette.ink)
         let combined: Text = words.lead.isEmpty ? tail : lead + Text("\n") + tail
@@ -91,11 +91,11 @@ struct Trouble: View {
 
     private var actions: some View {
         HStack(spacing: 10) {
-            ActionButton("Try again", symbol: "arrow.clockwise", filled: true, action: retry)
-                .shortcutHelp("Try again", "view.reload")
+            ActionButton(BrowserLocalization.text("Try again"), symbol: "arrow.clockwise", filled: true, action: retry)
+                .shortcutHelp(BrowserLocalization.text("Try again"), "view.reload")
             if let back {
-                ActionButton("Go back", symbol: "chevron.left", action: back)
-                    .shortcutHelp("Go back", "tabs.back")
+                ActionButton(BrowserLocalization.text("Go back"), symbol: "chevron.left", action: back)
+                    .shortcutHelp(BrowserLocalization.text("Go back"), "tabs.back")
             }
         }
     }
@@ -168,7 +168,7 @@ private struct Wording {
     init(_ message: String) {
         let lines = message.split(separator: "\n", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
         let first = lines.first ?? message
-        plain = first
+        plain = BrowserLocalization.text(first)
         hint = lines.count > 1 ? lines[1] : nil
         switch message {
         case "The site refused the connection.":
@@ -187,9 +187,9 @@ private struct Wording {
             kind = .crashed; lead = "This page kept"; tail = "crashing."
         case "This page kept running out of memory.":
             kind = .memory; lead = "This page kept"; tail = "running out of memory."
-        case "This Wi-Fi needs you to sign in first.":
+        case "This Wi-Fi needs you to sign in first.", BrowserLocalization.text("This Wi-Fi needs you to sign in first."):
             kind = .captive; lead = "This Wi-Fi needs you"; tail = "to sign in first."
-        case "Opening the document was cancelled.":
+        case "Opening the document was cancelled.", BrowserLocalization.text("Opening the document was cancelled."):
             kind = .document; lead = "Opening the document"; tail = "was cancelled."
         case "The page didn't load.":
             kind = .other; lead = "The page didn't"; tail = "load."
@@ -203,7 +203,7 @@ private struct Wording {
     /// page sets the name of what it couldn't find.
     func detail(address: URL?, size: CGFloat) -> Text {
         let base = { (text: String) in
-            Text(text)
+            Text(BrowserLocalization.text(text))
                 .font(.system(size: size))
                 .foregroundStyle(Palette.muted)
         }
@@ -234,17 +234,17 @@ private struct Wording {
                             " didn't answer in time. It may be busy or temporarily unreachable.",
                             "The site didn't answer in time. It may be busy or temporarily unreachable.")
         case .insecure:
-            return withSite("Search couldn't make a secure connection to ",
+            return withSite("云文档 couldn't make a secure connection to ",
                             ". The site's certificate may be invalid, expired, or not trusted.",
-                            "Search couldn't make a secure connection. The site's certificate may be invalid, expired, or not trusted.")
+                            "云文档 couldn't make a secure connection. The site's certificate may be invalid, expired, or not trusted.")
         case .notFound:
-            return withSite("Search couldn't find a site at ",
+            return withSite("云文档 couldn't find a site at ",
                             ". Check the address for typos, or make sure you're connected to the internet.",
-                            "Search couldn't find this site. Check the address for typos, or make sure you're connected to the internet.")
+                            "云文档 couldn't find this site. Check the address for typos, or make sure you're connected to the internet.")
         case .retrying:
-            return withSite("Search couldn't find a site at ",
+            return withSite("云文档 couldn't find a site at ",
                             ". It's trying again on its own, and this page will load as soon as the site answers.",
-                            "Search couldn't find this site. It's trying again on its own, and this page will load as soon as the site answers.")
+                            "云文档 couldn't find this site. It's trying again on its own, and this page will load as soon as the site answers.")
         case .crashed:
             return base("The page stopped more than once while loading. Try again; if it keeps happening, the site may be having trouble.")
         case .memory:

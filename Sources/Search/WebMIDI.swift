@@ -17,7 +17,7 @@ import WebKit
     (() => {
       const handler = window.webkit?.messageHandlers?.searchMIDI;
       if (!handler || !isSecureContext || top !== window) return;
-      // Read here, in Search's world, where the page can't stand in for it.
+      // Read here, in 云文档的 world, where the page can't stand in for it.
       const activation = navigator.userActivation;
       window.addEventListener('search-midi-request', async event => {
         let message;
@@ -182,7 +182,7 @@ import WebKit
     }
 
     func start() -> Bool {
-        let name = "Search MIDI Input" as CFString
+        let name = "云文档 MIDI Input" as CFString
         guard MIDIClientCreateWithBlock(name, &client, { [weak self] notification in
             switch notification.pointee.messageID {
             case .msgSetupChanged, .msgObjectAdded, .msgObjectRemoved, .msgPropertyChanged:

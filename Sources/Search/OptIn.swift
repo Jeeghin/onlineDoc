@@ -76,7 +76,7 @@ enum OptIn {
     /// been given once.
     static func offered(_ store: UserDefaults = Store.settings) -> Bool { !joined(store) }
 
-    /// The What's New card's "Get Search for iPhone early" block, or the
+    /// The What's New card's "Get 云文档 for iPhone early" block, or the
     /// welcome's page with it, was put in front of this person once.
     nonisolated static let shownKey = "optin.shown"
     /// The first version whose card and welcome carried the block.
@@ -146,7 +146,7 @@ enum OptIn {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         // Fixed words where CFNetwork would put the app's build, the
         // Darwin version and the Mac's languages.
-        request.setValue("Search", forHTTPHeaderField: "User-Agent")
+        request.setValue("云文档", forHTTPHeaderField: "User-Agent")
         request.setValue("en", forHTTPHeaderField: "Accept-Language")
         request.httpBody = try? JSONSerialization.data(withJSONObject: body(email: email, list: list, source: source), options: [.sortedKeys])
         return request
@@ -173,9 +173,9 @@ enum OptIn {
 
         var line: String {
             switch self {
-            case .notAnEmail: return "That doesn't look like an email address."
-            case .tooMany: return "Too many tries just now. Wait a few minutes."
-            case .unreachable: return "Couldn't reach searchbrowser.app. Try again in a moment."
+            case .notAnEmail: return BrowserLocalization.text("That doesn't look like an email address.")
+            case .tooMany: return BrowserLocalization.text("Too many tries just now. Wait a few minutes.")
+            case .unreachable: return BrowserLocalization.text("Couldn't reach searchbrowser.app. Try again in a moment.")
             }
         }
     }
@@ -252,7 +252,9 @@ struct OptInForm: View {
          joined: @escaping (Bool) -> Void = { _ in }) {
         self.source = source
         self.betaOnly = betaOnly
-        self.button = button
+        self.button = betaOnly
+            ? Bundle.main.localizedString(forKey: "Request beta access", value: button, table: nil)
+            : BrowserLocalization.text(button)
         self.offersBeta = offersBeta
         self.store = store
         self.compact = compact
@@ -270,7 +272,7 @@ struct OptInForm: View {
             } else {
                 HStack(spacing: 8) {
                     field
-                    Pill(phase == .sending ? "Joining…" : (isFailed ? "Try again" : button), filled: true, action: send)
+                    Pill(phase == .sending ? BrowserLocalization.text("Joining…") : (isFailed ? BrowserLocalization.text("Try again") : button), filled: true, action: send)
                         .disabled(phase == .sending || email.trimmingCharacters(in: .whitespaces).isEmpty)
                         .opacity(email.trimmingCharacters(in: .whitespaces).isEmpty ? 0.55 : 1)
                 }
@@ -278,7 +280,7 @@ struct OptInForm: View {
                     hint(suggestion)
                 }
                 if offersBeta && !betaOnly {
-                    Tick(on: $beta, title: "Also send me the iPhone beta")
+                    Tick(on: $beta, title: BrowserLocalization.text("Also send me the iPhone beta"))
                 }
                 if case .failed(let failure) = phase {
                     Text(failure.line)
@@ -300,7 +302,7 @@ struct OptInForm: View {
     /// One quiet line under the field; the address in it fills the field.
     private func hint(_ better: String) -> some View {
         HStack(spacing: 0) {
-            Text("Did you mean ")
+            Text(BrowserLocalization.text("Did you mean "))
             Button { email = better } label: {
                 Text(verbatim: better).underline().foregroundStyle(Palette.ink)
             }
@@ -327,7 +329,7 @@ struct OptInForm: View {
                 .textContentType(.emailAddress)
                 .disableAutocorrection(true)
                 .onSubmit(send)
-                .accessibilityLabel("Email address")
+                .accessibilityLabel(BrowserLocalization.text("Email address"))
         }
         .font(.system(size: 12.5))
         .padding(.horizontal, 10)
@@ -350,10 +352,10 @@ struct OptInForm: View {
     }
 
     private var thanksLine: String {
-        if betaOnly { return "Thanks. We'll email you when your iPhone beta spot opens." }
+        if betaOnly { return BrowserLocalization.text("Thanks. We'll email you when your iPhone beta spot opens.") }
         return betaSent
-            ? "Thanks, you're on the list. We'll email you when your iPhone beta spot opens."
-            : "Thanks, you're on the list."
+            ? BrowserLocalization.text("Thanks, you're on the list. We'll email you when your iPhone beta spot opens.")
+            : BrowserLocalization.text("Thanks, you're on the list.")
     }
 
     private func send() {
@@ -417,7 +419,7 @@ struct OptInFinePrint: View {
     var open: (URL) -> Void
     var body: some View {
         HStack(spacing: 4) {
-            Text("Unsubscribe anytime. Your email is used for nothing else.")
+            Text(BrowserLocalization.text("Unsubscribe anytime. Your email is used for nothing else."))
             Button { open(OptIn.privacy) } label: {
                 Text("Privacy").underline()
             }
@@ -440,10 +442,10 @@ struct OptInBlock: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 3) {
-                Text("Get Search for iPhone early")
+                Text(BrowserLocalization.text("Get 云文档 for iPhone early"))
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Palette.ink)
-                Text("Leave your email for the iPhone beta. After that, rare emails: only useful new features and big updates.")
+                Text(BrowserLocalization.text("Leave your email for the iPhone beta. After that, rare emails: only useful new features and big updates."))
                     .font(.system(size: 12))
                     .foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -470,10 +472,10 @@ struct OptInWelcomePage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Search for iPhone, early.")
+                Text(BrowserLocalization.text("云文档 for iPhone, early."))
                     .font(.system(size: 26, weight: .medium))
                     .foregroundStyle(Palette.ink)
-                Text("Leave your email and get the iPhone beta before everyone else. After that, rare emails: only useful new features and big updates.")
+                Text(BrowserLocalization.text("Leave your email and get the iPhone beta before everyone else. After that, rare emails: only useful new features and big updates."))
                     .font(.system(size: 14))
                     .foregroundStyle(Palette.muted)
                     .lineSpacing(2)
@@ -486,7 +488,7 @@ struct OptInWelcomePage: View {
                     OptInFinePrint(open: open)
                 }
             } else {
-                Text("You're offline. Settings › About has the same field for later.")
+                Text(BrowserLocalization.text("You're offline. Settings › About has the same field for later."))
                     .font(.system(size: 13))
                     .foregroundStyle(Palette.faint)
             }
@@ -512,10 +514,10 @@ struct OptInSettingsField: View {
                     Image(systemName: "checkmark")
                         .font(.system(size: 10.5, weight: .semibold))
                         .foregroundStyle(Palette.safe)
-                    Text(betaOnly ? "You've asked for the beta." : "You're on the list.")
+                    Text(betaOnly ? BrowserLocalization.text("You've asked for the beta.") : BrowserLocalization.text("You're on the list."))
                         .font(.system(size: 12.5))
                         .foregroundStyle(Palette.ink)
-                    Quick(betaOnly ? "Ask for another address" : "Add another address") { another = true }
+                    Quick(betaOnly ? BrowserLocalization.text("Ask for another address") : BrowserLocalization.text("Add another address")) { another = true }
                 }
             } else {
                 OptInForm(source: .settings, betaOnly: betaOnly, button: betaOnly ? "Ask" : "Join", offersBeta: false, compact: true) { _ in

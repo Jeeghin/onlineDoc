@@ -61,6 +61,8 @@ struct SettingsPanel: View {
     @State private var earlier = Retired.earlier()
     /// What Set Up Like Arc changed, for Undo.
     @ObservedObject private var likeArc = LikeArc.shared
+    /// Allowlist & external browser router for 「云文档」.
+    @ObservedObject private var externalRouter = ExternalBrowserRouter.shared
     /// What's New's dot, until it's opened once after an update.
     @State private var newsDot = WhatsNew.unopened()
     /// What's New › Worth a look, read once as the section opens: a row
@@ -75,20 +77,20 @@ struct SettingsPanel: View {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .general: return "General"
-            case .appearance: return "Appearance"
-            case .themes: return "Themes"
-            case .tabs: return "Tabs"
-            case .browsing: return "Browsing"
-            case .spaces: return "Spaces & Pins"
-            case .signIns: return "Sign-Ins"
-            case .passwords: return "Passwords"
-            case .privacy: return "Privacy"
-            case .ai: return "AI"
-            case .extensions: return "Extensions"
-            case .keyboard: return "Keyboard & Mouse"
-            case .about: return "About"
-            case .whatsNew: return "What's New"
+            case .general: return BrowserLocalization.text("General")
+            case .appearance: return BrowserLocalization.text("Appearance")
+            case .themes: return BrowserLocalization.text("Themes")
+            case .tabs: return BrowserLocalization.text("Tabs")
+            case .browsing: return BrowserLocalization.text("Browsing")
+            case .spaces: return BrowserLocalization.text("Spaces & Pins")
+            case .signIns: return BrowserLocalization.text("Sign-Ins")
+            case .passwords: return BrowserLocalization.text("Passwords")
+            case .privacy: return BrowserLocalization.text("Privacy")
+            case .ai: return BrowserLocalization.text("AI")
+            case .extensions: return BrowserLocalization.text("Extensions")
+            case .keyboard: return BrowserLocalization.text("Keyboard & Mouse")
+            case .about: return BrowserLocalization.text("About")
+            case .whatsNew: return BrowserLocalization.text("What's New")
             }
         }
         var icon: String {
@@ -146,7 +148,7 @@ struct SettingsPanel: View {
 
     var body: some View {
         Group {
-            if asTab { tabbed } else { card }
+            if asTab { AnyView(tabbed) } else { AnyView(card) }
         }
         .onChange(of: browser.settingsFind) { _, _ in
             if let tabID, browser.settingsQueries[tabID] == nil, found == nil { query = "" }
@@ -239,8 +241,8 @@ struct SettingsPanel: View {
             let restored = BookmarkSync.join(store.roots, backup)
             let count = Bookmarks.count(restored) - store.count
             store.adopt(restored)
-            browser.announce(count == 1 ? "Restored 1 bookmark" : "Restored \(count) bookmarks")
-        } catch { browser.announce("Couldn't read that bookmark backup") }
+            browser.announce(count == 1 ? BrowserLocalization.text("Restored 1 bookmark") : BrowserLocalization.format("Restored %1$@ bookmarks", "\(count)"))
+        } catch { browser.announce(BrowserLocalization.text("Couldn't read that bookmark backup")) }
     }
 
     private func follow(_ asked: String?) {
@@ -385,7 +387,7 @@ struct SettingsPanel: View {
                     .foregroundStyle(Palette.muted)
                 ZStack(alignment: .leading) {
                     if typed.isEmpty {
-                        Text("Find a setting").foregroundStyle(Palette.muted.opacity(0.8))
+                        Text(BrowserLocalization.text("Find a setting")).foregroundStyle(Palette.muted.opacity(0.8))
                     }
                     TextField("", text: $typed)
                         .textFieldStyle(.plain)
@@ -394,7 +396,7 @@ struct SettingsPanel: View {
                         // Escape empties it; empty, it lets go of the keys,
                         // for Tab and the arrows to move around Settings.
                         .onExitCommand { if typed.isEmpty { focus.wrappedValue = false } else { typed = "" } }
-                        .accessibilityLabel("Find a setting")
+                        .accessibilityLabel(BrowserLocalization.text("Find a setting"))
                 }
                 .font(.system(size: 12.5))
                 if typed.isEmpty {
@@ -490,13 +492,13 @@ struct SettingsPanel: View {
                         .font(.system(size: 15, weight: .medium))
                         .foregroundStyle(Palette.ink)
                 }
-                Text(searching ? "Settings matching “\(query.trimmingCharacters(in: .whitespaces))”" : page.title)
+                Text(searching ? BrowserLocalization.format("Settings matching “%1$@”", "\(query.trimmingCharacters(in: .whitespaces))") : page.title)
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(Palette.ink)
                     .lineLimit(1)
                 Spacer()
                 if !asTab {
-                    Door(icon: "xmark", help: "Done   esc") { browser.tuning = false }
+                    Door(icon: "xmark", help: BrowserLocalization.text("Done   esc")) { browser.tuning = false }
                 }
             }
             .padding(.bottom, 18)
@@ -540,7 +542,7 @@ struct SettingsPanel: View {
             groups(of: page)
         case .keyboard:
             groups(of: page)
-            GroupBlock(title: "Shortcuts", icon: "command") {
+            GroupBlock(title: BrowserLocalization.text("Shortcuts"), icon: "command") {
                 if let navigation = SettingsIndex.item("keys.singleNavigation") {
                     Card { row(navigation) }
                 }
@@ -548,7 +550,7 @@ struct SettingsPanel: View {
             }
         case .privacy:
             groups(of: page)
-            GroupBlock(title: "Proxy", icon: "network") {
+            GroupBlock(title: BrowserLocalization.text("Proxy"), icon: "network") {
                 ProxySettings()
             }
         case .extensions:
@@ -574,7 +576,7 @@ struct SettingsPanel: View {
         if let release = news ?? WhatsNew.latest {
             let items = WhatsNew.items(release)
             VStack(alignment: .leading, spacing: 4) {
-                Text("Search \(release.version)")
+                Text("云文档 \(release.version)")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Palette.ink)
                 Text((release.changes == nil ? "" : WhatsNew.summary(release) + ". ")
@@ -626,7 +628,7 @@ struct SettingsPanel: View {
 
     private func groups(of page: Page) -> some View {
         ForEach(SettingsIndex.groups(of: page).filter { !SettingsIndex.items(in: $0.id).isEmpty }) { group in
-            GroupBlock(title: group.title, icon: group.icon) {
+            GroupBlock(title: BrowserLocalization.text(group.title), icon: group.icon) {
                 Card { rows(SettingsIndex.items(in: group.id).filter(shown), searched: false) }
             }
         }
@@ -725,9 +727,9 @@ struct SettingsPanel: View {
         return VStack(alignment: .leading, spacing: 0) {
             SettingRow(
                 icon: item.icon,
-                title: relabel(title(of: item)),
-                detail: relabel(counts ? detail(of: item) : SettingsIndex.needs(item, prefs)),
-                more: counts ? item.more.map(relabel) : nil,
+                title: relabel(BrowserLocalization.text(title(of: item))),
+                detail: relabel(BrowserLocalization.text(counts ? detail(of: item) : SettingsIndex.needs(item, prefs))),
+                more: counts ? item.more.map { relabel(BrowserLocalization.text($0)) } : nil,
                 wide: item.kind == .wide,
                 lit: lit == item.id
             ) {
@@ -752,7 +754,7 @@ struct SettingsPanel: View {
         let all = hits
         let mine = earlierHits
         if all.isEmpty && mine.isEmpty {
-            Card { Nothing("No setting called that. Try other words, like dark, tabs or video") }
+            Card { Nothing(BrowserLocalization.text("No setting called that. Try other words, like dark, tabs or video")) }
         }
         if !mine.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
@@ -796,7 +798,7 @@ struct SettingsPanel: View {
                 } label: {
                     HStack(spacing: 6) {
                         Image(systemName: group.icon).font(.system(size: 10.5, weight: .medium))
-                        Text("\(group.page.title)  ›  \(group.title)".uppercased())
+                        Text("\(group.page.title)  ›  \(BrowserLocalization.text(group.title))".uppercased())
                             .font(.system(size: 10.5, weight: .semibold))
                             .tracking(0.4)
                         Image(systemName: "arrow.right").font(.system(size: 9, weight: .semibold)).opacity(0.6)
@@ -806,7 +808,7 @@ struct SettingsPanel: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help("Open \(group.page.title) at \(group.title)")
+                .help(BrowserLocalization.format("Open %1$@ at %2$@", "\(group.page.title)", "\(BrowserLocalization.text(group.title))"))
                 Card { rows(byGroup[group.id] ?? [], searched: true) }
             }
         }
@@ -814,7 +816,7 @@ struct SettingsPanel: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 6) {
                     Image(systemName: "checkmark.circle").font(.system(size: 10.5, weight: .medium))
-                    Text("Always on, nothing to set".uppercased())
+                    Text(BrowserLocalization.text("Always on, nothing to set").uppercased())
                         .font(.system(size: 10.5, weight: .semibold))
                         .tracking(0.4)
                 }
@@ -831,7 +833,7 @@ struct SettingsPanel: View {
         switch item.id {
         case "updates.version": return versionTitle
         // ⌃ while it picks the tabs (Settings › Spaces & Pins).
-        case "tabs.shortcuts" where prefs.usesSpaces && prefs.spacesOnCommand: return "Show tab numbers while ⌃ is held"
+        case "tabs.shortcuts" where prefs.usesSpaces && prefs.spacesOnCommand: return BrowserLocalization.text("Show tab numbers while ⌃ is held")
         default: return item.title
         }
     }
@@ -839,12 +841,12 @@ struct SettingsPanel: View {
     private func detail(of item: SettingsItem) -> String {
         switch item.id {
         case "general.default":
-            return isDefault ? "Search is the default browser on this Mac" : item.detail
+            return isDefault ? BrowserLocalization.text("云文档 is the default browser on this Mac") : item.detail
         case "mail.default":
-            if mailDefault { return "Email links from other apps open here" }
-            return mailHandler.map { "Email links from other apps go to \($0) now" } ?? item.detail
+            if mailDefault { return BrowserLocalization.text("Email links from other apps open here") }
+            return mailHandler.map { BrowserLocalization.format("Email links from other apps go to %1$@ now", "\($0)") } ?? item.detail
         case "downloads.folder":
-            return profiles.several ? "Each profile's folder" : shortPath(prefs.downloads)
+            return profiles.several ? BrowserLocalization.text("Each profile's folder") : shortPath(prefs.downloads)
         case "sync": return sync.on ? sync.summary : item.detail
         case "icloud":
             // Which profile goes up, with more than one (idea 1330): only
@@ -864,17 +866,17 @@ struct SettingsPanel: View {
         case "passwords.save": return savingDetail
         case "passkeys":
             return !prefs.passkeysPossible
-                ? "Needs an Apple entitlement this build doesn't have"
+                ? BrowserLocalization.text("Needs an Apple entitlement this build doesn't have")
                 : Passkeys.access == .denied
-                ? "macOS was told no: System Settings › Privacy & Security › Passkeys"
+                ? BrowserLocalization.text("macOS was told no: System Settings › Privacy & Security › Passkeys")
                 : item.detail
         case "shield": return shield.trouble ?? item.detail
         case "updates.version": return versionDetail
-        case "arc.import": return arcHere ? item.detail : "Arc isn't on this Mac. Bring Things Over can read an export"
+        case "arc.import": return arcHere ? item.detail : BrowserLocalization.text("Arc isn't on this Mac. Bring Things Over can read an export")
         case SpotifyPlayer.settingKey:
             // Denied once in macOS's question: say where to allow it again.
             return prefs.showsSpotifyPlayer && spotify.permission == .denied
-                ? "macOS didn't allow it: System Settings › Privacy & Security › Automation"
+                ? BrowserLocalization.text("macOS didn't allow it: System Settings › Privacy & Security › Automation")
                 : item.detail
         default: return item.detail
         }
@@ -902,17 +904,18 @@ struct SettingsPanel: View {
     private func lines(of row: SettingsItem) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(SettingsIndex.lines(of: row.id).filter(shown)) { line in
+                let title = BrowserLocalization.text(self.title(of: line))
                 if line.kind == .wide {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(shortcuts.relabel(title(of: line))).font(.system(size: 12)).foregroundStyle(Palette.ink)
+                        Text(shortcuts.relabel(title)).font(.system(size: 12)).foregroundStyle(Palette.ink)
                         pageControl(line)
                     }
                 } else {
                     HStack(spacing: 10) {
-                        Text(line.id == "spaces.commandNumbers" ? title(of: line) : shortcuts.relabel(title(of: line)))
+                        Text(line.id == "spaces.commandNumbers" ? title : shortcuts.relabel(title))
                             .font(.system(size: 12))
                             .foregroundStyle(Palette.ink)
-                            .help(line.detail)
+                            .help(BrowserLocalization.text(line.detail))
                         Spacer(minLength: 8)
                         pageControl(line)
                     }
@@ -947,13 +950,15 @@ struct SettingsPanel: View {
                     .foregroundStyle(Palette.ink)
                     .frame(width: 24)
             } else {
-                Pill("Make default", filled: true) {
+                Pill(BrowserLocalization.text("Make default"), filled: true) {
                     Links.becomeDefault { worked in
                         isDefault = Links.isDefault
-                        browser.announce(worked && isDefault ? "Links now open here" : "macOS didn't change it")
+                        browser.announce(worked && isDefault ? BrowserLocalization.text("Links now open here") : BrowserLocalization.text("macOS didn't change it"))
                     }
                 }
             }
+        case "external.router":
+            Switch(on: $externalRouter.enabled)
         case "mail.webmail":
             Picker("", selection: $prefs.webmail) {
                 ForEach(Webmail.allCases) { mail in
@@ -972,27 +977,27 @@ struct SettingsPanel: View {
                     .frame(width: 24)
             } else {
                 // Only ever from this click: macOS asks to confirm.
-                Pill("Make default", filled: true) {
+                Pill(BrowserLocalization.text("Make default"), filled: true) {
                     Mail.becomeDefault { worked in
                         mailDefault = Mail.isDefault
                         mailHandler = Mail.handlerName
-                        browser.announce(worked && mailDefault ? "Email links now open here" : "macOS didn't change it")
+                        browser.announce(worked && mailDefault ? BrowserLocalization.text("Email links now open here") : BrowserLocalization.text("macOS didn't change it"))
                     }
                 }
             }
         case "general.import":
             // Coming from another browser, now or any time later: the same
             // page as File › Bring Things Over… and the Welcome's.
-            Pill("Bring Things Over…") { browser.lead(to: InternalPage(.importing)) }
+            Pill(BrowserLocalization.text("Bring Things Over…")) { browser.lead(to: InternalPage(.importing)) }
         case "general.settingsFile":
             HStack(spacing: 8) {
-                Pill("Export…") { browser.exportSettings() }
-                Pill("Import…") { browser.importSettings() }
+                Pill(BrowserLocalization.text("Export…")) { browser.exportSettings() }
+                Pill(BrowserLocalization.text("Import…")) { browser.importSettings() }
             }
         case "general.exportSpaces":
-            Pill("Export Spaces…") { browser.exportSpaces() }
+            Pill(BrowserLocalization.text("Export Spaces…")) { browser.exportSpaces() }
         case "general.exportBookmarks":
-            Pill("Export Bookmarks…") { browser.exportBookmarks() }
+            Pill(BrowserLocalization.text("Export Bookmarks…")) { browser.exportBookmarks() }
         case "sync":
             // On asks for the folder first; cancelled, it stays off. With
             // Sync with iCloud too, this Mac bridges the two (ICloudSync).
@@ -1008,12 +1013,12 @@ struct SettingsPanel: View {
                 .disabled(locked)
                 .opacity(locked ? 0.4 : 1)
         case "icloud.erase":
-            Pill("Delete…") {
+            Pill(BrowserLocalization.text("Delete…")) {
                 let alert = NSAlert()
-                alert.messageText = "Delete Search's data from iCloud?"
-                alert.informativeText = "Open tabs, pins, spaces, bookmarks and settings leave iCloud for every device. What is on each device stays. Sync with iCloud turns off here and on your other devices."
-                alert.addButton(withTitle: "Delete")
-                alert.addButton(withTitle: "Cancel")
+                alert.messageText = BrowserLocalization.text("Delete 云文档的 data from iCloud?")
+                alert.informativeText = BrowserLocalization.text("Open tabs, pins, spaces, bookmarks and settings leave iCloud for every device. What is on each device stays. Sync with iCloud turns off here and on your other devices.")
+                alert.addButton(withTitle: BrowserLocalization.text("Delete"))
+                alert.addButton(withTitle: BrowserLocalization.text("Cancel"))
                 if alert.runModal() == .alertFirstButtonReturn { icloud.erase() }
             }
         case "quit.confirm": Switch(on: $prefs.confirmsQuit)
@@ -1021,7 +1026,7 @@ struct SettingsPanel: View {
         case "downloads.folder":
             // With several profiles, each has its own line under the row.
             if !profiles.several {
-                Pill("Change…") { chooseFolder(from: prefs.downloads).map { prefs.downloads = $0 } }
+                Pill(BrowserLocalization.text("Change…")) { chooseFolder(from: prefs.downloads).map { prefs.downloads = $0 } }
             }
         case "downloads.ask": Switch(on: $prefs.asksWhereToSave)
         case "downloads.rememberFolder": Switch(on: $prefs.remembersDownloadFolder)
@@ -1031,7 +1036,7 @@ struct SettingsPanel: View {
         case "downloads.speed": Switch(on: $prefs.showsDownloadSpeed)
         case "downloads.screenshots": ScreenshotsSwitch(prefs: prefs)
         case "downloads.open":
-            Picker("Open Downloads", selection: $prefs.downloadsOpening) {
+            Picker(BrowserLocalization.text("Open Downloads"), selection: $prefs.downloadsOpening) {
                 ForEach(DownloadsOpening.allCases) { Text($0.title).tag($0) }
             }
             .labelsHidden()
@@ -1046,7 +1051,7 @@ struct SettingsPanel: View {
         switch id {
         case "look":
             Pictures(options: Look.allCases.map { look in
-                (look, look == .system ? "Auto" : look.title, AnyView(LookPicture(look: look)))
+                (look, look == .system ? BrowserLocalization.text("Auto") : look.title, AnyView(LookPicture(look: look)))
             }, selection: $prefs.look)
         case "pages.dusk": Switch(on: $prefs.darkensPages)
         case "inspector.chrome": Switch(on: $prefs.inspectorChrome)
@@ -1070,8 +1075,8 @@ struct SettingsPanel: View {
         case "sidebar.foldStays": Switch(on: $prefs.foldStaysPut)
         case "fold.saysOpenedBehind": Switch(on: $prefs.saysOpenedBehind)
         case "layout.cards":
-            Pictures(options: [(true, "As a card", AnyView(CardPicture(card: true))),
-                               (false, "Edge to edge", AnyView(CardPicture(card: false)))],
+            Pictures(options: [(true, BrowserLocalization.text("As a card"), AnyView(CardPicture(card: true))),
+                               (false, BrowserLocalization.text("Edge to edge"), AnyView(CardPicture(card: false)))],
                      selection: Binding(
                         get: { prefs.cards },
                         set: { on in withAnimation(Motion.glide) { prefs.cards = on } }
@@ -1120,11 +1125,11 @@ struct SettingsPanel: View {
                 set: { on in withAnimation(Motion.glide) { prefs.roomySquares = on } }
             ))
         case "pins.corner":
-            Segmented(options: PinCorner.allCases.map { ($0, $0.title) },
+            Segmented(options: PinCorner.allCases.map { ($0, BrowserLocalization.text($0.title)) },
                       selection: Binding(get: { prefs.pinCorner },
                                          set: { corner in withAnimation(Motion.quick) { prefs.pinCorner = corner } }))
         case "pins.size":
-            Segmented(options: PinSize.allCases.map { ($0, $0.title) },
+            Segmented(options: PinSize.allCases.map { ($0, BrowserLocalization.text($0.title)) },
                       selection: Binding(get: { prefs.pinSize },
                                          set: { size in withAnimation(Motion.quick) { prefs.pinSize = size } }))
         case "sidebar.foldButton": Switch(on: $prefs.foldButton)
@@ -1195,10 +1200,10 @@ struct SettingsPanel: View {
     private func tabsControl(_ id: String) -> some View {
         switch id {
         case "tabs.newPlace":
-            Picker("New tab position", selection: $prefs.newTabPlace) {
-                Text("After current").tag(NewTabPlace.next)
-                Text(prefs.sidebar ? "Top" : "Leftmost").tag(NewTabPlace.top)
-                Text(prefs.sidebar ? "Bottom" : "Rightmost").tag(NewTabPlace.end)
+            Picker(BrowserLocalization.text("New tab position"), selection: $prefs.newTabPlace) {
+                Text(BrowserLocalization.text("After current")).tag(NewTabPlace.next)
+                Text(prefs.sidebar ? BrowserLocalization.text("Top") : BrowserLocalization.text("Leftmost")).tag(NewTabPlace.top)
+                Text(prefs.sidebar ? BrowserLocalization.text("Bottom") : BrowserLocalization.text("Rightmost")).tag(NewTabPlace.end)
             }
             .labelsHidden()
             .pickerStyle(.menu)
@@ -1302,11 +1307,11 @@ struct SettingsPanel: View {
         case "field.top": Switch(on: $prefs.returnTakesTop)
         case "search.keywords":
             if draft == nil {
-                Pill("Add") { draft = Keyword() }
+                Pill(BrowserLocalization.text("Add")) { draft = Keyword() }
             } else {
                 HStack(spacing: 6) {
-                    Pill("Cancel") { draft = nil }
-                    Pill("Save", filled: true) { saveDraft() }
+                    Pill(BrowserLocalization.text("Cancel")) { draft = nil }
+                    Pill(BrowserLocalization.text("Save"), filled: true) { saveDraft() }
                         .disabled(draftProblem != nil)
                         .opacity(draftProblem == nil ? 1 : 0.4)
                 }
@@ -1319,9 +1324,9 @@ struct SettingsPanel: View {
             Segmented(options: FloatOwn.allCases.map { ($0, $0.title) }, selection: $prefs.floatOwn, wide: true)
                 .frame(maxWidth: 340)
         case "media.click":
-            Picker("Auto-play", selection: $prefs.autoplay) {
+            Picker(BrowserLocalization.text("Auto-play"), selection: $prefs.autoplay) {
                 ForEach(AutoplayChoice.allCases) { choice in
-                    Text(choice.title).tag(choice)
+                    Text(BrowserLocalization.text(choice.title)).tag(choice)
                 }
             }
             .labelsHidden()
@@ -1331,13 +1336,13 @@ struct SettingsPanel: View {
         case "fullscreen.keepsWindow": Switch(on: $prefs.keepsWindow)
         case InWindowFullScreen.key:
             if InWindowFullScreen.available { Switch(on: $prefs.fullScreenInWindow) }
-            else { Text("Unavailable on this Mac").foregroundStyle(Palette.muted) }
+            else { Text(BrowserLocalization.text("Unavailable on this Mac")).foregroundStyle(Palette.muted) }
         case "translate.target":
             if PageTranslator.available { TranslateTargetPicker(prefs: prefs) }
-            else { Text("Requires macOS 15").foregroundStyle(Palette.muted) }
+            else { Text(BrowserLocalization.text("Requires macOS 15")).foregroundStyle(Palette.muted) }
         case "translate.automatic":
             if PageTranslator.available { AutomaticTranslationControl(prefs: prefs) }
-            else { Text("Requires macOS 15").foregroundStyle(Palette.muted) }
+            else { Text(BrowserLocalization.text("Requires macOS 15")).foregroundStyle(Palette.muted) }
         case "pageZoom":
             // The number itself takes it back to 100%.
             Steps(stops: Preferences.zooms, value: $prefs.pageZoom, home: 1) { "\(Int(($0 * 100).rounded()))%" }
@@ -1359,23 +1364,23 @@ struct SettingsPanel: View {
         switch id {
         case "arc.setup":
             if likeArc.undoable(prefs) {
-                Pill("Undo") {
+                Pill(BrowserLocalization.text("Undo")) {
                     withAnimation(Motion.glide) { likeArc.undo(prefs) }
-                    browser.announce("Put back as it was")
+                    browser.announce(BrowserLocalization.text("Put back as it was"))
                 }
             } else if prefs.looksLikeArc {
-                Always(text: "Set up")
+                Always(text: BrowserLocalization.text("Set up"))
             } else {
-                Pill("Set Up", filled: true) { setUpLikeArc() }
+                Pill(BrowserLocalization.text("Set Up"), filled: true) { setUpLikeArc() }
             }
         case "arc.import":
-            Pill("Bring Over…") { browser.lead(to: InternalPage(.importing, "Arc")) }
+            Pill(BrowserLocalization.text("Bring Over…")) { browser.lead(to: InternalPage(.importing, "Arc")) }
                 .disabled(!arcHere)
                 .opacity(arcHere ? 1 : 0.4)
         case "spaces": Switch(on: $prefs.usesSpaces)
         case "signins.manage": Pill("Choose…") { query = ""; page = .signIns }
         case "spaces.commandNumbers": Switch(on: $prefs.spacesOnCommand)
-        case "profiles": Pill("New Profile…") { ProfileMenu.askNew() }
+        case "profiles": Pill(BrowserLocalization.text("New Profile…")) { ProfileMenu.askNew() }
         case "profiles.extensions": Switch(on: $prefs.profileExtensions)
         case "profiles.oneWindow": Switch(on: $prefs.profilesInOneWindow)
         case "spaces.links": Switch(on: $prefs.sendsLinksToSpaces)
@@ -1420,7 +1425,7 @@ struct SettingsPanel: View {
     @ViewBuilder
     private func keptControl(_ id: String) -> some View {
         switch id {
-        case "passwords.open": Pill("Open…") { browser.lead(to: InternalPage(.passwords)) }
+        case "passwords.open": Pill(BrowserLocalization.text("Open…")) { browser.lead(to: InternalPage(.passwords)) }
         case "passwords.save": Switch(on: $prefs.savesPasswords)
         case "passwords.generate": Switch(on: $prefs.generatesPasswords)
         case "passwords.fill": Switch(on: $prefs.fillsPasswords)
@@ -1437,11 +1442,11 @@ struct SettingsPanel: View {
                 guard on else { prefs.fillsContacts = false; return }
                 Task { @MainActor in
                     guard await MeCard.shared.ask() else {
-                        browser.announce("Search may not read Contacts: System Settings › Privacy & Security › Contacts")
+                        browser.announce(BrowserLocalization.text("云文档 may not read Contacts: System Settings › Privacy & Security › Contacts"))
                         return
                     }
                     guard await MeCard.shared.reload() else {
-                        browser.announce("No card of yours in Contacts: pick yours there, then Card › Make This My Card")
+                        browser.announce(BrowserLocalization.text("No card of yours in Contacts: pick yours there, then Card › Make This My Card"))
                         return
                     }
                     prefs.fillsContacts = true
@@ -1453,7 +1458,7 @@ struct SettingsPanel: View {
             Switch(on: Binding(get: { prefs.fillsCards }, set: { on in
                 guard on else { prefs.fillsCards = false; return }
                 guard CardKeeper.usable else {
-                    browser.announce("This copy of Search can't keep cards in the keychain")
+                    browser.announce(BrowserLocalization.text("This copy of 云文档 can't keep cards in the keychain"))
                     return
                 }
                 prefs.fillsCards = true
@@ -1469,14 +1474,14 @@ struct SettingsPanel: View {
             }
         case "notifications.ask": Switch(on: $prefs.siteNotifications)
         case WebMIDI.key: Switch(on: $prefs.webMIDI)
-        case "privacy.forget": Pill("Forget choices") { browser.forgetCaptureChoices() }
+        case "privacy.forget": Pill(BrowserLocalization.text("Forget choices")) { browser.forgetCaptureChoices() }
         case "clear.history":
             HStack(spacing: 8) {
-                Pill("Export…") { browser.exportHistory() }
-                Pill("Clear…") { browser.clearBrowsingData() }
+                Pill(BrowserLocalization.text("Export…")) { browser.exportHistory() }
+                Pill(BrowserLocalization.text("Clear…")) { browser.clearBrowsingData() }
             }
-        case "clear.cookies": Pill("Sign out of everything") { browser.clearSites() }
-        case "clear.cache": Pill("Clear") { browser.clearCache() }
+        case "clear.cookies": Pill(BrowserLocalization.text("Sign out of everything")) { browser.clearSites() }
+        case "clear.cache": Pill(BrowserLocalization.text("Clear")) { browser.clearCache() }
         default: EmptyView()
         }
     }
@@ -1485,7 +1490,7 @@ struct SettingsPanel: View {
     private func otherControl(_ id: String) -> some View {
         switch id {
         case "links.peek":
-            Picker("Peek at a link", selection: $prefs.peekChoice) {
+            Picker(BrowserLocalization.text("Peek at a link"), selection: $prefs.peekChoice) {
                 ForEach(PeekChoice.allCases) { choice in
                     Text(choice.title).tag(choice)
                 }
@@ -1521,8 +1526,8 @@ struct SettingsPanel: View {
         case "note.switcher": Always()
         case "updates.version": versionControl
         case "updates.auto": Switch(on: $prefs.installsUpdates)
-        case "about.feedback": Pill("Send Feedback") { Links.writeFeedback() }
-        case "about.notes": Pill("What's New…") { browser.lead(to: InternalPage(.notes)) }
+        case "about.feedback": Pill(BrowserLocalization.text("Send Feedback")) { Links.writeFeedback() }
+        case "about.notes": Pill(BrowserLocalization.text("What's New…")) { browser.lead(to: InternalPage(.notes)) }
         case "developer.local": Switch(on: $prefs.developerLocal)
         case "bench": Switch(on: $prefs.bench)
         case "scripting.setURL": Switch(on: $prefs.scriptsSetAddress)
@@ -1555,8 +1560,8 @@ struct SettingsPanel: View {
         case "shield":
             if let trouble = shield.trouble {
                 Rule()
-                Line(trouble, "Nothing is being blocked until this clears. Try again, or restart Search") {
-                    Pill("Try again") { shield.compile() }
+                Line(trouble, BrowserLocalization.text("Nothing is being blocked until this clears. Try again, or restart 云文档")) {
+                    Pill(BrowserLocalization.text("Try again")) { shield.compile() }
                 }
                 .under()
             }
@@ -1575,7 +1580,7 @@ struct SettingsPanel: View {
             // asks (Passkeys.wait), so the question is put from here.
             if !searched, prefs.passkeysPossible, prefs.passkeys, passkeyAccess == .notDetermined {
                 Rule()
-                SettingRow(icon: "lock.open", title: "Let Search use this Mac's passkeys",
+                SettingRow(icon: "lock.open", title: "Let 云文档 use this Mac's passkeys",
                            detail: "macOS asks once. Until then, sign-in fields offer no passkeys") {
                     Pill("Allow…") {
                         Passkeys.ask {
@@ -1589,18 +1594,18 @@ struct SettingsPanel: View {
             }
             if !searched, !Vault.never.isEmpty {
                 Rule()
-                SettingRow(icon: "hand.raised.slash", title: "Sites never asked",
-                           detail: "\(Vault.never.count) sites told to stop offering") {
-                    Pill("Forget") {
+                SettingRow(icon: "hand.raised.slash", title: BrowserLocalization.text("Sites never asked"),
+                           detail: BrowserLocalization.format("%1$@ sites told to stop offering", "\(Vault.never.count)")) {
+                    Pill(BrowserLocalization.text("Forget")) {
                         Vault.never = []
-                        browser.announce("Every site can ask again")
+                        browser.announce(BrowserLocalization.text("Every site can ask again"))
                     }
                 }
             }
         case "bench":
             if prefs.bench, !Store.testing {
                 Rule()
-                Line("Bench token", "Copy it after opening the bench or restarting Search") {
+                Line("Bench token", "Copy it after opening the bench or restarting 云文档") {
                     Pill("Copy Token") { browser.copyBenchToken() }
                 }
                 .under()
@@ -1626,6 +1631,11 @@ struct SettingsPanel: View {
                 SpaceList(browser: browser)
                     .under()
             }
+        case "external.router":
+            if !searched {
+                ExternalBrowserRouterSettings(router: externalRouter)
+                    .under()
+            }
         case "spaces.links":
             if !searched, prefs.usesSpaces, prefs.sendsLinksToSpaces {
                 SpaceRouteList(prefs: prefs)
@@ -1647,7 +1657,7 @@ struct SettingsPanel: View {
         VStack(alignment: .leading, spacing: 6) {
             addressField(text, placeholder: "https://example.com/search?q=%s")
             if let suggest {
-                Text("Suggestions address (optional)")
+                Text(BrowserLocalization.text("Suggestions address (optional)"))
                     .font(.system(size: 11.5))
                     .foregroundStyle(Palette.muted)
                     .padding(.leading, 10)
@@ -1721,7 +1731,7 @@ struct SettingsPanel: View {
                 }
                 .contentShape(Rectangle())
                 .onTapGesture { draft = entry }
-                .help("Click to change")
+                .help(BrowserLocalization.text("Click to change"))
                 Button {
                     prefs.keywords.removeAll { $0.id == entry.id }
                 } label: {
@@ -1752,9 +1762,9 @@ struct SettingsPanel: View {
     private var keywordDetail: String {
         guard let draft else { return SettingsIndex.item("search.keywords")?.detail ?? "" }
         if draft.keyword.isEmpty, draft.template.isEmpty {
-            return "Type a word, like yt, then the site's search address with %s where the words you type go"
+            return BrowserLocalization.text("Type a word, like yt, then the site's search address with %s where the words you type go")
         }
-        return draftProblem ?? "\(draft.keyword.trimmingCharacters(in: .whitespacesAndNewlines)) will search \(draft.name)"
+        return draftProblem ?? BrowserLocalization.format("%1$@ will search %2$@", "\(draft.keyword.trimmingCharacters(in: .whitespacesAndNewlines))", "\(draft.name)")
     }
 
     private func saveDraft() {
@@ -1776,44 +1786,44 @@ struct SettingsPanel: View {
     /// Said plainly: turned on, what you type leaves the Mac as you type it.
     private var suggestDetail: String {
         guard EngineSuggest.endpoint(for: prefs.engine, custom: prefs.customSuggest) != nil else {
-            guard prefs.engine == .custom else { return "No suggestions address is set, so nothing is sent" }
+            guard prefs.engine == .custom else { return BrowserLocalization.text("No suggestions address is set, so nothing is sent") }
             return prefs.customSuggest.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                ? "A custom engine has no suggestions until you give it an address, so nothing is sent"
-                : "A custom engine's suggestions need an https address with %s, so nothing is sent"
+                ? BrowserLocalization.text("A custom engine has no suggestions until you give it an address, so nothing is sent")
+                : BrowserLocalization.text("A custom engine's suggestions need an https address with %s, so nothing is sent")
         }
-        if prefs.engine == .custom { return "What you type is sent to the suggestions address as you type" }
+        if prefs.engine == .custom { return BrowserLocalization.text("What you type is sent to the suggestions address as you type") }
         let name = prefs.engine.name(custom: prefs.customEngine)
-        return "What you type is sent to \(name) as you type"
+        return BrowserLocalization.format("What you type is sent to %1$@ as you type", "\(name)")
     }
 
     private var searchDetail: String {
-        guard prefs.engine == .custom else { return "Where words that aren't an address go" }
+        guard prefs.engine == .custom else { return BrowserLocalization.text("Where words that aren't an address go") }
         guard Engine.accepts(Engine.written(prefs.customEngine)) else {
-            return "An http or https address with %s where the words go. Until then, Google"
+            return BrowserLocalization.text("An http or https address with %s where the words go. Until then, Google")
         }
-        return "Words go to \(prefs.engine.name(custom: prefs.customEngine))"
+        return BrowserLocalization.format("Words go to %1$@", "\(prefs.engine.name(custom: prefs.customEngine))")
     }
 
     private var shiftDetail: String {
         guard let engine = prefs.shiftEngine else {
             return SettingsIndex.item("search.shift")?.detail ?? ""
         }
-        guard engine == .custom else { return "Shift-Return sends what you typed to \(engine.title)" }
+        guard engine == .custom else { return BrowserLocalization.format("Shift-Return sends what you typed to %1$@", "\(engine.title)") }
         guard Engine.accepts(Engine.written(prefs.shiftCustom)) else {
-            return "An http or https address with %s where the words go. Until then, Google"
+            return BrowserLocalization.text("An http or https address with %s where the words go. Until then, Google")
         }
-        return "Shift-Return sends what you typed to \(engine.name(custom: prefs.shiftCustom))"
+        return BrowserLocalization.format("Shift-Return sends what you typed to %1$@", "\(engine.name(custom: prefs.shiftCustom))")
     }
 
     /// Says so when a password manager extension has taken the saving over.
     private var savingDetail: String {
         if #available(macOS 15.4, *), let name = Extensions.of(browser.profileID).passwordSavingTakenBy {
-            return "\(name) does the saving; it asked Search not to offer"
+            return BrowserLocalization.format("%1$@ does the saving; it asked 云文档 not to offer", "\(name)")
         }
         if prefs.applePasswords, prefs.savesToApplePasswords {
             return "Save or update in Apple Passwords after you confirm"
         }
-        return "Asked once per site, never again for a site you refuse"
+        return BrowserLocalization.text("Asked once per site, never again for a site you refuse")
     }
 
     private func setUpLikeArc() {
@@ -1830,10 +1840,10 @@ struct SettingsPanel: View {
                 .aspectRatio(Logomark.canvas.width / Logomark.canvas.height, contentMode: .fit)
                 .frame(height: 34)
             VStack(alignment: .leading, spacing: 3) {
-                Text("Search")
+                Text(verbatim: "云文档")
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(Palette.ink)
-                Text("by Office Commun · version \(Updater.version)")
+                Text(BrowserLocalization.format("by Office Commun · version %1$@", "\(Updater.version)"))
                     .font(.system(size: 12))
                     .foregroundStyle(Palette.muted)
             }
@@ -1844,26 +1854,26 @@ struct SettingsPanel: View {
     /// in place; with none, it is simply this one.
     private var versionTitle: String {
         switch updater.stage {
-        case .none: return "Updates"
-        case .fetching(let next): return "Search \(next.version) is downloading…"
-        case .ready(let next): return "Search \(next.version) is ready"
-        case .offered(let next), .waiting(let next): return "Search \(next.version) is out"
+        case .none: return BrowserLocalization.text("Updates")
+        case .fetching(let next): return BrowserLocalization.format("云文档 %1$@ is downloading…", "\(next.version)")
+        case .ready(let next): return BrowserLocalization.format("云文档 %1$@ is ready", "\(next.version)")
+        case .offered(let next), .waiting(let next): return BrowserLocalization.format("云文档 %1$@ is out", "\(next.version)")
         }
     }
 
     private var versionDetail: String {
         switch updater.stage {
         case .none:
-            return updater.lastChecked.map { "Checked \($0.formatted(.relative(presentation: .named))), every hour on its own" }
-                ?? "Checked every hour on its own"
+            return updater.lastChecked.map { BrowserLocalization.format("Checked %1$@, every hour on its own", "\($0.formatted(.relative(presentation: .named)))") }
+                ?? BrowserLocalization.text("Checked every hour on its own")
         case .fetching(let next):
-            return next.notes ?? "Quietly, in the background. Nothing you have set is touched"
+            return next.notes ?? BrowserLocalization.text("Quietly, in the background. Nothing you have set is touched")
         case .ready(let next):
-            return next.notes ?? "It's there the next time you open Search"
+            return next.notes ?? BrowserLocalization.text("It's there the next time you open 云文档")
         case .offered(let next):
-            return next.notes ?? "Open the disk image, the same as the first time"
+            return next.notes ?? BrowserLocalization.text("Open the disk image, the same as the first time")
         case .waiting(let next):
-            return next.notes ?? "Checked and put in place when you press Install"
+            return next.notes ?? BrowserLocalization.text("Checked and put in place when you press Install")
         }
     }
 
@@ -1871,21 +1881,21 @@ struct SettingsPanel: View {
     private var versionControl: some View {
         switch updater.stage {
         case .none:
-            Pill(updater.checking ? "Checking…" : "Check now") {
+            Pill(updater.checking ? BrowserLocalization.text("Checking…") : BrowserLocalization.text("Check now")) {
                 updater.check { found in
-                    if found == nil { browser.announce("This is the latest one") }
+                    if found == nil { browser.announce(BrowserLocalization.text("This is the latest one")) }
                 }
             }
             .disabled(updater.checking)
         case .fetching:
             Ring(size: 12)
         case .ready:
-            Pill("Relaunch now", filled: true) { updater.relaunch() }
+            Pill(BrowserLocalization.text("Relaunch now"), filled: true) { updater.relaunch() }
         case .offered:
-            Pill(updater.fetchingDisk ? "Downloading…" : "Download", filled: true) { updater.openDisk() }
+            Pill(updater.fetchingDisk ? BrowserLocalization.text("Downloading…") : BrowserLocalization.text("Download"), filled: true) { updater.openDisk() }
                 .disabled(updater.fetchingDisk)
         case .waiting:
-            Pill("Install", filled: true) { updater.install() }
+            Pill(BrowserLocalization.text("Install"), filled: true) { updater.install() }
         }
     }
 }
@@ -1897,7 +1907,7 @@ private func chooseFolder(from folder: URL) -> URL? {
     panel.canChooseFiles = false
     panel.canCreateDirectories = true
     panel.directoryURL = folder
-    panel.prompt = "Use this folder"
+    panel.prompt = BrowserLocalization.text("Use this folder")
     guard panel.runModal() == .OK else { return nil }
     return panel.url
 }
@@ -1921,10 +1931,10 @@ private struct ProfileDownloads: View {
                 Line(profile.name, place(of: profile, own: own)) {
                     HStack(spacing: 6) {
                         if own != nil {
-                            Pill("Reset") { profiles.setDownloads(profile.id, to: nil) }
-                                .help("Save to \(personal.name)'s folder again")
+                            Pill(BrowserLocalization.text("Reset")) { profiles.setDownloads(profile.id, to: nil) }
+                                .help(BrowserLocalization.format("Save to %1$@'s folder again", personal.name))
                         }
-                        Pill("Change…") {
+                        Pill(BrowserLocalization.text("Change…")) {
                             guard let picked = chooseFolder(from: own ?? prefs.downloads) else { return }
                             if profile.isPersonal { prefs.downloads = picked } else { profiles.setDownloads(profile.id, to: picked) }
                         }
@@ -1938,7 +1948,7 @@ private struct ProfileDownloads: View {
 
     private func place(of profile: Profile, own: URL?) -> String {
         if let own { return shortPath(own) }
-        return profile.isPersonal ? shortPath(prefs.downloads) : "\(shortPath(prefs.downloads)), as \(personal.name)"
+        return profile.isPersonal ? shortPath(prefs.downloads) : BrowserLocalization.format("%1$@, as %2$@", shortPath(prefs.downloads), personal.name)
     }
 }
 
@@ -2010,9 +2020,9 @@ private struct ExternalLinkDestination: View {
     let usesSpaces: Bool
 
     var body: some View {
-        Picker("Open links from other apps in", selection: $little) {
-            Text("Small window").tag(true)
-            Text(usesSpaces ? "Tab in last-used space" : "Browser tab").tag(false)
+        Picker(BrowserLocalization.text("Open links from other apps in"), selection: $little) {
+            Text(BrowserLocalization.text("Small window")).tag(true)
+            Text(usesSpaces ? BrowserLocalization.text("Tab in last-used space") : BrowserLocalization.text("Browser tab")).tag(false)
         }
         .labelsHidden()
         .pickerStyle(.menu)
@@ -2054,7 +2064,7 @@ struct SettingRow<Control: View>: View {
                             }
                             .buttonStyle(.plain)
                             .help(more ?? "")
-                            .accessibilityLabel("More about \(title)")
+                            .accessibilityLabel(BrowserLocalization.format("More about %1$@", "\(title)"))
                         }
                     }
                     if !detail.isEmpty {
@@ -2108,7 +2118,7 @@ private struct PageLimitPicker: View {
 
 /// For a feature that is simply there: no switch, a quiet word.
 struct Always: View {
-    var text = "Always on"
+    var text = BrowserLocalization.text("Always on")
     var body: some View {
         Text(text)
             .font(.system(size: 11))
@@ -2358,7 +2368,7 @@ struct Ticks: View {
     var body: some View {
         HStack(spacing: 14) {
             ForEach(items.indices, id: \.self) { index in
-                Toggle(items[index].0, isOn: items[index].1)
+                Toggle(BrowserLocalization.text(items[index].0), isOn: items[index].1)
                     .toggleStyle(.checkbox)
                     .font(.system(size: 12.5))
             }
@@ -2410,7 +2420,7 @@ struct Steps: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help("Back to \(label(home))")
+            .help(BrowserLocalization.format("Back to %1$@", "\(label(home))"))
             Step(icon: "plus", to: above) { value = $0 }
         }
         .padding(.horizontal, 2)
@@ -2508,24 +2518,24 @@ private struct PermissionSites: View {
         if !saved.isEmpty {
             Rule()
             VStack(alignment: .leading, spacing: 10) {
-                Text("Reset asks again next time. Devices already in use keep running.")
+                Text(BrowserLocalization.text("Reset asks again next time. Devices already in use keep running."))
                     .font(.system(size: 11.5)).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack {
-                    Hunt(text: $query, prompt: "Find a site", focus: $searching)
-                        .accessibilityLabel("Find a site")
-                    Picker("Filter by permission", selection: $kind) {
-                        Text("All permissions").tag(Optional<CaptureChoices.Kind>.none)
+                    Hunt(text: $query, prompt: BrowserLocalization.text("Find a site"), focus: $searching)
+                        .accessibilityLabel(BrowserLocalization.text("Find a site"))
+                    Picker(BrowserLocalization.text("Filter by permission"), selection: $kind) {
+                        Text(BrowserLocalization.text("All permissions")).tag(Optional<CaptureChoices.Kind>.none)
                         ForEach(CaptureChoices.listedKinds) { permission in
                             Text(permission.title).tag(Optional(permission))
                         }
                     }
                     .labelsHidden().fixedSize()
-                    .accessibilityLabel("Filter by permission")
+                    .accessibilityLabel(BrowserLocalization.text("Filter by permission"))
                 }
             }
             .padding(.horizontal, 14).padding(.vertical, 12)
-            if sites.isEmpty { Nothing("No matching sites") }
+            if sites.isEmpty { Nothing(BrowserLocalization.text("No matching sites")) }
             ForEach(sites.keys.sorted(), id: \.self) { origin in
                 Rule()
                 PermissionSiteRow(origin: origin, entries: sites[origin, default: []],
@@ -2546,7 +2556,7 @@ private struct PermissionSiteRow: View {
     @State private var hovering = false
 
     var body: some View {
-        let count = entries.count == 1 ? "1 permission" : "\(entries.count) permissions"
+        let count = entries.count == 1 ? BrowserLocalization.text("1 permission") : BrowserLocalization.format("%1$@ permissions", "\(entries.count)")
         Button { expanded.toggle() } label: {
             HStack(spacing: 8) {
                 Text(origin).font(.system(size: 13)).foregroundStyle(Palette.ink)
@@ -2564,14 +2574,14 @@ private struct PermissionSiteRow: View {
         .padding(.leading, -SettingsPanel.listInset)
         .onHover { hovering = $0 }
         .accessibilityLabel("\(origin), \(count)")
-        .accessibilityValue(expanded ? "Expanded" : "Collapsed")
+        .accessibilityValue(expanded ? BrowserLocalization.text("Expanded") : BrowserLocalization.text("Collapsed"))
 
         if expanded {
             ForEach(entries) { entry in
-                let action = entry.alternativeSpelling ? "Remove record" : "Reset"
+                let action = entry.alternativeSpelling ? BrowserLocalization.text("Remove record") : BrowserLocalization.text("Reset")
                 Line(entry.kind.title, detail(entry)) {
                     Pill(action) { reset(entry) }
-                        .accessibilityLabel("\(action): \(entry.kind.title) for \(entry.origin)")
+                        .accessibilityLabel(BrowserLocalization.format("%1$@: %2$@ for %3$@", "\(action)", "\(entry.kind.title)", "\(entry.origin)"))
                 }
             }
         }
@@ -2579,8 +2589,8 @@ private struct PermissionSiteRow: View {
 
     private func detail(_ entry: CaptureChoices.Saved) -> String {
         let status = entry.alternativeSpelling
-            ? "Saved \(entry.choice.title) · May differ from current permission"
-            : entry.choice == .different ? "Different answers; refusal applies" : entry.choice.title
+            ? BrowserLocalization.format("Saved %1$@ · May differ from current permission", "\(entry.choice.title)")
+            : entry.choice == .different ? BrowserLocalization.text("Different answers; refusal applies") : entry.choice.title
         if entry.kind == .notifications && !notificationsEnabled {
             return status + " · Notifications are off"
         }
@@ -2590,7 +2600,7 @@ private struct PermissionSiteRow: View {
 
 /// The coding agents you said to always allow (AgentTrust), each with who
 /// signed the program that starts it and when it was last let in, and
-/// Forget. Under "Let coding agents use Search".
+/// Forget. Under "Let coding agents use 云文档".
 private struct RememberedAgents: View {
     @ObservedObject private var trust = AgentTrust.shared
 
@@ -2598,10 +2608,10 @@ private struct RememberedAgents: View {
         ForEach(trust.remembered) { entry in
             Rule()
             SettingRow(icon: "checkmark.shield", title: entry.client,
-                       detail: (entry.suspended == true ? "Asked again since you stopped it" : "Allowed without asking")
+                       detail: (entry.suspended == true ? BrowserLocalization.text("Asked again since you stopped it") : BrowserLocalization.text("Allowed without asking"))
                            + " · signed by \(entry.signer) · last used \(Self.when(entry.used)) · until \(Self.day(entry.expires))",
-                       more: entry.path.isEmpty ? nil : "Started by \((entry.path as NSString).lastPathComponent) (\(entry.identifier), team \(entry.team)), last seen at \(entry.path). Let in only while that program still passes its code signature and it calls itself “\(entry.client)”.") {
-                Pill("Forget") { trust.forget(entry.id) }
+                       more: entry.path.isEmpty ? nil : BrowserLocalization.format("Started by %1$@ (%2$@, team %3$@), last seen at %4$@. Let in only while that program still passes its code signature and it calls itself “%5$@”.", "\((entry.path as NSString).lastPathComponent)", "\(entry.identifier)", "\(entry.team)", "\(entry.path)", "\(entry.client)")) {
+                Pill(BrowserLocalization.text("Forget")) { trust.forget(entry.id) }
             }
         }
     }
@@ -2624,7 +2634,7 @@ struct LabelledSwitch: View {
 
     var body: some View {
         HStack(spacing: 7) {
-            Text(title)
+            Text(BrowserLocalization.text(title))
                 .font(.system(size: 11.5))
                 .foregroundStyle(Palette.muted)
             Switch(on: $on)

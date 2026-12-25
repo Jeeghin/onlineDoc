@@ -916,7 +916,7 @@ private struct TrayButton: View {
                 Image(systemName: icon)
                     .font(.system(size: 19, weight: .regular))
                     .frame(height: 22)
-                Text(label)
+                Text(BrowserLocalization.text(label))
                     .font(.system(size: 10, weight: .medium))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -941,7 +941,7 @@ private struct TrayButton: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .animation(Motion.quick, value: hovering)
-        .accessibilityLabel(label)
+        .accessibilityLabel(BrowserLocalization.text(label))
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
@@ -1182,7 +1182,7 @@ extension SpreadPanel {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help("Go to \(space.name) — double-click to rename it")
+            .help(BrowserLocalization.format("Go to %1$@ — double-click to rename it", space.name))
             .accessibilityAction(named: "Rename") { rename() }
         }
         .padding(.horizontal, 8)
@@ -1326,7 +1326,7 @@ private struct SpreadGroupHeading: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help(group.collapsed ? "Open \(group.name) — double-click to rename it" : "Fold \(group.name) — double-click to rename it")
+                .help(group.collapsed ? BrowserLocalization.format("Open %1$@ — double-click to rename it", group.name) : BrowserLocalization.format("Fold %1$@ — double-click to rename it", group.name))
                 .accessibilityLabel(group.name)
                 .accessibilityValue(group.collapsed ? "Folded" : "Open")
                 .accessibilityAction(named: "Rename") { renaming = group.id }
@@ -1424,7 +1424,7 @@ private struct SpreadRow: View {
                 .buttonStyle(.plain)
                 .padding(.trailing, 1)
                 .help("Close Tab")
-                .accessibilityLabel("Close \(tab.label)")
+                .accessibilityLabel(BrowserLocalization.format("Close %1$@", tab.label))
                 .transition(.opacity)
             }
         }

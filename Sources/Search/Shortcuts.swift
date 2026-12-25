@@ -191,7 +191,7 @@ struct KeyCombo: Codable, Hashable {
 /// A menu command, and the key it has unless you give it another.
 struct Command: Identifiable {
     enum Section: String, CaseIterable {
-        case app = "Search", file = "File", edit = "Edit", view = "View", tabs = "Tabs", spaces = "Spaces", profiles = "Profiles", bookmarks = "Bookmarks", history = "History"
+        case app = "云文档", file = "File", edit = "Edit", view = "View", tabs = "Tabs", spaces = "Spaces", profiles = "Profiles", bookmarks = "Bookmarks", history = "History"
     }
 
     /// Settings › Shortcuts' search: by name, by key as the menus write it
@@ -201,7 +201,9 @@ struct Command: Identifiable {
         let words = hunt.trimmingCharacters(in: .whitespaces)
         guard !words.isEmpty else { return true }
         let display = key?.display ?? ""
-        return title.localizedCaseInsensitiveContains(words)
+        return BrowserLocalization.text(title).localizedCaseInsensitiveContains(words)
+            || BrowserLocalization.text(section.rawValue).localizedCaseInsensitiveContains(words)
+            || title.localizedCaseInsensitiveContains(words)
             || section.rawValue.localizedCaseInsensitiveContains(words)
             || display.localizedCaseInsensitiveContains(words.replacingOccurrences(of: " ", with: ""))
     }
@@ -416,7 +418,7 @@ struct Command: Identifiable {
         Command("history.clearData", "Clear Browsing Data…", .history, KeyCombo("delete", shift: true)) { $0.clearBrowsingData() },
         Command("history.clear", "Clear History…", .history, nil) { $0.clearBrowsingData() },
     ] + (1...9).map { number in
-        Command("spaces.\(number)", "Space \(number)", .spaces,
+        Command("spaces.\(number)", BrowserLocalization.format("Space %1$@", "\(number)"), .spaces,
                 KeyCombo(String(number), command: false, control: true)) { browser in
             browser.switchSpace(index: number - 1)
         }
@@ -431,7 +433,7 @@ struct Command: Identifiable {
         Command("profiles.next", "Next Profile", .profiles, nil) { Profiles.step(1, from: $0) },
         Command("profiles.previous", "Previous Profile", .profiles, nil) { Profiles.step(-1, from: $0) },
     ] + (1...9).map { number in
-        Command("profiles.\(number)", "Profile \(number)", .profiles, nil) { Profiles.go(index: number - 1, from: $0) }
+        Command("profiles.\(number)", BrowserLocalization.format("Profile %1$@", "\(number)"), .profiles, nil) { Profiles.go(index: number - 1, from: $0) }
     }
 }
 

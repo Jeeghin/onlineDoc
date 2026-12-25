@@ -171,7 +171,7 @@ struct LocalPreviewDocument {
             source.makeContiguousUTF8()
             page = Markdown.page(source, base: nil, local: .init(image: assets.image, code: code))
         } else {
-            page = Markdown.Page(title: "Preview paused", html: "<p>The preview limit is 5 MiB or 50,000 lines. Your source is available in Edit.</p>")
+            page = Markdown.Page(title: BrowserLocalization.text("Preview paused"), html: "<p>" + BrowserLocalization.text("The preview limit is 5 MiB or 50,000 lines. Your source is available in Edit.") + "</p>")
         }
         let html = """
         <!doctype html><html><head><meta charset="utf-8">

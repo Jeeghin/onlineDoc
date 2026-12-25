@@ -7,7 +7,7 @@ import SwiftUI
 // is never shown in the list, only its last four digits; Edit shows it
 // once the Mac's owner has said yes.
 
-/// "Save Visa •••• 1234 in Search?" at the foot of the window.
+/// "Save Visa •••• 1234 in 云文档?" at the foot of the window.
 struct CardSaveOffer: View {
     @ObservedObject var browser: Browser
     let offer: Browser.CardOffer
@@ -35,8 +35,8 @@ struct CardSaveOffer: View {
 
     private var question: some View {
         Text(CardKeeper.macHasPassword
-             ? "Save \(offer.title) · \(offer.secret.expiry.short) in Search? The security code is never kept."
-             : "\(CardKeeper.needsPassword), then Search can keep \(offer.title).")
+             ? BrowserLocalization.format("Save %1$@ · %2$@ in 云文档? The security code is never kept.", offer.title, offer.secret.expiry.short)
+             : BrowserLocalization.format("%1$@, then 云文档 can keep %2$@.", CardKeeper.needsPassword, offer.title))
             .font(.system(size: 12.5))
             .foregroundStyle(Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
@@ -71,35 +71,35 @@ struct SavedCardsSettings: View {
                 Rule()
                 SettingRow(icon: "creditcard", title: card.title, detail: card.detail) {
                     HStack(spacing: 8) {
-                        Pill("Edit…") { edit(card) }
-                        Pill("Remove") { remove(card) }
+                        Pill(BrowserLocalization.text("Edit…")) { edit(card) }
+                        Pill(BrowserLocalization.text("Remove")) { remove(card) }
                     }
                 }
             }
             ForEach(places) { place in
                 Rule()
                 SettingRow(icon: "house", title: place.name.isEmpty ? place.oneLine : place.name,
-                           detail: place.name.isEmpty ? "Saved address" : place.oneLine) {
+                           detail: place.name.isEmpty ? BrowserLocalization.text("Saved address") : place.oneLine) {
                     HStack(spacing: 8) {
-                        Pill("Edit…") { edit(place) }
-                        Pill("Remove") { remove(place) }
+                        Pill(BrowserLocalization.text("Edit…")) { edit(place) }
+                        Pill(BrowserLocalization.text("Remove")) { remove(place) }
                     }
                 }
             }
             Rule()
-            SettingRow(icon: "plus.circle", title: "Add a card or an address",
-                       detail: "Kept in this Mac's keychain only. A card's security code is never kept",
-                       more: "A card's number, name and expiry stay in this Mac's keychain, never synced. Filling one asks for Touch ID or your Mac's password (a yes holds a minute for that site), and only the card's own boxes get it: the page, a frame of the same site, or a known payment service's frame such as Stripe's. Never in private tabs, never by an agent or a script. After a payment, Search offers to save the card you typed; it never saves one by itself.") {
+            SettingRow(icon: "plus.circle", title: BrowserLocalization.text("Add a card or an address"),
+                       detail: BrowserLocalization.text("Kept in this Mac's keychain only. A card's security code is never kept"),
+                       more: BrowserLocalization.text("A card's number, name and expiry stay in this Mac's keychain, never synced. Filling one asks for Touch ID or your Mac's password (a yes holds a minute for that site), and only the card's own boxes get it: the page, a frame of the same site, or a known payment service's frame such as Stripe's. Never in private tabs, never by an agent or a script. After a payment, 云文档 offers to save the card you typed; it never saves one by itself.")) {
                 HStack(spacing: 8) {
-                    Pill("Add Card…") { addCard() }
-                    Pill("Add Address…") { addAddress() }
+                    Pill(BrowserLocalization.text("Add Card…")) { addCard() }
+                    Pill(BrowserLocalization.text("Add Address…")) { addAddress() }
                 }
             }
             if !CardKeeper.never.isEmpty {
                 Rule()
-                SettingRow(icon: "hand.raised.slash", title: "Sites never asked to save a card",
-                           detail: "\(CardKeeper.never.count) sites") {
-                    Pill("Forget") {
+                SettingRow(icon: "hand.raised.slash", title: BrowserLocalization.text("Sites never asked to save a card"),
+                           detail: BrowserLocalization.format("%1$@ sites", String(CardKeeper.never.count))) {
+                    Pill(BrowserLocalization.text("Forget")) {
                         CardKeeper.never = []
                         reload()
                     }
@@ -117,9 +117,9 @@ struct SavedCardsSettings: View {
 
     private func addCard() {
         guard CardKeeper.macHasPassword else { browser.announce(CardKeeper.needsPassword); return }
-        CardEditor.card(title: "Add a Card", confirm: "Add", initial: nil) { secret, nickname in
+        CardEditor.card(title: BrowserLocalization.text("Add a Card"), confirm: "Add", initial: nil) { secret, nickname in
             guard CardKeeper.shelf.keep(secret, nickname: nickname, replacing: nil) != nil else {
-                browser.announce("The keychain refused it")
+                browser.announce(BrowserLocalization.text("The keychain refused it"))
                 return
             }
             browser.cardsChanged &+= 1
@@ -128,11 +128,11 @@ struct SavedCardsSettings: View {
 
     /// The number is shown only once the Mac's owner has said yes.
     private func edit(_ card: SavedCard) {
-        CardProof.ask("settings", reason: "show your \(card.title)") { context in
+        CardProof.ask("settings", reason: BrowserLocalization.format("show your %1$@", card.title)) { context in
             guard let context, let secret = CardKeeper.shelf.secret(of: card.id, context: context) else { return }
-            CardEditor.card(title: "Edit \(card.title)", confirm: "Save", initial: (secret, card.nickname)) { changed, nickname in
+            CardEditor.card(title: BrowserLocalization.format("Edit %1$@", card.title), confirm: "Save", initial: (secret, card.nickname)) { changed, nickname in
                 guard CardKeeper.shelf.keep(changed, nickname: nickname, replacing: card.id) != nil else {
-                    browser.announce("The keychain refused it")
+                    browser.announce(BrowserLocalization.text("The keychain refused it"))
                     return
                 }
                 browser.cardsChanged &+= 1
@@ -141,28 +141,28 @@ struct SavedCardsSettings: View {
     }
 
     private func remove(_ card: SavedCard) {
-        Ask.sure("Remove \(card.title)?", detail: "It's taken out of this Mac's keychain.", confirm: "Remove") {
+        Ask.sure(BrowserLocalization.format("Remove %1$@?", card.title), detail: BrowserLocalization.text("It's taken out of this Mac's keychain."), confirm: BrowserLocalization.text("Remove")) {
             CardKeeper.shelf.remove(card: card.id)
             browser.cardsChanged &+= 1
         }
     }
 
     private func addAddress() {
-        CardEditor.address(title: "Add an Address", confirm: "Add", initial: SavedAddress()) { place in
-            guard CardKeeper.shelf.keep(place) else { browser.announce("The keychain refused it"); return }
+        CardEditor.address(title: BrowserLocalization.text("Add an Address"), confirm: "Add", initial: SavedAddress()) { place in
+            guard CardKeeper.shelf.keep(place) else { browser.announce(BrowserLocalization.text("The keychain refused it")); return }
             browser.cardsChanged &+= 1
         }
     }
 
     private func edit(_ place: SavedAddress) {
-        CardEditor.address(title: "Edit Address", confirm: "Save", initial: place) { changed in
-            guard CardKeeper.shelf.keep(changed) else { browser.announce("The keychain refused it"); return }
+        CardEditor.address(title: BrowserLocalization.text("Edit Address"), confirm: "Save", initial: place) { changed in
+            guard CardKeeper.shelf.keep(changed) else { browser.announce(BrowserLocalization.text("The keychain refused it")); return }
             browser.cardsChanged &+= 1
         }
     }
 
     private func remove(_ place: SavedAddress) {
-        Ask.sure("Remove this address?", detail: place.oneLine, confirm: "Remove") {
+        Ask.sure(BrowserLocalization.text("Remove this address?"), detail: place.oneLine, confirm: BrowserLocalization.text("Remove")) {
             CardKeeper.shelf.remove(address: place.id)
             browser.cardsChanged &+= 1
         }
@@ -176,14 +176,14 @@ struct SavedCardsSettings: View {
 enum CardEditor {
     private static func box(_ placeholder: String, _ value: String, width: CGFloat = 300) -> NSTextField {
         let field = NSTextField(frame: NSRect(x: 0, y: 0, width: width, height: 24))
-        field.placeholderString = placeholder
+        field.placeholderString = BrowserLocalization.text(placeholder)
         field.stringValue = value
         return field
     }
 
     private static func stack(_ rows: [(String, NSView)]) -> NSView {
         let grid = NSGridView(views: rows.map { label, view in
-            let name = NSTextField(labelWithString: label)
+            let name = NSTextField(labelWithString: BrowserLocalization.text(label))
             name.alignment = .right
             return [name, view]
         })
@@ -202,10 +202,10 @@ enum CardEditor {
         let nickname = box("Optional, such as Work", typed?[3] ?? initial?.1 ?? "")
         let alert = NSAlert()
         alert.messageText = title
-        alert.informativeText = problem ?? "Kept in this Mac's keychain only. The security code on the back is never kept: you type it each time."
+        alert.informativeText = problem.map(BrowserLocalization.text) ?? BrowserLocalization.text("Kept in this Mac's keychain only. The security code on the back is never kept: you type it each time.")
         alert.accessoryView = stack([("Card number", number), ("Expires", expiry), ("Name on card", holder), ("Nickname", nickname)])
-        alert.addButton(withTitle: confirm)
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: BrowserLocalization.text(confirm))
+        alert.addButton(withTitle: BrowserLocalization.text("Cancel"))
         alert.window.initialFirstResponder = number
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         let values = [number.stringValue, expiry.stringValue, holder.stringValue, nickname.stringValue]
@@ -240,11 +240,11 @@ enum CardEditor {
         let phone = box("Optional", initial.phone)
         let alert = NSAlert()
         alert.messageText = title
-        alert.informativeText = "Kept in this Mac's keychain only, offered under address boxes beside your card in Contacts."
+        alert.informativeText = BrowserLocalization.text("Kept in this Mac's keychain only, offered under address boxes beside your card in Contacts.")
         alert.accessoryView = stack([("Name", name), ("Company", company), ("Address", line1), ("", line2), ("City", city),
                                      ("Region", region), ("Postal code", zip), ("Country", country), ("Email", email), ("Phone", phone)])
-        alert.addButton(withTitle: confirm)
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: BrowserLocalization.text(confirm))
+        alert.addButton(withTitle: BrowserLocalization.text("Cancel"))
         alert.window.initialFirstResponder = name
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         func clean(_ field: NSTextField) -> String { String(field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines).prefix(200)) }

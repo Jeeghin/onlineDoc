@@ -246,8 +246,15 @@ struct SplitDropMark<Label: View>: View {
     }
 }
 
+private struct BlankPreviewKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
 extension EnvironmentValues {
-    @Entry var blankPreview = false
+    var blankPreview: Bool {
+        get { self[BlankPreviewKey.self] }
+        set { self[BlankPreviewKey.self] = newValue }
+    }
 }
 
 struct BlankField: View {
@@ -361,8 +368,8 @@ private struct PaneLayers: View {
         .animation(Motion.quick, value: hovered)
         .background { SplitDropZone(browser: browser, tab: tab, kind: .stage) }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(tab.label.isEmpty ? "New Tab" : tab.label)
-        .accessibilityHint(paired && !focused ? "Click to focus this page" : "")
+        .accessibilityLabel(tab.label.isEmpty ? BrowserLocalization.text("New Tab") : tab.label)
+        .accessibilityHint(paired && !focused ? BrowserLocalization.text("Click to focus this page") : "")
         .accessibilityAction(named: "Focus page") {
             if paired { browser.focusPane(tab) }
         }
@@ -381,7 +388,7 @@ struct SplitDropPreview: View {
 
     private var carriedTitle: String {
         let label = tabs.first { $0.id == preview.sourceID }?.label ?? ""
-        return label.isEmpty ? "New Tab" : label
+        return label.isEmpty ? BrowserLocalization.text("New Tab") : label
     }
 
     /// Where the carried tab stands in for itself.
@@ -419,7 +426,7 @@ struct SplitDropPreview: View {
 
     var body: some View {
         let made = self.made
-        let label: (Tab.ID) -> String = { id in tabs.first { $0.id == id }?.label ?? "Page" }
+        let label: (Tab.ID) -> String = { id in tabs.first { $0.id == id }?.label ?? BrowserLocalization.text("Page") }
         GeometryReader { geo in
             let laid = made.geometry(in: geo.size, gutter: 2)
             ZStack(alignment: .topLeading) {
@@ -438,7 +445,7 @@ struct SplitDropPreview: View {
     }
 
     private func half(title: String, proposed: Bool) -> some View {
-        let name = Text(title.isEmpty ? "New Tab" : title)
+        let name = Text(title.isEmpty ? BrowserLocalization.text("New Tab") : title)
             .font(.system(size: 13, weight: proposed ? .semibold : .regular))
             .lineLimit(1)
         return ZStack {
@@ -544,7 +551,7 @@ private struct OpenTabRow: View {
         HStack(spacing: 8) {
             Mark(icon: tab.icon, letter: tab.monogram, size: 15)
                 .frame(width: 15, height: 15)
-            Text(tab.label.isEmpty ? "New Tab" : tab.label)
+            Text(tab.label.isEmpty ? BrowserLocalization.text("New Tab") : tab.label)
                 .font(.system(size: 12.5))
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -590,7 +597,7 @@ private struct PaneQuestionCard: View {
                 .contentShape(Rectangle())
                 .onTapGesture { browser.focusPane(tab) }
             VStack(alignment: .leading, spacing: 10) {
-                Text(question.host.isEmpty ? "This page says" : question.host)
+                Text(question.host.isEmpty ? BrowserLocalization.text("This page says") : question.host)
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Palette.ink)
                     .lineLimit(1)
@@ -633,7 +640,7 @@ private struct PaneQuestionCard: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + wait) { ready = true }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("\(question.host.isEmpty ? "This page" : question.host) asks")
+        .accessibilityLabel(BrowserLocalization.format("%1$@ asks", "\(question.host.isEmpty ? "This page" : question.host)"))
     }
 
     private func answer(_ ok: Bool) {

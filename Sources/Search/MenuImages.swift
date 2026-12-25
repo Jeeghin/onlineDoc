@@ -8,18 +8,21 @@ import AppKit
 extension NSMenuItem {
     /// Its image shown whatever AppKit would choose. Nothing before macOS 27.
     func showImageAlways() {
-        #if compiler(>=6.4)
-        if #available(macOS 27, *) { preferredImageVisibility = .visible }
-        #endif
+        guard #available(macOS 27, *) else { return }
+        let selector = NSSelectorFromString("setPreferredImageVisibility:")
+        guard responds(to: selector) else { return }
+        typealias Setter = @convention(c) (AnyObject, Selector, Int) -> Void
+        unsafeBitCast(method(for: selector), to: Setter.self)(self, selector, 1) // NSMenuItemImageVisibilityVisible
     }
 
     /// Whether the menu draws its image: it has one, and, from macOS 27,
     /// asked for it to show. For the bench and the tests.
     var drawsImage: Bool {
         guard image != nil else { return false }
-        #if compiler(>=6.4)
-        if #available(macOS 27, *) { return preferredImageVisibility == .visible }
-        #endif
-        return true
+        guard #available(macOS 27, *) else { return true }
+        let selector = NSSelectorFromString("preferredImageVisibility")
+        guard responds(to: selector) else { return true }
+        typealias Getter = @convention(c) (AnyObject, Selector) -> Int
+        return unsafeBitCast(method(for: selector), to: Getter.self)(self, selector) == 1
     }
 }

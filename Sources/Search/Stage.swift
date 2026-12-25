@@ -120,10 +120,10 @@ struct Page: View {
                 // Twins.takeLivePage): the picture of it dimmed, and a way to
                 // have it back. Anywhere on it does, as the button does.
                 VStack(spacing: 10) {
-                    Text("Showing in another window")
+                    Text(BrowserLocalization.text("Showing in another window"))
                         .font(.system(size: 14))
                         .foregroundStyle(Palette.ink)
-                    Button("Bring here") { browser?.select(tab, taking: true) }
+                    Button(BrowserLocalization.text("Bring here")) { browser?.select(tab, taking: true) }
                         .buttonStyle(.plain)
                         .font(.system(size: 12))
                         .foregroundStyle(Palette.muted)

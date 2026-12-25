@@ -26,9 +26,9 @@ struct ProxySettingsValue: Codable, Equatable {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .system: return "Off, or the Mac's own"
-            case .http: return "HTTP"
-            case .socks5: return "SOCKS5"
+            case .system: return BrowserLocalization.text("Off, or the Mac's own")
+            case .http: return BrowserLocalization.text("HTTP")
+            case .socks5: return BrowserLocalization.text("SOCKS5")
             }
         }
     }
@@ -131,12 +131,12 @@ enum ProxySecret {
         item[kSecValueData as String] = Data(password.utf8)
         item[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
         item[kSecAttrSynchronizable as String] = false
-        item[kSecAttrLabel as String] = "Search — proxy password"
+        item[kSecAttrLabel as String] = "云文档 — proxy password"
         let status = SecItemAdd(item as CFDictionary, nil)
         guard status == errSecSuccess else {
             throw NSError(domain: NSOSStatusErrorDomain, code: Int(status), userInfo: [
                 NSLocalizedDescriptionKey: status == errSecMissingEntitlement
-                    ? "This copy of Search can't keep a password in the keychain."
+                    ? "This copy of 云文档 can't keep a password in the keychain."
                     : "The proxy password couldn't be kept in the keychain (\(status)).",
             ])
         }
@@ -492,7 +492,7 @@ final class BrowserProxy: ObservableObject {
                     guard let self, let now = self.held[profile], now.relay === made else { return }
                     guard let port else {
                         // Still port 1, failing closed; said once, for this relay.
-                        say("\(self.names[profile] ?? "An extension")'s proxy couldn't start, so pages won't load until it's turned off")
+                        say(BrowserLocalization.format("%1$@'s proxy couldn't start, so pages won't load until it's turned off", self.names[profile] ?? BrowserLocalization.text("An extension")))
                         return
                     }
                     now.port = port
@@ -564,9 +564,9 @@ struct ProxySettings: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Line("Send everything through a proxy", draft.mode != .system ? note
-                 : proxy.names[BrowserProxy.owner(of: Browsers.front?.profileID ?? Profile.personalID)].map { "Off: \($0) sets the proxy for pages and extensions, as an extension can; Search's own requests, such as its updates and the Web Store, follow the Mac's settings. A video call goes around it: WebRTC sends its own traffic over UDP, so a call can still show a site your address. Turning one on here takes over from it." }
-                 ?? "Off: Search follows the Mac's own network settings.") {
+            Line(BrowserLocalization.text("Send everything through a proxy"), draft.mode != .system ? note
+                 : proxy.names[BrowserProxy.owner(of: Browsers.front?.profileID ?? Profile.personalID)].map { BrowserLocalization.format("Off: %1$@ sets the proxy for pages and extensions, as an extension can; 云文档的 own requests, such as its updates and the Web Store, follow the Mac's settings. A video call goes around it: WebRTC sends its own traffic over UDP, so a call can still show a site your address. Turning one on here takes over from it.", $0) }
+                 ?? BrowserLocalization.text("Off: 云文档 follows the Mac's own network settings.")) {
                 Picker("Proxy", selection: $draft.mode) {
                     ForEach(ProxySettingsValue.Mode.allCases) { Text($0.title).tag($0) }
                 }
@@ -589,7 +589,7 @@ struct ProxySettings: View {
             }
             if let validation = draft.validation { small(validation) }
             HStack(spacing: 10) {
-                Pill("Apply", filled: true) {
+                Pill(BrowserLocalization.text("Apply"), filled: true) {
                     do {
                         try proxy.save(draft, password: password)
                         message = draft.mode == .system ? "Proxy turned off." : "Proxy applied. Reload a page to fetch it through the proxy."

@@ -205,7 +205,7 @@ extension Browser {
         ask(from: webView, travels: true, show: { [weak self] in
             guard let self else { return done() }
             let alert = Dialogs.alert(from: frame, saying: message)
-            alert.addButton(withTitle: "OK")
+            alert.addButton(withTitle: BrowserLocalization.text("OK"))
             self.showAsked(alert, over: webView) { _ in done() }
         }, drop: done)
     }
@@ -229,8 +229,8 @@ extension Browser {
         ask(from: webView, travels: true, show: { [weak self] in
             guard let self else { return completionHandler(false) }
             let alert = Dialogs.alert(from: frame, saying: message)
-            alert.addButton(withTitle: "OK")
-            alert.addButton(withTitle: "Cancel")
+            alert.addButton(withTitle: BrowserLocalization.text("OK"))
+            alert.addButton(withTitle: BrowserLocalization.text("Cancel"))
             self.showAsked(alert, over: webView) { answer in
                 completionHandler(answer == .alertFirstButtonReturn)
             }
@@ -252,8 +252,8 @@ extension Browser {
         ask(from: webView, travels: true, show: { [weak self] in
             guard let self else { return completionHandler(nil) }
             let alert = Dialogs.alert(from: frame, saying: prompt)
-            alert.addButton(withTitle: "OK")
-            alert.addButton(withTitle: "Cancel")
+            alert.addButton(withTitle: BrowserLocalization.text("OK"))
+            alert.addButton(withTitle: BrowserLocalization.text("Cancel"))
             let field = NSTextField(string: defaultText ?? "")
             field.frame = NSRect(x: 0, y: 0, width: 260, height: 24)
             alert.accessoryView = field
@@ -300,7 +300,7 @@ extension Browser {
         // shows one — it would be a window on the screen of whoever is
         // working beside it — and is answered as cancelled.
         if Store.testing {
-            Dialogs.askedInTest.append("Choose a file (\(frame.securityOrigin.host))")
+            Dialogs.askedInTest.append(BrowserLocalization.format("Choose a file (%1$@)", "\(frame.securityOrigin.host)"))
             return completionHandler(nil)
         }
         ask(from: webView, travels: true, show: {
@@ -311,7 +311,7 @@ extension Browser {
             panel.resolvesAliases = true
             // The site the file goes to, named.
             let host = frame.securityOrigin.host
-            panel.message = host.isEmpty ? "Choose a file for this page" : "Choose a file for \(host)"
+            panel.message = host.isEmpty ? BrowserLocalization.text("Choose a file for this page") : BrowserLocalization.format("Choose a file for %1$@", "\(host)")
             let finish: (NSApplication.ModalResponse) -> Void = { answer in
                 completionHandler(answer == .OK ? panel.urls : nil)
             }
@@ -415,11 +415,11 @@ extension Browser {
         func question() {
             ask(from: webView, show: {
                 let alert = NSAlert()
-                alert.messageText = "\(host) can't prove who it is"
-                alert.informativeText = "Its certificate isn't trusted by this Mac. Someone could be reading what you send. Continue only if you know why it looks like this."
+                alert.messageText = BrowserLocalization.format("%1$@ can't prove who it is", "\(host)")
+                alert.informativeText = BrowserLocalization.text("Its certificate isn't trusted by this Mac. Someone could be reading what you send. Continue only if you know why it looks like this.")
                 alert.alertStyle = .warning
-                alert.addButton(withTitle: "Go Back")
-                alert.addButton(withTitle: "Continue Anyway")
+                alert.addButton(withTitle: BrowserLocalization.text("Go Back"))
+                alert.addButton(withTitle: BrowserLocalization.text("Continue Anyway"))
                 Dialogs.show(alert, over: webView) { answer in
                     guard answer == .alertSecondButtonReturn else {
                         TrustAnswers.shared.answer(excuse, tab: asker, ok: false)
@@ -442,7 +442,7 @@ extension Browser {
         }
         Task { @MainActor in
             if await CaptivePortal.shared.confirm() {
-                tab.failure = "This Wi-Fi needs you to sign in first."
+                tab.failure = BrowserLocalization.text("This Wi-Fi needs you to sign in first.")
                 TrustAnswers.shared.answer(excuse, tab: asker, ok: false)
             } else {
                 question()
@@ -642,7 +642,7 @@ enum Dialogs {
         // The site's name as the title, so a page can't dress its message up
         // as one from the system or from the browser.
         let host = frame.securityOrigin.host
-        alert.messageText = host.isEmpty ? "This page says" : host
+        alert.messageText = host.isEmpty ? BrowserLocalization.text("This page says") : host
         alert.informativeText = message
         alert.alertStyle = .informational
         return alert

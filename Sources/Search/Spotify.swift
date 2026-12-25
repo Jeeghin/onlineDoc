@@ -530,7 +530,7 @@ struct SpotifyRow: View {
         .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
         .onTapGesture { player.activate() }
         .onHover { hovering = $0 }
-        .help("Go to Spotify")
+        .help(BrowserLocalization.text("Go to Spotify"))
         .animation(Motion.quick, value: hovering)
         .animation(Motion.quick, value: player.pausedFromHere)
     }
@@ -584,12 +584,12 @@ struct SpotifyRow: View {
 
     private var transport: some View {
         HStack(spacing: 1) {
-            SpotifyControlButton(symbol: "backward.fill", help: "Previous") { player.previousFromRow() }
+            SpotifyControlButton(symbol: "backward.fill", help: BrowserLocalization.text("Previous")) { player.previousFromRow() }
             SpotifyControlButton(symbol: player.pausedFromHere ? "play.fill" : "pause.fill",
-                                 help: player.pausedFromHere ? "Play" : "Pause") {
+                                 help: BrowserLocalization.text(player.pausedFromHere ? "Play" : "Pause")) {
                 if player.pausedFromHere { player.playFromRow() } else { player.pauseFromRow() }
             }
-            SpotifyControlButton(symbol: "forward.fill", help: "Next") { player.nextFromRow() }
+            SpotifyControlButton(symbol: "forward.fill", help: BrowserLocalization.text("Next")) { player.nextFromRow() }
         }
     }
 }

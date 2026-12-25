@@ -47,7 +47,7 @@ final class PageDrafts: NSObject, WKScriptMessageHandler {
     (() => {
       if (globalThis.__officeDrafts) return;
       // Keeping an editor alive can retain its entire former view on a
-      // single-page site. Track the editor weakly. The marker in Search's
+      // single-page site. Track the editor weakly. The marker in 云文档的
       // world keeps its wrapper identifiable while the field is on the page.
       const marker = Symbol();
       const fields = new Set();

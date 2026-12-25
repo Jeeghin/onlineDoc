@@ -84,7 +84,7 @@ struct SearchApp: App {
         // shares, and a probe resized for a test once changed the size the
         // real window came back at. The other windows' frames are in
         // windows.json (see Windows.swift).
-        Window("Search", id: Browsers.sceneID) {
+        Window(String("云文档"), id: Browsers.sceneID) {
             SceneRoot(slot: SceneSlot.shared)
         }
         .windowStyle(.hiddenTitleBar)
@@ -146,7 +146,7 @@ struct SearchApp: App {
                     .shortcut("file.exportBookmarks")
                 // The profile's history, as Safari's history file, which
                 // Bring Things Over reads back (HistoryExport.swift).
-                Button("Export History…") { browser.exportHistory() }
+                Button(BrowserLocalization.text("Export History…")) { browser.exportHistory() }
                     .shortcut("file.exportHistory")
                 Divider()
                 Button("Close Tab") { browser.closeFront() }
@@ -158,9 +158,9 @@ struct SearchApp: App {
             }
             CommandGroup(replacing: .printItem) {
                 if let tab = markdownTab {
-                    Button("Save") { tab.saveMarkdown() }
+                    Button(BrowserLocalization.text("Save")) { tab.saveMarkdown() }
                         .keyboardShortcut("s")
-                    Button("Save As…") { tab.saveMarkdown(as: true) }
+                    Button(BrowserLocalization.text("Save As…")) { tab.saveMarkdown(as: true) }
                         .keyboardShortcut("s", modifiers: [.command, .shift])
                     Divider()
                 }
@@ -234,9 +234,9 @@ struct SearchApp: App {
                 .shortcut(sidebarShortcut("view.sidebar"))
                 // Folded away, not moved (see Fold.swift) — the column, or the
                 // strip across the top.
-                Button(browser.foldTitle) { browser.toggleFold() }
+                Button(BrowserLocalization.text(browser.foldTitle)) { browser.toggleFold() }
                     .shortcut(sidebarShortcut("view.fold"))
-                Toggle("Show Toolbar", isOn: Binding(
+                Toggle(BrowserLocalization.text("Show Toolbar"), isOn: Binding(
                     get: { browser.prefs.toolbar },
                     set: { _ in browser.prefs.toggleToolbar() }
                 ))
@@ -268,7 +268,7 @@ struct SearchApp: App {
                     .shortcut("view.reload")
                 Button("Reload Page From Origin") { browser.reload(fromOrigin: true) }
                     .shortcut("view.reloadOrigin")
-                Button(SiteDataReload.title) { browser.clearSiteAndReload() }
+                Button(BrowserLocalization.text(SiteDataReload.title)) { browser.clearSiteAndReload() }
                     .shortcut(SiteDataReload.command)
                     .disabled(!browser.canClearSiteAndReload)
                 Button("Reading Mode") { browser.toggleReader() }
@@ -279,7 +279,7 @@ struct SearchApp: App {
                 // (Settings › General).
                 if browser.prefs.sitesInPanel {
                     Menu("Side Panel") {
-                        Button(browser.sidePanelShown ? "Close Side Panel" : "Show Side Panel") { browser.toggleSitePanel() }
+                        Button(browser.sidePanelShown ? BrowserLocalization.text("Close Side Panel") : BrowserLocalization.text("Show Side Panel")) { browser.toggleSitePanel() }
                             .shortcut("view.sitePanel")
                         Divider()
                         ForEach(PanelSites.offered, id: \.name) { site in
@@ -298,7 +298,7 @@ struct SearchApp: App {
                         Button("Keep This Page in Side Panel") { browser.keepInPanel() }
                             .disabled(!browser.canKeepInPanel)
                         if let mine = browser.panelOwnSite {
-                            Button("Remove \(mine.name) from Side Panel") { browser.removeFromPanel(mine) }
+                            Button(BrowserLocalization.format("Remove %1$@ from Side Panel", mine.name)) { browser.removeFromPanel(mine) }
                         }
                     }
                 }
@@ -356,7 +356,7 @@ struct SearchApp: App {
                 // with, for switching on the go. Picking one swaps the
                 // inspector on the page too.
                 if let package = DevToolsPackages.shared.inspectingPrimary {
-                    Picker("Inspect with", selection: Binding(
+                    Picker(BrowserLocalization.text("Inspect with"), selection: Binding(
                         get: { DevToolsPackages.shared.prefersWebInspector ? "web" : package.offer.id },
                         set: { chosen in
                             let web = chosen == "web"
@@ -404,7 +404,7 @@ struct SearchApp: App {
                 // above took with it: ⌃⌘F did nothing (#1176). The key is
                 // the Mac's, never offered in Settings › Shortcuts.
                 Divider()
-                Button(browser.fullScreen ? "Exit Full Screen" : "Enter Full Screen") {
+                Button(browser.fullScreen ? BrowserLocalization.text("Exit Full Screen") : BrowserLocalization.text("Enter Full Screen")) {
                     (NSApp.keyWindow ?? browser.window)?.toggleFullScreen(nil)
                 }
                 .keyboardShortcut("f", modifiers: [.control, .command])
@@ -431,7 +431,7 @@ struct SearchApp: App {
                 if browser.prefs.splitView {
                     // The same key puts a pair apart: on a pair, the item
                     // says so, and the one below it without a key goes.
-                    Button(browser.activeSplit == nil || browser.pickedSplit != nil ? "Split Current Page" : "Separate Split Tabs") {
+                    Button(browser.activeSplit == nil || browser.pickedSplit != nil ? BrowserLocalization.text("Split Current Page") : BrowserLocalization.text("Separate Split Tabs")) {
                         browser.splitKey()
                     }
                         .shortcut("tabs.split")
@@ -453,13 +453,13 @@ struct SearchApp: App {
                         .shortcut("tabs.swapSplit")
                         .disabled(browser.activeSplit == nil)
                     if browser.activeSplit == nil || browser.pickedSplit != nil {
-                        Button("Separate Split Tabs") {
+                        Button(BrowserLocalization.text("Separate Split Tabs")) {
                             if let tab = browser.active { browser.detachSplit(tab) }
                         }
                         .shortcut("tabs.separateSplit")
                         .disabled(browser.activeSplit == nil)
                     }
-                    Button((browser.activeSplit?.tabs.count ?? 2) > 2 ? "Close All Pages" : "Close Both Pages") { browser.closeSplit() }
+                    Button((browser.activeSplit?.tabs.count ?? 2) > 2 ? BrowserLocalization.text("Close All Pages") : BrowserLocalization.text("Close Both Pages")) { browser.closeSplit() }
                         .disabled(browser.activeSplit == nil)
                     Divider()
                 }
@@ -469,10 +469,10 @@ struct SearchApp: App {
                     // their right-click menu does (#1692).
                     let targets = browser.pinTargets()
                     if tab.pin == nil, targets.count > 1 {
-                        Button("Pin \(targets.count) Tabs") { for each in targets { browser.pin(each) } }
+                        Button(BrowserLocalization.format("Pin %1$@ Tabs", "\(targets.count)")) { for each in targets { browser.pin(each) } }
                             .shortcut("tabs.pin")
                         if rows {
-                            Button("Pin \(targets.count) Tabs as Rows") { for each in targets { browser.pin(each, listed: true) } }
+                            Button(BrowserLocalization.format("Pin %1$@ Tabs as Rows", "\(targets.count)")) { for each in targets { browser.pin(each, listed: true) } }
                                 .shortcut("tabs.pinRow")
                         }
                     } else if tab.pin == nil {
@@ -486,7 +486,7 @@ struct SearchApp: App {
                         }
                     } else {
                         if rows {
-                            Button(tab.listed ? "Show Pin as Square" : "Show Pin as Row") { browser.setListed(tab, !tab.listed) }
+                            Button(tab.listed ? BrowserLocalization.text("Show Pin as Square") : BrowserLocalization.text("Show Pin as Row")) { browser.setListed(tab, !tab.listed) }
                         }
                         if !(rows && tab.listed) {
                             Button("Change Letter") { browser.editLetter(tab) }
@@ -521,7 +521,7 @@ struct SearchApp: App {
                 Button("Close Other Tabs") { if let tab = browser.active { browser.closeOthers(but: tab) } }
                     .shortcut("tabs.closeOthers")
                     .disabled(browser.tabs.count < 2)
-                Button(browser.prefs.sidebar ? "Close Tabs Above" : "Close Tabs to the Left") {
+                Button(BrowserLocalization.text(browser.prefs.sidebar ? "Close Tabs Above" : "Close Tabs to the Left")) {
                     if let tab = browser.active { browser.closeTabsAbove(tab) }
                 }
                 .shortcut("tabs.closeAbove")
@@ -541,7 +541,7 @@ struct SearchApp: App {
                     .shortcut("tabs.mute")
             }
             CommandMenu("Bookmarks") {
-                Button(browser.pageKept ? "Edit Bookmark\u{2026}" : "Add This Page") { browser.bookmarkCurrent() }
+                Button(browser.pageKept ? BrowserLocalization.text("Edit Bookmark\u{2026}") : BrowserLocalization.text("Add This Page")) { browser.bookmarkCurrent() }
                     .shortcut("bookmarks.add")
                     .disabled(!(browser.active?.isWeb ?? false))
                 Button("Bookmark All Tabs…") { browser.bookmarkAllTabs(asking: Ask.bookmarkTabs) }
@@ -571,7 +571,7 @@ struct SearchApp: App {
                             Button {
                                 browser.restoreClosedWindow(entry.id)
                             } label: {
-                                Text("Multiple Tabs (\(entry.tabCount))")
+                                Text(BrowserLocalization.format("Multiple Tabs (%1$@)", String(entry.tabCount)))
                             }
                         }
                         ForEach(browser.recentlyClosed.prefix(10)) { ghost in
@@ -593,7 +593,7 @@ struct SearchApp: App {
                             Menu(ICloudSync.title(device.tabs)) {
                                 ForEach(Array(device.tabs.sections.enumerated()), id: \.offset) { _, section in
                                     if let group = section.group {
-                                        Menu(group.name.isEmpty ? "Group" : group.name) {
+                                        Menu(group.name.isEmpty ? BrowserLocalization.text("Group") : group.name) {
                                             ForEach(section.pages, id: \.self) { page in elsewhere(page) }
                                             if browser.prefs.usesTabGroups {
                                                 Divider()
@@ -633,7 +633,7 @@ struct SearchApp: App {
             // (About.swift); then Check for Updates…, as in any Mac app, and
             // What's New…, this version's card again (idea 968).
             CommandGroup(replacing: .appInfo) {
-                Button("About Search") { AboutWindow.show() }
+                Button("About 云文档") { AboutWindow.show() }
                 UpdateMenuItem()
                 Button("What's New…") { WhatsNew.showAgain(in: browser) }
                     .disabled(WhatsNew.current == nil)
@@ -684,14 +684,14 @@ private struct QuitAndHelp: Commands {
             }
         }
         CommandGroup(replacing: .appTermination) {
-            Button("Quit Search") {
+            Button("Quit 云文档") {
                 if Links.shouldQuit() { NSApp.terminate(nil) }
             }
             .keyboardShortcut("q", modifiers: .command)
         }
         CommandGroup(replacing: .help) {
             Button("Send Feedback…") { Links.writeFeedback() }
-            Button("Search Website") { Links.openWebsite() }
+            Button("云文档官网") { Links.openWebsite() }
             // For now, until the iPhone beta opens (IPhoneAsk.swift).
             if iphoneAsk {
                 Button(IPhoneAsk.menuTitle) { Browsers.frontBrowser.iphoneAsking = true }
@@ -2785,7 +2785,7 @@ struct ContentView: View {
         //
         // The page has them first, as in Safari and Chrome: a drawing app
         // zooms to 100% on ⌘1 and fits the artwork on ⌘0 (Photoshop and
-        // Adobe Express on the web), and given them after Search they did
+        // Adobe Express on the web), and given them after 云文档 they did
         // nothing. A page that leaves the key unused hands it back, and the
         // tab or the zoom changes as before (pageFirst).
         if !shifted, let number = ContentView.digits[event.keyCode] {
@@ -2970,17 +2970,17 @@ private struct UpdateMenuItem: View {
     var body: some View {
         switch updater.stage {
         case .none:
-            Button(updater.checking ? "Checking for Updates…" : "Check for Updates…") { updater.checkByHand() }
+            Button(updater.checking ? BrowserLocalization.text("Checking for Updates…") : BrowserLocalization.text("Check for Updates…")) { updater.checkByHand() }
                 .disabled(updater.checking)
         case .waiting:
             Button("Install Update") { updater.install() }
         case .fetching:
-            Button("Downloading Update…") {}
+            Button(BrowserLocalization.text("Downloading Update…")) {}
                 .disabled(true)
         case .ready:
             Button("Restart to Update") { updater.relaunch() }
         case .offered:
-            Button(updater.fetchingDisk ? "Downloading Update…" : "Download Update…") { updater.openDisk() }
+            Button(updater.fetchingDisk ? BrowserLocalization.text("Downloading Update…") : BrowserLocalization.text("Download Update…")) { updater.openDisk() }
                 .disabled(updater.fetchingDisk)
         }
     }
@@ -3064,7 +3064,7 @@ private struct ImportProgress: View {
         .padding(20)
         .transition(.opacity)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Importing \(job.filename), \(job.message)")
+        .accessibilityLabel(BrowserLocalization.format("Importing %1$@, %2$@", "\(job.filename)", "\(job.message)"))
     }
 
     private var bar: some View {
@@ -3082,13 +3082,13 @@ private struct ImportProgress: View {
     private var footer: some View {
         HStack {
             if let total = job.total, total > 0 {
-                Text("\(job.completed.formatted()) of \(total.formatted())")
+                Text(BrowserLocalization.format("%1$@ of %2$@", "\(job.completed.formatted())", "\(total.formatted())"))
                     .font(.system(size: 11))
                     .foregroundStyle(Palette.muted)
             }
             Spacer(minLength: 0)
             Button { browser.cancelFileImport() } label: {
-                Text(job.cancelling ? "Cancelling…" : "Cancel")
+                Text(job.cancelling ? BrowserLocalization.text("Cancelling…") : BrowserLocalization.text("Cancel"))
                     .font(.system(size: 12))
                     .foregroundStyle(Palette.ink)
                     .padding(.horizontal, 10)

@@ -99,9 +99,9 @@ extension Browser {
         arrangePinFolders()
         writeSession(now: true)
         switch last.kind {
-        case .split: announce("Split undone")
-        case .resize: announce("Size undone")
-        case .move: announce("Move undone")
+        case .split: announce(BrowserLocalization.text("Split undone"))
+        case .resize: announce(BrowserLocalization.text("Size undone"))
+        case .move: announce(BrowserLocalization.text("Move undone"))
         }
     }
 

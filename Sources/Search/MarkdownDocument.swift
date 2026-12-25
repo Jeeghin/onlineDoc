@@ -281,10 +281,10 @@ final class MarkdownDocument: ObservableObject {
 
         var errorDescription: String? {
             switch self {
-            case .notLocal: return "Choose a regular file on a local volume."
-            case .tooLarge: return "This document exceeds the 5 MiB editing limit."
-            case .notText: return "The document must be UTF-8 text without NUL characters."
-            case .changed: return "The file changed on disk. Use Save As to keep your edits in another file."
+            case .notLocal: return BrowserLocalization.text("Choose a regular file on a local volume.")
+            case .tooLarge: return BrowserLocalization.text("This document exceeds the 5 MiB editing limit.")
+            case .notText: return BrowserLocalization.text("The document must be UTF-8 text without NUL characters.")
+            case .changed: return BrowserLocalization.text("The file changed on disk. Use Save As to keep your edits in another file.")
             }
         }
     }

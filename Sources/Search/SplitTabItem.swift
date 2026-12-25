@@ -121,7 +121,7 @@ struct SplitTabItem: View {
         }
         .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Split tabs")
+        .accessibilityLabel(BrowserLocalization.text("Split tabs"))
         .animation(Motion.quick, value: hovered)
     }
 
@@ -217,7 +217,7 @@ private struct SplitTabHalf: View {
     @State private var memory: String?
 
     private var hovering: Bool { hovered == tab.id }
-    private var title: String { tab.label.isEmpty ? "New Tab" : tab.label }
+    private var title: String { tab.label.isEmpty ? BrowserLocalization.text("New Tab") : tab.label }
     private var playing: Bool { !nav.loading && (tab.noisy || tab.muted) }
     /// Never in a copy that takes no clicks (the map of every space's rows):
     /// a second field there takes the keys and ends the edit (see SideRow).
@@ -285,9 +285,9 @@ private struct SplitTabHalf: View {
         handled
             .accessibilityElement(children: editing ? .contain : .ignore)
             .accessibilityLabel(title)
-            .accessibilityValue([focused ? "Focused page" : nil, editing ? nil : tab.pullRequestStatus?.label]
+            .accessibilityValue([focused ? BrowserLocalization.text("Focused page") : nil, editing ? nil : tab.pullRequestStatus?.label]
                 .compactMap { $0 }.joined(separator: ", "))
-            .accessibilityHint(interactive ? "Click to focus this page; right-click for tab actions" : "")
+            .accessibilityHint(interactive ? BrowserLocalization.text("Click to focus this page; right-click for tab actions") : "")
             .accessibilityAction(named: "Focus page") { browser.focusPane(tab) }
             .accessibilityAction(named: "Close tab") { if interactive { browser.close(tab) } }
             .help(title)
@@ -357,7 +357,7 @@ private struct SplitTabHalf: View {
                 if interactive && stacked { closeButton }
                 else if interactive && hovering && browser.editingTab == nil {
                     closeButton
-                        .help(first ? "Close the left page" : last ? "Close the right page" : "Close this page")
+                        .help(first ? BrowserLocalization.text("Close the left page") : last ? BrowserLocalization.text("Close the right page") : BrowserLocalization.text("Close this page"))
                         .transition(.opacity)
                 }
             }
@@ -390,7 +390,7 @@ private struct SplitTabHalf: View {
                     Circle()
                         .fill(greys.muted)
                         .frame(width: 5, height: 5)
-                        .accessibilityLabel("Asking a question")
+                        .accessibilityLabel(BrowserLocalization.text("Asking a question"))
                 }
                 if !narrow {
                     TitleAtRest(label: title, rest: rest, shown: atRest, hovering: hovering,

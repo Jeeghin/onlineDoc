@@ -1014,7 +1014,7 @@ struct NewSpaceCard: View {
     @State private var shown = false
 
     private var saying: String {
-        shared ? "Signed in wherever your other spaces are." : "Its own cookies and sign-ins, starting from none."
+        shared ? BrowserLocalization.text("Signed in wherever your other spaces are.") : BrowserLocalization.text("Its own cookies and sign-ins, starting from none.")
     }
 
     var body: some View {
@@ -1027,13 +1027,13 @@ struct NewSpaceCard: View {
                     field
                         .frame(width: 170)
                         .modifier(CardPiece(shown: shown, step: 1))
-                    Segmented(options: [(true, "Signed in"), (false, "Signed out")], selection: $shared)
+                    Segmented(options: [(true, BrowserLocalization.text("Signed in")), (false, BrowserLocalization.text("Signed out"))], selection: $shared)
                         .fixedSize()
                         .help(saying)
                         .modifier(CardPiece(shown: shown, step: 2))
-                    Pill("Cancel") { cancel() }
+                    Pill(BrowserLocalization.text("Cancel")) { cancel() }
                         .modifier(CardPiece(shown: shown, step: 3))
-                    Pill("Create", filled: true) { create() }
+                    Pill(BrowserLocalization.text("Create"), filled: true) { create() }
                         .modifier(CardPiece(shown: shown, step: 3))
                     if let folder = browser.spaceFromFolder {
                         from(folder, inline: true)
@@ -1046,10 +1046,10 @@ struct NewSpaceCard: View {
                     pick(size: 20, box: CGSize(width: 44, height: 40))
                         .modifier(CardPiece(shown: shown, step: 0))
                     VStack(spacing: 4) {
-                        Text("New space")
+                        Text(BrowserLocalization.text("New space"))
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(Palette.ink)
-                        Text("Its own tabs.")
+                        Text(BrowserLocalization.text("Its own tabs."))
                             .font(.system(size: 11))
                             .foregroundStyle(Palette.muted)
                             .multilineTextAlignment(.center)
@@ -1060,7 +1060,7 @@ struct NewSpaceCard: View {
                     // Most people want Google and the rest to know them here too;
                     // some want a clean slate.
                     VStack(spacing: 6) {
-                        Segmented(options: [(true, "Signed in"), (false, "Signed out")], selection: $shared, wide: true)
+                        Segmented(options: [(true, BrowserLocalization.text("Signed in")), (false, BrowserLocalization.text("Signed out"))], selection: $shared, wide: true)
                         Text(saying)
                             .font(.system(size: 11))
                             .foregroundStyle(Palette.muted)
@@ -1069,8 +1069,8 @@ struct NewSpaceCard: View {
                     }
                     .modifier(CardPiece(shown: shown, step: 3))
                     HStack(spacing: 8) {
-                        Pill("Cancel") { cancel() }
-                        Pill("Create", filled: true) { create() }
+                        Pill(BrowserLocalization.text("Cancel")) { cancel() }
+                        Pill(BrowserLocalization.text("Create"), filled: true) { create() }
                     }
                     .modifier(CardPiece(shown: shown, step: 4))
                     if let folder = browser.spaceFromFolder {
@@ -1146,12 +1146,12 @@ struct NewSpaceCard: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .help(inline ? "New space — choose its icon" : "Choose an icon")
+        .help(inline ? BrowserLocalization.text("New space — choose its icon") : BrowserLocalization.text("Choose an icon"))
         .popover(isPresented: $choosing, hangingFrom: .bottom) { icons }
     }
 
     private var field: some View {
-        TextField(inline ? "New space" : "Name", text: $name)
+        TextField(inline ? BrowserLocalization.text("New space") : BrowserLocalization.text("Name"), text: $name)
             .textFieldStyle(.plain)
             .font(.system(size: inline ? 12.5 : 13))
             .padding(.horizontal, 10)

@@ -56,7 +56,7 @@ struct Veil: Codable, Identifiable, Equatable {
         var resized: Bool { width != nil || height != nil }
 
         /// What was done, in words, for the list of what was changed here.
-        var done: String { moved && resized ? "Moved and resized" : moved ? "Moved" : "Resized" }
+        var done: String { moved && resized ? BrowserLocalization.text("Moved and resized") : moved ? "Moved" : "Resized" }
     }
 
     /// The name the page's marks give it (data-office-veiled), the same
@@ -856,7 +856,7 @@ enum Veiling {
           document.addEventListener('keyup', onKey, true);
           // The page going away ends the pointing with it. Kept for Back,
           // it would have come back still swallowing every click, with
-          // Search no longer pointing at anything.
+          // 云文档 no longer pointing at anything.
           window.addEventListener('pagehide', off);
           presses.forEach(function (kind) {
             document.addEventListener(kind, handler(kind), true);

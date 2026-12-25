@@ -95,7 +95,7 @@ private struct AgentStatusFace: View {
                         .background(ClickSpot { [session] in session.stopButton = $0 })
                 }
                 .buttonStyle(.plain)
-                .shortcutHelp("\(AgentWords.short(session)). Click to stop it.", "file.stopAgent")
+                .shortcutHelp(BrowserLocalization.format("%1$@. Click to stop it.", "\(AgentWords.short(session))"), "file.stopAgent")
             case .row: card
             case .door: pill
             }
@@ -109,15 +109,15 @@ private struct AgentStatusFace: View {
     }
 
     private var stop: some View {
-        CardButton(title: "Stop", act: { [session] in AgentControl.shared.stopSession(session) }) {
+        CardButton(title: BrowserLocalization.text("Stop"), act: { [session] in AgentControl.shared.stopSession(session) }) {
             ClickSpot { [session] in session.stopButton = $0 }
         }
-        .shortcutHelp("Disconnect it. Its tabs stay where they are.", "file.stopAgent")
+        .shortcutHelp(BrowserLocalization.text("Disconnect it. Its tabs stay where they are."), "file.stopAgent")
     }
 
     /// Let in without asking: always said, said out loud for a few seconds.
     private var always: some View {
-        Text("Always allowed")
+        Text(BrowserLocalization.text("Always allowed"))
             .font(.system(size: 10, weight: session.justAdmitted ? .medium : .regular))
             .foregroundStyle(session.justAdmitted ? Palette.ink : Palette.muted.opacity(0.8))
             .lineLimit(1)
@@ -155,7 +155,7 @@ private struct AgentStatusFace: View {
         )
         .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
         .onHover { hovering = $0 }
-        .help(AgentWords.short(session) + ". Stop disconnects it; its tabs stay.")
+        .help(AgentWords.short(session) + BrowserLocalization.text(". Stop disconnects it; its tabs stay."))
         .animation(Motion.quick, value: hovering)
     }
 
@@ -192,7 +192,7 @@ private struct AgentStatusFace: View {
         .contentShape(Capsule())
         .fixedSize()
         .onHover { hovering = $0 }
-        .help(AgentWords.short(session) + ". Stop disconnects it; its tabs stay.")
+        .help(AgentWords.short(session) + BrowserLocalization.text(". Stop disconnects it; its tabs stay."))
         .animation(Motion.quick, value: hovering)
     }
 }
@@ -214,7 +214,7 @@ struct AgentMark: View {
                 .background(Circle().fill(Palette.ground))
                 .offset(x: 3, y: 3)
                 .allowsHitTesting(false)
-                .help("A coding agent is working in this tab")
+                .help(BrowserLocalization.text("A coding agent is working in this tab"))
                 .transition(.opacity)
         } else if tab.agent {
             Circle()
@@ -224,7 +224,7 @@ struct AgentMark: View {
                 .background(Circle().fill(Palette.ground))
                 .offset(x: 3, y: 3)
                 .allowsHitTesting(false)
-                .help("Opened by a coding agent")
+                .help(BrowserLocalization.text("Opened by a coding agent"))
         }
     }
 }
@@ -236,7 +236,7 @@ struct StopAgentMenuItem: View {
 
     var body: some View {
         let allowed = agents.allowed
-        Button(allowed.count > 1 ? "Stop All Agents" : "Stop \(allowed.first?.client ?? "Agent")") {
+        Button(allowed.count > 1 ? BrowserLocalization.text("Stop All Agents") : String(format: BrowserLocalization.text("Stop %@"), allowed.first?.client ?? BrowserLocalization.text("Agent"))) {
             AgentControl.shared.stopSession()
         }
         .shortcut("file.stopAgent")
@@ -248,23 +248,23 @@ struct StopAgentMenuItem: View {
 enum AgentWords {
     @MainActor
     static func line(_ session: AgentSession) -> String {
-        session.busy ? "\(session.client) is using Search" : "\(session.client), idle"
+        session.busy ? BrowserLocalization.format("%1$@ is using 云文档", "\(session.client)") : BrowserLocalization.format("%1$@, idle", "\(session.client)")
     }
 
     /// Said for a few seconds once let in without asking.
     @MainActor
     static func admitted(_ session: AgentSession) -> String {
-        "\(session.client) let in automatically"
+        BrowserLocalization.format("%1$@ let in automatically", "\(session.client)")
     }
 
     /// In the strip, where there is room for one short line.
     @MainActor
     static func short(_ session: AgentSession) -> String {
-        session.auto ? "\(line(session)) · Allowed automatically" : line(session)
+        session.auto ? BrowserLocalization.format("%1$@ · Allowed automatically", "\(line(session))") : line(session)
     }
 }
 
-/// "Claude Code wants to use Search", Allow or Don't Allow.
+/// "Claude Code wants to use 云文档", Allow or Don't Allow.
 struct AgentQuestion: View {
     @ObservedObject var session: AgentSession
 
@@ -276,7 +276,7 @@ struct AgentQuestion: View {
                     .foregroundStyle(Palette.muted)
                     .padding(.top, 2)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("“\(session.client)” wants to use Search")
+                    Text(BrowserLocalization.format("“%1$@” wants to use 云文档", "\(session.client)"))
                         .font(.system(size: 12.5, weight: .medium))
                         .foregroundStyle(Palette.ink)
                     Text(detail)
@@ -286,7 +286,7 @@ struct AgentQuestion: View {
                 }
             }
             // Ticked only by a fresh click on it, as Allow is pressed.
-            Toggle("Let it see my open tabs", isOn: Binding(
+            Toggle(BrowserLocalization.text("Let it see my open tabs"), isOn: Binding(
                 get: { session.wantsTabs },
                 set: { _ in AgentControl.shared.toggleTabs(event: NSApp.currentEvent) }))
                 .toggleStyle(.checkbox)
@@ -297,13 +297,13 @@ struct AgentQuestion: View {
             // Offered only for a program its signature names (AgentTrust);
             // otherwise, why not.
             if let why = session.noAlways {
-                Text("Can't be remembered: \(why).")
+                Text(BrowserLocalization.format("Can't be remembered: %1$@.", "\(why)"))
                     .font(.system(size: 10.5))
                     .foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, 23)
             } else {
-                Toggle("Always allow \(session.client)", isOn: Binding(
+                Toggle(BrowserLocalization.format("Always allow %1$@", "\(session.client)"), isOn: Binding(
                     get: { session.wantsAlways },
                     set: { _ in AgentControl.shared.toggleAlways(event: NSApp.currentEvent) }))
                     .toggleStyle(.checkbox)
@@ -319,22 +319,22 @@ struct AgentQuestion: View {
                 // for a few seconds: always there, for a client that asks
                 // again each time it is told no.
                 Button { AgentControl.shared.answer(session, allow: false, all: true, event: NSApp.currentEvent) } label: {
-                    Text("Don't Allow All")
+                    Text(BrowserLocalization.text("Don't Allow All"))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 6)
                         .contentShape(Rectangle())
                         .background(ClickSpot { AgentControl.shared.refuseAllButton = $0 })
                 }
-                .help("Refuse this agent and every one waiting to ask, and take no new ones for a few seconds.")
+                .help(BrowserLocalization.text("Refuse this agent and every one waiting to ask, and take no new ones for a few seconds."))
                 Button { AgentControl.shared.answer(session, allow: false, event: NSApp.currentEvent) } label: {
-                    Text("Don't Allow")
+                    Text(BrowserLocalization.text("Don't Allow"))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 6)
                         .contentShape(Rectangle())
                         .background(ClickSpot { AgentControl.shared.refuseButton = $0 })
                 }
                 Button { AgentControl.shared.answer(session, allow: true, event: NSApp.currentEvent) } label: {
-                    Text("Allow")
+                    Text(BrowserLocalization.text("Allow"))
                         .foregroundStyle(Palette.ground)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
@@ -356,9 +356,9 @@ struct AgentQuestion: View {
 
     private var alwaysHelp: String {
         guard let launcher = session.launcher else { return "" }
-        return "Next time, if it is started by \(launcher.name), signed by \(launcher.who), and calls itself “\(session.client)”, "
-            + "it is let in without asking, for 30 days at most and 7 after it was last used, seeing only its own tabs. "
-            + "Stop shows as ever, and stopping it asks again next time. Forget it in Settings › About › Developer."
+        return BrowserLocalization.format("Next time, if it is started by %1$@, signed by %2$@, and calls itself “%3$@”, ", launcher.name, launcher.who, session.client)
+            + BrowserLocalization.text("it is let in without asking, for 30 days at most and 7 after it was last used, seeing only its own tabs. ")
+            + BrowserLocalization.text("Stop shows as ever, and stopping it asks again next time. Forget it in Settings › About › Developer.")
     }
 
     /// The name is the program's own word for itself; this is macOS's.
@@ -368,11 +368,11 @@ struct AgentQuestion: View {
     /// profile works in the window in front, and the question says so
     /// rather than saying nothing (#2147).
     static func detail(program: String, askedFor: String?) -> String {
-        let from = program.isEmpty ? "" : "From \(program) on this Mac. "
-        let place = askedFor.map { "It asked to work in \($0). " }
-            ?? "It didn't say where to work, so it works in this window's space and profile. "
-        return from + place + "It works in tabs of its own while you watch, until you press Stop. "
-            + "It never sees passwords, card numbers, private tabs or Settings."
+        let from = program.isEmpty ? "" : BrowserLocalization.format("From %1$@ on this Mac. ", program)
+        let place = askedFor.map { BrowserLocalization.format("It asked to work in %1$@. ", $0) }
+            ?? BrowserLocalization.text("It didn't say where to work, so it works in this window's space and profile. ")
+        return from + place + BrowserLocalization.text("It works in tabs of its own while you watch, until you press Stop. ")
+            + BrowserLocalization.text("It never sees passwords, card numbers, private tabs or Settings.")
     }
 }
 
