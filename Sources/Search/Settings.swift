@@ -1538,6 +1538,7 @@ struct SettingsPanel: View {
         case "updates.auto": Switch(on: $prefs.installsUpdates)
         case "about.feedback": Pill(BrowserLocalization.text("Send Feedback")) { Links.writeFeedback() }
         case "about.notes": Pill(BrowserLocalization.text("What's New…")) { browser.lead(to: InternalPage(.notes)) }
+        case "about.github": Pill("打开 GitHub") { Links.openWebsite() }
         case "developer.local": Switch(on: $prefs.developerLocal)
         case "bench": Switch(on: $prefs.bench)
         case "scripting.setURL": Switch(on: $prefs.scriptsSetAddress)

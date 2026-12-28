@@ -4,19 +4,29 @@ import Foundation
 /// A direction a right-button stroke can take. Coordinates are Cocoa screen
 /// coordinates (y grows upward), so `.up` is a stroke toward the top of the
 /// screen.
-enum MouseGestureDirection: String, CaseIterable {
+enum MouseGestureDirection: String, CaseIterable, Codable, Hashable {
     case left = "L"
     case right = "R"
     case up = "U"
     case down = "D"
+
+    var symbol: String {
+        switch self {
+        case .left: return "←"
+        case .right: return "→"
+        case .up: return "↑"
+        case .down: return "↓"
+        }
+    }
 }
 
 /// What a recognized mouse gesture asks the browser or the frontmost app to do.
-enum MouseGestureAction: String, CaseIterable {
+enum MouseGestureAction: String, CaseIterable, Codable, Hashable {
     case back
     case forward
     case reload
     case closeTab
+    case reopenClosedTab
 
     var title: String {
         switch self {
@@ -24,6 +34,7 @@ enum MouseGestureAction: String, CaseIterable {
         case .forward: return "前进"
         case .reload: return "刷新"
         case .closeTab: return "关闭标签页"
+        case .reopenClosedTab: return "恢复关闭的标签页"
         }
     }
 
@@ -34,6 +45,98 @@ enum MouseGestureAction: String, CaseIterable {
         case .forward: return "→"
         case .reload: return "↑↓"
         case .closeTab: return "↓→ / ↓←"
+        case .reopenClosedTab: return "↑←"
+        }
+    }
+}
+
+/// One editable gesture rule: a direction sequence and the action it runs.
+struct MouseGestureBinding: Codable, Equatable, Identifiable {
+    var id: UUID
+    var action: MouseGestureAction
+    var directions: [MouseGestureDirection]
+
+    init(id: UUID = UUID(), action: MouseGestureAction, directions: [MouseGestureDirection]) {
+        self.id = id
+        self.action = action
+        self.directions = directions
+    }
+}
+
+/// The gesture rules, their defaults and the preset strokes the settings
+/// picker offers. A person may keep up to six rules.
+enum MouseGestureBindings {
+    static let maxCount = 6
+    static let maxDirections = 2
+
+    static let defaultRules: [MouseGestureBinding] = [
+        MouseGestureBinding(action: .back, directions: [.left]),
+        MouseGestureBinding(action: .forward, directions: [.right]),
+        MouseGestureBinding(action: .reload, directions: [.up, .down]),
+        MouseGestureBinding(action: .closeTab, directions: [.down, .right]),
+        MouseGestureBinding(action: .closeTab, directions: [.down, .left]),
+        MouseGestureBinding(action: .reopenClosedTab, directions: [.up, .left]),
+    ]
+
+    /// One- and two-direction strokes, the common ones first.
+    static let presetStrokes: [[MouseGestureDirection]] = {
+        var strokes: [[MouseGestureDirection]] = MouseGestureDirection.allCases.map { [$0] }
+        let common: [[MouseGestureDirection]] = [
+            [.up, .down], [.down, .up],
+            [.up, .left], [.up, .right],
+            [.down, .left], [.down, .right],
+            [.left, .right], [.right, .left],
+        ]
+        for stroke in common where !strokes.contains(stroke) { strokes.append(stroke) }
+        for first in MouseGestureDirection.allCases {
+            for second in MouseGestureDirection.allCases {
+                let stroke = [first, second]
+                if !strokes.contains(stroke) { strokes.append(stroke) }
+            }
+        }
+        return strokes
+    }()
+
+    static func strokeText(_ directions: [MouseGestureDirection]) -> String {
+        directions.map(\.symbol).joined()
+    }
+
+    static func decode(_ raw: String) -> [MouseGestureBinding] {
+        guard !raw.isEmpty,
+              let data = raw.data(using: .utf8),
+              let rules = try? JSONDecoder().decode([MouseGestureBinding].self, from: data) else {
+            return defaultRules
+        }
+        return sanitize(rules)
+    }
+
+    static func encode(_ rules: [MouseGestureBinding]) -> String {
+        guard let data = try? JSONEncoder().encode(sanitize(rules)),
+              let text = String(data: data, encoding: .utf8) else { return "" }
+        return text
+    }
+
+    /// Drops empty/overlong rules and duplicate strokes, and caps the list
+    /// at six. Keeps the order, so the first rule for a stroke wins.
+    static func sanitize(_ rules: [MouseGestureBinding]) -> [MouseGestureBinding] {
+        var result: [MouseGestureBinding] = []
+        for rule in rules {
+            guard result.count < maxCount else { break }
+            guard (1...maxDirections).contains(rule.directions.count) else { continue }
+            guard !result.contains(where: { $0.directions == rule.directions }) else { continue }
+            result.append(rule)
+        }
+        return result
+    }
+
+    static func action(for directions: [MouseGestureDirection], rules: [MouseGestureBinding]) -> MouseGestureAction? {
+        rules.first { $0.directions == directions }?.action
+    }
+
+    /// Compare only what the rules do, not the identity UUIDs.
+    static func sameMapping(_ lhs: [MouseGestureBinding], _ rhs: [MouseGestureBinding]) -> Bool {
+        lhs.count == rhs.count && zip(lhs, rhs).allSatisfy {
+            $0.action == $1.action && $0.directions == $1.directions
         }
     }
 }
@@ -104,24 +207,16 @@ struct MouseGestureRecognizer {
         return true
     }
 
-    /// Ends a stroke and returns the action it maps to, if any.
-    mutating func finish() -> MouseGestureAction? {
+    /// Ends a stroke and returns the action its rule maps to, if any.
+    mutating func finish(using rules: [MouseGestureBinding] = MouseGestureBindings.defaultRules) -> MouseGestureAction? {
         guard isActive else { return nil }
-        return Self.action(for: directions)
+        return MouseGestureBindings.action(for: directions, rules: rules)
     }
 
-    /// The action each stroke sequence maps to.
-    ///
-    /// `←` back, `→` forward, `↑↓` reload, and `↓→` / `↓←` close the tab.
-    /// Nothing else fires, so a stray stroke never closes or navigates a page.
+    /// The action each stroke sequence maps to under the built-in defaults.
+    /// Custom rules are resolved by `MouseGestureBindings.action(for:rules:)`.
     static func action(for directions: [MouseGestureDirection]) -> MouseGestureAction? {
-        switch directions {
-        case [.left]: return .back
-        case [.right]: return .forward
-        case [.up, .down]: return .reload
-        case [.down, .right], [.down, .left]: return .closeTab
-        default: return nil
-        }
+        MouseGestureBindings.action(for: directions, rules: MouseGestureBindings.defaultRules)
     }
 
     private static func direction(dx: CGFloat, dy: CGFloat) -> MouseGestureDirection {

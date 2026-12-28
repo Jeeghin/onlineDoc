@@ -186,7 +186,7 @@ final class MouseGestureRuntime {
         current.path.append(point)
         _ = current.recognizer.move(to: point)
         let active = current.recognizer.isActive
-        let action = current.recognizer.finish()
+        let action = current.recognizer.finish(using: Shared.prefs.mouseGestureBindings)
         let source = current.source
         session = nil
         MouseGestureOverlay.shared.finish()
@@ -232,6 +232,7 @@ final class MouseGestureRuntime {
             case .forward: little.tab.forward()
             case .reload: little.tab.reload()
             case .closeTab: little.close()
+            case .reopenClosedTab: little.reopenClosedTab()
             }
             return true
         }
@@ -242,12 +243,14 @@ final class MouseGestureRuntime {
         case .forward: browser.forward()
         case .reload: browser.reload()
         case .closeTab: browser.closeFront()
+        case .reopenClosedTab: browser.reopen()
         }
         return true
     }
 
     /// Sends the standard macOS shortcuts to whatever app is in front:
-    /// ⌘[ back, ⌘] forward, ⌘R reload, ⌘W close tab/window.
+    /// ⌘[ back, ⌘] forward, ⌘R reload, ⌘W close tab/window. Reopening a
+    /// closed tab is browser-only; in another app it does nothing.
     private static func postGlobalShortcut(_ action: MouseGestureAction) {
         let keyCode: CGKeyCode
         switch action {
@@ -255,6 +258,7 @@ final class MouseGestureRuntime {
         case .forward: keyCode = 30   // ]
         case .reload: keyCode = 15    // R
         case .closeTab: keyCode = 13  // W
+        case .reopenClosedTab: return
         }
         let source = CGEventSource(stateID: .hidSystemState)
         guard let down = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: true),
@@ -477,16 +481,37 @@ struct MouseGesturesSettings: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Rule()
-            VStack(alignment: .leading, spacing: 6) {
-                Text("手势映射")
-                    .font(.system(size: 12.5, weight: .medium))
-                    .foregroundStyle(Palette.ink)
-                Text("按住鼠标右键拖动：← 后退 · → 前进 · ↑↓ 刷新 · ↓→ 或 ↓← 关闭标签页")
-                    .font(.system(size: 12))
-                    .foregroundStyle(Palette.ink)
-                Text("普通右键点击仍会打开菜单；划线后松手即执行，不需要额外确认。")
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 8) {
+                    Text("手势映射")
+                        .font(.system(size: 12.5, weight: .medium))
+                        .foregroundStyle(Palette.ink)
+                    Spacer(minLength: 0)
+                    Text("\(prefs.mouseGestureBindings.count)/\(MouseGestureBindings.maxCount)")
+                        .font(.system(size: 11))
+                        .foregroundStyle(Palette.muted)
+                }
+                Text("按住鼠标右键拖动；普通右键点击仍会打开菜单。最多 6 个手势，每个手势支持 1–2 段方向。")
                     .font(.system(size: 11))
                     .foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                ForEach(Array(prefs.mouseGestureBindings.enumerated()), id: \.element.id) { index, _ in
+                    gestureRuleRow(index)
+                }
+                HStack(spacing: 8) {
+                    if prefs.mouseGestureBindings.count < MouseGestureBindings.maxCount {
+                        Pill("添加手势") { addGestureRule() }
+                    }
+                    if !MouseGestureBindings.sameMapping(prefs.mouseGestureBindings, MouseGestureBindings.defaultRules) {
+                        Pill("恢复默认") {
+                            prefs.mouseGestureBindings = MouseGestureBindings.defaultRules
+                        }
+                    }
+                }
+                Text("「恢复关闭的标签页」仅在云文档内生效；其他 App 中该手势不做任何事。")
+                    .font(.system(size: 11))
+                    .foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
@@ -563,6 +588,98 @@ struct MouseGesturesSettings: View {
         }
         .padding(.horizontal, 14)
         .padding(.bottom, 10)
+    }
+
+    @ViewBuilder
+    private func gestureRuleRow(_ index: Int) -> some View {
+        HStack(spacing: 8) {
+            Picker("手势", selection: strokeBinding(index)) {
+                ForEach(MouseGestureBindings.presetStrokes, id: \.self) { directions in
+                    Text(MouseGestureBindings.strokeText(directions))
+                        .tag(directions)
+                }
+            }
+            .labelsHidden()
+            .pickerStyle(.menu)
+            .frame(width: 72)
+
+            Picker("操作", selection: actionBinding(index)) {
+                ForEach(MouseGestureAction.allCases, id: \.self) { action in
+                    Text(action.title)
+                        .tag(action)
+                }
+            }
+            .labelsHidden()
+            .pickerStyle(.menu)
+            .frame(width: 170, alignment: .leading)
+
+            Spacer(minLength: 0)
+
+            Button {
+                removeGestureRule(at: index)
+            } label: {
+                Image(systemName: "minus.circle")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Palette.muted)
+            }
+            .buttonStyle(.plain)
+            .help("删除这个手势")
+        }
+    }
+
+    private func strokeBinding(_ index: Int) -> Binding<[MouseGestureDirection]> {
+        Binding(
+            get: {
+                prefs.mouseGestureBindings.indices.contains(index)
+                    ? prefs.mouseGestureBindings[index].directions
+                    : []
+            },
+            set: { newDirections in
+                var rules = prefs.mouseGestureBindings
+                guard rules.indices.contains(index) else { return }
+                let oldDirections = rules[index].directions
+                if let other = rules.firstIndex(where: {
+                    $0.id != rules[index].id && $0.directions == newDirections
+                }) {
+                    // A chosen stroke already in use swaps places with this row.
+                    rules[other].directions = oldDirections
+                }
+                rules[index].directions = newDirections
+                prefs.mouseGestureBindings = MouseGestureBindings.sanitize(rules)
+            }
+        )
+    }
+
+    private func actionBinding(_ index: Int) -> Binding<MouseGestureAction> {
+        Binding(
+            get: {
+                prefs.mouseGestureBindings.indices.contains(index)
+                    ? prefs.mouseGestureBindings[index].action
+                    : .back
+            },
+            set: { newAction in
+                var rules = prefs.mouseGestureBindings
+                guard rules.indices.contains(index) else { return }
+                rules[index].action = newAction
+                prefs.mouseGestureBindings = MouseGestureBindings.sanitize(rules)
+            }
+        )
+    }
+
+    private func addGestureRule() {
+        var rules = prefs.mouseGestureBindings
+        guard rules.count < MouseGestureBindings.maxCount else { return }
+        let used = Set(rules.map(\.directions))
+        let stroke = MouseGestureBindings.presetStrokes.first { !used.contains($0) } ?? [.up, .left]
+        rules.append(MouseGestureBinding(action: .back, directions: stroke))
+        prefs.mouseGestureBindings = MouseGestureBindings.sanitize(rules)
+    }
+
+    private func removeGestureRule(at index: Int) {
+        var rules = prefs.mouseGestureBindings
+        guard rules.indices.contains(index) else { return }
+        rules.remove(at: index)
+        prefs.mouseGestureBindings = MouseGestureBindings.sanitize(rules)
     }
 
     private var colorBinding: Binding<Color> {

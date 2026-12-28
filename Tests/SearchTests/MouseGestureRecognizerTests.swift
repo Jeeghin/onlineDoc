@@ -26,6 +26,22 @@ struct MouseGestureRecognizerTests {
         #expect(up.directions == [.up] && up.action == nil)
         let upDown = run([CGPoint(x: 100, y: 100), CGPoint(x: 100, y: 140), CGPoint(x: 100, y: 90)])
         #expect(upDown.directions == [.up, .down] && upDown.action == .reload)
+        let upLeft = run([CGPoint(x: 100, y: 100), CGPoint(x: 100, y: 140), CGPoint(x: 60, y: 140)])
+        #expect(upLeft.directions == [.up, .left] && upLeft.action == .reopenClosedTab)
+    }
+
+    @Test func customBindingAndSixRuleLimitWork() {
+        var rules = MouseGestureBindings.defaultRules
+        #expect(rules.count == 6)
+        rules[0] = MouseGestureBinding(action: .reload, directions: [.left])
+        var custom = MouseGestureRecognizer()
+        custom.begin(at: CGPoint(x: 100, y: 100))
+        _ = custom.move(to: CGPoint(x: 60, y: 100))
+        #expect(custom.finish(using: rules) == .reload)
+
+        var extra = rules
+        extra.append(MouseGestureBinding(action: .back, directions: [.right, .left]))
+        #expect(MouseGestureBindings.sanitize(extra).count == 6)
     }
 
     @Test func downThenSideClosesTabAndDownAloneDoesNothing() {

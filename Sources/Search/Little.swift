@@ -115,6 +115,9 @@ final class LittleWindow: NSObject, NSWindowDelegate {
     /// Closed as its button closes it — for the bench.
     func close() { window.performClose(nil) }
 
+    /// Bring back what its browser window last closed (⇧⌘T), from a gesture.
+    func reopenClosedTab() { browser?.reopen() }
+
     /// What it draws, for the bench's picture of it.
     var contentView: NSView? { window.contentView }
 

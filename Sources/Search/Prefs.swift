@@ -2476,6 +2476,10 @@ final class Preferences: ObservableObject {
     @Published var mouseGestureWidth: Double {
         didSet { store.set(mouseGestureWidth, forKey: "mouseGestures.width") }
     }
+    /// 手势映射规则，最多 6 条；以 JSON 字符串保存在偏好设置里。
+    @Published var mouseGestureBindings: [MouseGestureBinding] {
+        didSet { store.set(MouseGestureBindings.encode(mouseGestureBindings), forKey: "mouseGestures.bindings") }
+    }
 
     init() {
         // First of all: whether this is a new install, before anything here
@@ -2489,6 +2493,7 @@ final class Preferences: ObservableObject {
         mouseGestureColor = store.string(forKey: "mouseGestures.color") ?? "#0A84FF"
         let gestureWidth = store.object(forKey: "mouseGestures.width") as? Double ?? 4
         mouseGestureWidth = min(12, max(2, gestureWidth))
+        mouseGestureBindings = MouseGestureBindings.decode(store.string(forKey: "mouseGestures.bindings") ?? "")
         // Carried over from when there were four ways of holding the browser
         // and this was one of them.
         // The Mac's own unless asked otherwise — a Mac in dark mode expects

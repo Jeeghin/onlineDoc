@@ -1256,7 +1256,7 @@ final class Bench {
             // or every version's notes; "on" shows the card in the window, and
             // false puts it away.
             guard Store.testing else { answer(["error": "news only works on a --test run"]); return }
-            guard let release = WhatsNew.releases.first else { answer(["error": "no release has a card"]); return }
+            guard let release = WhatsNew.forkReleases.first else { answer(["error": "no release has a card"]); return }
             if let on = request["on"] as? Bool {
                 browser.newsShowing = on
                 answer(["showing": on])
