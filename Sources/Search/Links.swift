@@ -216,6 +216,8 @@ final class Links: NSObject, NSApplicationDelegate {
         MainActor.assumeIsolated {
             Store.networkOnFirstInput()
             Shared.prefs.followFile()
+            // 鼠标手势的全局事件监听（仅在设置里打开「全局手势」且已授权时启动）。
+            GlobalMouseGestureTap.shared.refresh()
             // The address field from any app, once asked for (Launcher.swift).
             Launcher.shared.start()
             // Live folders fetched, and kept fresh (LiveFolders.swift).

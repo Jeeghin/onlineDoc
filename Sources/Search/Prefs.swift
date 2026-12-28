@@ -2453,6 +2453,30 @@ final class Preferences: ObservableObject {
         didSet { store.set(returnTakesTop, forKey: "field.top") }
     }
 
+    /// 按住鼠标右键划线执行浏览器操作（见 MouseGestures.swift）。默认开启，
+    /// 仅作用于「云文档」的页面内；全局手势由下面的开关另行开启。
+    @Published var mouseGesturesEnabled: Bool {
+        didSet {
+            store.set(mouseGesturesEnabled, forKey: "mouseGestures.enabled")
+            GlobalMouseGestureTap.shared.refresh()
+        }
+    }
+    /// 全局手势：在其他 App 中也可以按住右键划线。默认关闭，需要辅助功能权限。
+    @Published var mouseGesturesGlobal: Bool {
+        didSet {
+            store.set(mouseGesturesGlobal, forKey: "mouseGestures.global")
+            GlobalMouseGestureTap.shared.refresh()
+        }
+    }
+    /// 手势轨迹颜色，格式 #RRGGBB。
+    @Published var mouseGestureColor: String {
+        didSet { store.set(mouseGestureColor, forKey: "mouseGestures.color") }
+    }
+    /// 手势轨迹粗细，单位 pt（2–12）。
+    @Published var mouseGestureWidth: Double {
+        didSet { store.set(mouseGestureWidth, forKey: "mouseGestures.width") }
+    }
+
     init() {
         // First of all: whether this is a new install, before anything here
         // writes a line that would make it look like one from before.
@@ -2460,6 +2484,11 @@ final class Preferences: ObservableObject {
         Preferences.settleLittleLinks(in: store)
         navigationLeft = store.bool(forKey: "toolbar.left")
         compactStrip = store.bool(forKey: "tabs.compact")
+        mouseGesturesEnabled = store.object(forKey: "mouseGestures.enabled") as? Bool ?? true
+        mouseGesturesGlobal = store.bool(forKey: "mouseGestures.global")
+        mouseGestureColor = store.string(forKey: "mouseGestures.color") ?? "#0A84FF"
+        let gestureWidth = store.object(forKey: "mouseGestures.width") as? Double ?? 4
+        mouseGestureWidth = min(12, max(2, gestureWidth))
         // Carried over from when there were four ways of holding the browser
         // and this was one of them.
         // The Mac's own unless asked otherwise — a Mac in dark mode expects

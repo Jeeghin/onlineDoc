@@ -5,7 +5,7 @@
 把飞书等在线文档固定在一个独立的应用里，与日常浏览网页的 Search 分开管理：工作文档用自己的窗口和 Dock 图标，普通链接仍交给主浏览器。
 
 > 这是社区分支，不是 Office Commun 官方产品，与上游没有隶属或背书关系。
-> 当前版本 **0.2**，Fork 自 Search **1.0.30**（上游提交 `24179990`）。
+> 当前版本 **0.3**，Fork 自 Search **1.0.30**（上游提交 `24179990`）。
 
 ![云文档设置界面：白名单与外部浏览器路由](.github/screenshot.jpg)
 
@@ -19,6 +19,10 @@
   - 支持原版 `Search.app` 作为外部浏览器，自动避免「打开自己」的循环。
   - 可通过 `externalRouter.routeManualInput` 决定地址栏手动输入是否也走白名单/外部浏览器（默认开启；蓝名单始终生效）。
 - **本地 HTML 外链**：`.html` / `.htm` / `.xhtml` 文件按白名单之外的链接处理——Finder 双击、拖入应用或页面内点击时交给外部浏览器，不在「云文档」内加载。
+- **鼠标手势**：同一个识别内核支持两种作用域，默认只在「云文档」页面内生效，不需要额外权限。
+  - 按住鼠标右键划线：`←` 后退、`→` 前进、`↑` 刷新、`↓→` / `↓←` 关闭标签页；普通右键点击仍打开原来的菜单。
+  - 在设置 → 通用 → 鼠标手势中可调整轨迹颜色和粗细（2–12 pt）。
+  - 打开「全局手势」后，在其他 App 中按住右键划线也可用（发送标准 macOS 快捷键：`⌘[` 后退、`⌘]` 前进、`⌘R` 刷新、`⌘W` 关闭）。首次开启需在「系统设置 › 隐私与安全性 › 辅助功能」授权；本分支不添加登录项，也不会在关闭窗口后后台常驻。
 - **小窗模式**：新增「复制页面链接」；「在云文档打开」改为「以标签页打开」。
 - **空白标签清理**：外部路由取消导航后，清理因此留下的空白标签页。
 - **旧数据迁移**：首次启动时若存在 `~/Library/Application Support/在线文档`，自动复制到 `~/Library/Application Support/云文档`。
@@ -48,6 +52,7 @@ chmod +x build-online-docs.sh
 
 - 首次启动默认允许 `feishu.cn`、`mp.weixin.qq.com`、`docs.qq.com`、`gemini.google.com`、`deepseek.com` 留在「云文档」内，其他链接交给外部浏览器（默认 Safari，可在设置中更换）。
 - 在设置中可修改蓝名单（域名 → 指定 App）、白名单域名、外部浏览器、以及是否接管地址栏手动输入。
+- 鼠标手势默认在页面内开启；在设置 → 通用 → 鼠标手势中可调整轨迹颜色、粗细，或开启需要辅助功能权限的全局手势。
 - 应用数据默认位于 `~/Library/Application Support/云文档/`。
 - 原版 `Search` 与「云文档」可以同时安装、同时运行，各自拥有独立的窗口、标签页和进程；它们共享系统 WebKit 框架，但不共享内存会话。
 
@@ -64,4 +69,4 @@ chmod +x build-online-docs.sh
 
 ## English summary
 
-**onlineDoc (云文档)** is a community fork of [Search](https://github.com/driceroland/Search) tailored for Chinese document workflows: a dedicated macOS WebKit window for online docs (Feishu by default), with configurable allowlist routing that sends all other links and local HTML files to a chosen external browser. Upstream auto-updates and email opt-ins are disabled in this fork. Licensed under MIT; original copyright © 2026 Office Commun.
+**onlineDoc (云文档)** is a community fork of [Search](https://github.com/driceroland/Search) tailored for Chinese document workflows: a dedicated macOS WebKit window for online docs (Feishu by default), with configurable allowlist routing that sends all other links and local HTML files to a chosen external browser, optional right-button mouse gestures (in-page, plus opt-in global with Accessibility permission), and customizable gesture trail color/width. Upstream auto-updates and email opt-ins are disabled in this fork. Licensed under MIT; original copyright © 2026 Office Commun.

@@ -56,6 +56,13 @@ enum ForkDefaults {
         "externalRouter.browserBundleID": "com.apple.Safari",
         "externalRouter.routeManualInput": true,
 
+        // Mouse gestures: in-app on, global off until the user grants
+        // Accessibility and turns it on; trail blue, 4 pt.
+        "mouseGestures.enabled": true,
+        "mouseGestures.global": false,
+        "mouseGestures.color": "#0A84FF",
+        "mouseGestures.width": 4.0,
+
         // The fork opens straight into the browser: no welcome, no update card.
         "welcomed": true,
         "whatsnew.seen": UpstreamFork.version,

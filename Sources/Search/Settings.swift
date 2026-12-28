@@ -959,6 +959,8 @@ struct SettingsPanel: View {
             }
         case "external.router":
             Switch(on: $externalRouter.enabled)
+        case "mouse.gestures":
+            Switch(on: $prefs.mouseGesturesEnabled)
         case "mail.webmail":
             Picker("", selection: $prefs.webmail) {
                 ForEach(Webmail.allCases) { mail in
@@ -1642,6 +1644,11 @@ struct SettingsPanel: View {
         case "external.router":
             if !searched {
                 ExternalBrowserRouterSettings(router: externalRouter)
+                    .under()
+            }
+        case "mouse.gestures":
+            if !searched {
+                MouseGesturesSettings(prefs: prefs)
                     .under()
             }
         case "spaces.links":

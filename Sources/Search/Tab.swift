@@ -5006,9 +5006,81 @@ final class PageView: WKWebView, NSTextContent {
         super.mouseEntered(with: event)
     }
 
+    /// The right-click that began an in-app mouse gesture, kept so a plain
+    /// right-click can still open WebKit's own menu when the button comes up.
+    private var gestureDownEvent: NSEvent?
+
+    /// In-app mouse gestures are on by default and need no extra permission.
+    /// While the global event tap is running it handles every app, including
+    /// 云文档, so the page does not also start a second gesture.
+    private var usesInAppMouseGestures: Bool {
+        guard Shared.prefs.mouseGesturesEnabled else { return false }
+        if Store.testing, ProcessInfo.processInfo.environment["SEARCH_GESTURES_TEST"] != "1" { return false }
+        guard !GlobalMouseGestureTap.shared.isRunning else { return false }
+        return browser != nil || LittleWindow.all.contains { $0.tab.built === self }
+    }
+
     override func rightMouseDown(with event: NSEvent) {
         if underCover(event, press: true) { return }
+        if usesInAppMouseGestures,
+           event.modifierFlags.intersection([.command, .option, .control, .shift]).isEmpty {
+            gestureDownEvent = event
+            MouseGestureRuntime.shared.begin(at: MouseGestureRuntime.screenPoint(for: event), source: .inApp(self))
+            return
+        }
         super.rightMouseDown(with: event)
+    }
+
+    override func rightMouseDragged(with event: NSEvent) {
+        guard gestureDownEvent != nil else {
+            super.rightMouseDragged(with: event)
+            return
+        }
+        MouseGestureRuntime.shared.move(to: MouseGestureRuntime.screenPoint(for: event))
+    }
+
+    override func rightMouseUp(with event: NSEvent) {
+        guard let down = gestureDownEvent else {
+            super.rightMouseUp(with: event)
+            return
+        }
+        gestureDownEvent = nil
+        let result = MouseGestureRuntime.shared.end(at: MouseGestureRuntime.screenPoint(for: event))
+        if case .click = result {
+            // WebKit builds and opens its own menu (with Search's additions
+            // in willOpenMenu) from rightMouseDown; after a still click that
+            // was held back only to see whether it became a stroke, hand the
+            // saved down event back to it.
+            super.rightMouseDown(with: down)
+        }
+    }
+
+    /// Runs a recognized mouse gesture on the page's tab. Called by the
+    /// shared gesture runtime for both the in-app and global scopes.
+    @discardableResult
+    func performMouseGesture(_ action: MouseGestureAction) -> Bool {
+        if let little = LittleWindow.all.first(where: { $0.tab.built === self }) {
+            switch action {
+            case .back: little.tab.back()
+            case .forward: little.tab.forward()
+            case .reload: little.tab.reload()
+            case .closeTab: little.close()
+            }
+            return true
+        }
+        guard let browser, let tab = browser.tab(for: self) ?? browser.popupTab(for: self) else { return false }
+        switch action {
+        case .back: tab.back()
+        case .forward: tab.forward()
+        case .reload: tab.reload()
+        case .closeTab:
+            if browser.peekInFront, browser.peekTab === tab {
+                browser.closePeek()
+            } else {
+                browser.closeTab(tab)
+            }
+        }
+        return true
     }
 
     /// The side buttons a mouse has for back and forward — button 3 and 4.
