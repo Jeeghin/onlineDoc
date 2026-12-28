@@ -32,7 +32,7 @@ enum MouseGestureAction: String, CaseIterable {
         switch self {
         case .back: return "←"
         case .forward: return "→"
-        case .reload: return "↑"
+        case .reload: return "↑↓"
         case .closeTab: return "↓→ / ↓←"
         }
     }
@@ -112,13 +112,13 @@ struct MouseGestureRecognizer {
 
     /// The action each stroke sequence maps to.
     ///
-    /// `←` back, `→` forward, `↑` reload, and `↓→` / `↓←` close the tab.
+    /// `←` back, `→` forward, `↑↓` reload, and `↓→` / `↓←` close the tab.
     /// Nothing else fires, so a stray stroke never closes or navigates a page.
     static func action(for directions: [MouseGestureDirection]) -> MouseGestureAction? {
         switch directions {
         case [.left]: return .back
         case [.right]: return .forward
-        case [.up]: return .reload
+        case [.up, .down]: return .reload
         case [.down, .right], [.down, .left]: return .closeTab
         default: return nil
         }

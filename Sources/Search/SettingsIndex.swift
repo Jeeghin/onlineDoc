@@ -164,7 +164,7 @@ enum SettingsIndex {
               keys: [ExternalBrowserRouter.enabledKey, ExternalBrowserRouter.domainsKey, ExternalBrowserRouter.browserBundleIDKey, ExternalBrowserRouter.routeManualInputKey, ExternalBrowserRouter.appRulesKey],
               words: ["whitelist", "allowlist", "bluelist", "blue list", "external browser", "edge", "feishu", "lark", "tencent", "docs", "白名单", "蓝名单", "飞书", "腾讯文档", "外部浏览器", "指定应用", "指定 App", "分流", "跳转", "导入", "导出"]),
         .init(id: "mouse.gestures", group: "browser", icon: "hand.draw",
-              title: "鼠标手势", detail: "按住右键划线：← 后退、→ 前进、↑ 刷新、↓→ / ↓← 关闭标签页",
+              title: "鼠标手势", detail: "按住右键划线：← 后退、→ 前进、↑↓ 刷新、↓→ / ↓← 关闭标签页",
               more: "同一个手势识别内核支持两种作用域：默认只在「云文档」页面内生效；打开“全局手势”后，在其他 App 中按住右键划线也可以执行对应操作（需要辅助功能权限，不随登录自动启动；关闭最后一个窗口后会停止全局监听，重新打开窗口后恢复）。轨迹颜色和粗细可自定义；普通右键点击仍打开菜单。",
               keys: ["mouseGestures.enabled", "mouseGestures.global", "mouseGestures.color", "mouseGestures.width"],
               words: ["mouse gesture", "mouse gestures", "gesture", "swipe", "right click", "right drag", "back", "forward", "reload", "close tab", "global", "trail", "鼠标手势", "手势", "右键", "拖拽", "轨迹", "全局", "后退", "前进", "刷新", "关闭"]),

@@ -17,13 +17,15 @@ struct MouseGestureRecognizerTests {
         #expect(!jitter.active && jitter.directions.isEmpty && jitter.action == nil)
     }
 
-    @Test func singleDirectionsMapToPageActions() {
+    @Test func directionsMapToPageActions() {
         let left = run([CGPoint(x: 100, y: 100), CGPoint(x: 60, y: 100)])
         #expect(left.directions == [.left] && left.action == .back)
         let right = run([CGPoint(x: 100, y: 100), CGPoint(x: 140, y: 100)])
         #expect(right.directions == [.right] && right.action == .forward)
         let up = run([CGPoint(x: 100, y: 100), CGPoint(x: 100, y: 140)])
-        #expect(up.directions == [.up] && up.action == .reload)
+        #expect(up.directions == [.up] && up.action == nil)
+        let upDown = run([CGPoint(x: 100, y: 100), CGPoint(x: 100, y: 140), CGPoint(x: 100, y: 90)])
+        #expect(upDown.directions == [.up, .down] && upDown.action == .reload)
     }
 
     @Test func downThenSideClosesTabAndDownAloneDoesNothing() {

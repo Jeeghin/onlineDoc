@@ -481,7 +481,7 @@ struct MouseGesturesSettings: View {
                 Text("手势映射")
                     .font(.system(size: 12.5, weight: .medium))
                     .foregroundStyle(Palette.ink)
-                Text("按住鼠标右键拖动：← 后退 · → 前进 · ↑ 刷新 · ↓→ 或 ↓← 关闭标签页")
+                Text("按住鼠标右键拖动：← 后退 · → 前进 · ↑↓ 刷新 · ↓→ 或 ↓← 关闭标签页")
                     .font(.system(size: 12))
                     .foregroundStyle(Palette.ink)
                 Text("普通右键点击仍会打开菜单；划线后松手即执行，不需要额外确认。")
