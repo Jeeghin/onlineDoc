@@ -279,32 +279,52 @@ final class GlobalMouseGestureTap: ObservableObject {
     private var runLoopSource: CFRunLoopSource?
     private var engaged = false
     private var originalFlags: CGEventFlags = []
-    private var activationObserver: NSObjectProtocol?
+    private var observers: [NSObjectProtocol] = []
 
     private static let syntheticMarker: Int64 = 0x4D47_0001
 
     private init() {
-        activationObserver = NotificationCenter.default.addObserver(
+        let center = NotificationCenter.default
+        observers.append(center.addObserver(
             forName: NSApplication.didBecomeActiveNotification,
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.refresh()
+            MainActor.assumeIsolated { self?.refresh() }
+        })
+        // A window coming or going decides whether global gestures are kept
+        // alive: closing the last window stops the tap (no background
+        // resident); opening a window again starts it back up if asked for.
+        observers.append(center.addObserver(
+            forName: NSWindow.didBecomeKeyNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.refresh() }
+        })
+        observers.append(center.addObserver(
+            forName: NSWindow.willCloseNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated { self?.refresh() }
             }
-        }
+        })
     }
 
     deinit {
-        if let activationObserver {
-            NotificationCenter.default.removeObserver(activationObserver)
+        for observer in observers {
+            NotificationCenter.default.removeObserver(observer)
         }
     }
 
-    /// Starts or stops the tap to match the preferences and Accessibility
-    /// trust. Safe to call often.
+    /// Starts or stops the tap to match the preferences, Accessibility trust
+    /// and whether any 云文档 window is open. Safe to call often.
     func refresh() {
-        let wanted = !Store.testing && Shared.prefs.mouseGesturesEnabled && Shared.prefs.mouseGesturesGlobal
+        let hasWindow = Browsers.all.contains { $0.window?.isVisible == true } || !LittleWindow.all.isEmpty
+        let wanted = !Store.testing && hasWindow
+            && Shared.prefs.mouseGesturesEnabled && Shared.prefs.mouseGesturesGlobal
         if wanted && AXIsProcessTrusted() {
             start()
         } else {
