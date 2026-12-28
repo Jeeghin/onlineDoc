@@ -108,6 +108,7 @@ struct ExternalBrowserRouterTests {
         defer { defaults.removePersistentDomain(forName: suite) }
 
         router.addDomains(from: "notion.so")
+        router.addAppRules(from: "example.com", bundleID: "com.example.BlueApp")
         router.browserBundleID = "com.google.Chrome"
         router.routeManualInput = false
         let exported = try router.exportJSON()
@@ -116,6 +117,7 @@ struct ExternalBrowserRouterTests {
         defer { otherDefaults.removePersistentDomain(forName: otherSuite) }
         try other.importJSON(exported)
         #expect(other.allowedDomains == ["feishu.cn", "mp.weixin.qq.com", "docs.qq.com", "gemini.google.com", "deepseek.com", "notion.so"])
+        #expect(other.appRules == ["example.com": "com.example.BlueApp"])
         #expect(other.browserBundleID == "com.google.Chrome")
         #expect(other.routeManualInput == false)
 
@@ -149,5 +151,83 @@ struct ExternalBrowserRouterTests {
         #expect(opened.count == 2)
         #expect(opened[1].0 == htmlURL)
         #expect(opened[1].1 == "com.apple.Safari")
+    }
+
+    @Test func blueListWinsOverWhitelistAndAppliesToManualInput() {
+        let suite = "com.officecommun.search.router-tests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let blueID = "com.example.BlueApp"
+        let router = ExternalBrowserRouter(
+            store: defaults,
+            openExternalHook: { _, _ in true },
+            resolveAppHook: { $0 == blueID ? URL(fileURLWithPath: "/Applications/BlueApp.app") : nil }
+        )
+
+        #expect(router.addAppRules(from: "feishu.cn", bundleID: blueID) == 1)
+        #expect(router.allowedDomains.contains("feishu.cn") == false)
+        #expect(router.shouldRouteExternally(URL(string: "https://my.feishu.cn/docx/1")!) == true)
+        #expect(router.shouldRouteExternally(URL(string: "https://feishu.cn")!) == true)
+        // Adding the domain back to the whitelist removes the conflicting blue rule.
+        #expect(router.addDomains(from: "feishu.cn") == 1)
+        #expect(router.appRules["feishu.cn"] == nil)
+        #expect(router.shouldRouteExternally(URL(string: "https://feishu.cn")!) == false)
+    }
+
+    @Test func blueListHandsOffToSpecificAppAndGuardsLoops() {
+        var opened: [(URL, String)] = []
+        let suite = "com.officecommun.search.router-tests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let blueID = "com.example.BlueApp"
+        let router = ExternalBrowserRouter(
+            store: defaults,
+            openExternalHook: { url, bundleID in
+                opened.append((url, bundleID))
+                return true
+            },
+            resolveAppHook: { $0 == blueID ? URL(fileURLWithPath: "/Applications/BlueApp.app") : nil }
+        )
+
+        #expect(router.addAppRules(from: "feishu.cn, docs.feishu.cn", bundleID: blueID) == 2)
+        let doc = URL(string: "https://docs.feishu.cn/docx/abc")!
+        #expect(router.shouldRouteExternally(doc) == true)
+        #expect(router.openExternally(doc) == true)
+        #expect(opened.last?.1 == blueID)
+
+        // The app bounces the same URL straight back: hand it to the external browser instead of ping-ponging.
+        #expect(router.shouldRouteExternally(doc) == true)
+        #expect(router.openExternally(doc) == true)
+        #expect(opened.last?.1 == "com.apple.Safari")
+
+        // The guard covers the whole host briefly, then manual input still follows the blue list.
+        let other = URL(string: "https://docs.feishu.cn/docx/other")!
+        #expect(router.shouldRouteExternally(other) == true)
+        #expect(router.openExternally(other) == true)
+        #expect(opened.last?.1 == "com.apple.Safari")
+        #expect(router.shouldRouteExternally(other, isManualInput: true) == true)
+        #expect(router.openExternally(other) == true)
+        #expect(opened.last?.1 == blueID)
+    }
+
+    @Test func blueListFallsBackWhenAppIsMissingAndManualInputStillApplies() {
+        let suite = "com.officecommun.search.router-tests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let blueID = "com.example.BlueApp"
+        let router = ExternalBrowserRouter(
+            store: defaults,
+            openExternalHook: { _, _ in true },
+            resolveAppHook: { $0 == blueID ? URL(fileURLWithPath: "/Applications/BlueApp.app") : nil }
+        )
+
+        // Specific blue rule with a missing app falls through to the parent whitelist.
+        router.addAppRules(from: "docs.feishu.cn", bundleID: "com.example.Missing")
+        #expect(router.shouldRouteExternally(URL(string: "https://docs.feishu.cn/docx/1")!) == false)
+
+        // A blue rule still routes manually typed URLs when manual whitelist routing is off.
+        router.addAppRules(from: "feishu.cn", bundleID: blueID)
+        router.routeManualInput = false
+        #expect(router.shouldRouteExternally(URL(string: "https://feishu.cn/"), isManualInput: true) == true)
     }
 }

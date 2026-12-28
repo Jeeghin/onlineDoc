@@ -2659,7 +2659,7 @@ struct TabMenu: View {
         }
         if let url = tab.address, ExternalBrowserRouter.isWebURL(url) {
             Button(ExternalBrowserRouter.shared.openMenuLabel) {
-                _ = ExternalBrowserRouter.shared.openExternally(url)
+                _ = ExternalBrowserRouter.shared.openExternally(url, ignoringBlueList: true)
             }
         }
         if let browsers = OtherBrowsers(tab.address, from: tab, enabled: browser.prefs.offersOtherBrowsers) {
