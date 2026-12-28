@@ -42,6 +42,18 @@ struct MouseGestureRecognizerTests {
         var extra = rules
         extra.append(MouseGestureBinding(action: .back, directions: [.right, .left]))
         #expect(MouseGestureBindings.sanitize(extra).count == 6)
+
+        var shortcutRules = rules
+        shortcutRules[0] = MouseGestureBinding(
+            action: .customShortcut,
+            directions: [.left],
+            shortcut: MouseGestureShortcut(keyCode: 17, key: "T", command: true, shift: true)
+        )
+        var shortcut = MouseGestureRecognizer()
+        shortcut.begin(at: CGPoint(x: 100, y: 100))
+        _ = shortcut.move(to: CGPoint(x: 60, y: 100))
+        let rule = shortcut.finishRule(using: shortcutRules)
+        #expect(rule?.action == .customShortcut && rule?.shortcut?.display == "⇧⌘T")
     }
 
     @Test func downThenSideClosesTabAndDownAloneDoesNothing() {

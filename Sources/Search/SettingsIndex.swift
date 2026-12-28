@@ -165,7 +165,7 @@ enum SettingsIndex {
               words: ["whitelist", "allowlist", "bluelist", "blue list", "external browser", "edge", "feishu", "lark", "tencent", "docs", "白名单", "蓝名单", "飞书", "腾讯文档", "外部浏览器", "指定应用", "指定 App", "分流", "跳转", "导入", "导出"]),
         .init(id: "mouse.gestures", group: "browser", icon: "hand.draw",
               title: "鼠标手势", detail: "按住右键划线：← 后退、→ 前进、↑↓ 刷新、↓→ / ↓← 关闭、↑← 恢复关闭的标签",
-              more: "同一个手势识别内核支持两种作用域：默认只在「云文档」页面内生效；打开“全局手势”后，在其他 App 中按住右键划线也可以执行对应操作（需要辅助功能权限，不随登录自动启动；关闭最后一个窗口后会停止全局监听，重新打开窗口后恢复）。最多可配置 6 个手势，每个手势支持 1–2 段方向；「恢复关闭的标签页」仅在云文档内生效。轨迹颜色和粗细可自定义；普通右键点击仍打开菜单。",
+              more: "同一个手势识别内核支持两种作用域：默认只在「云文档」页面内生效；打开“全局手势”后，在其他 App 中按住右键划线也可以执行对应操作（需要辅助功能权限，不随登录自动启动；关闭最后一个窗口后会停止全局监听，重新打开窗口后恢复）。最多可配置 6 个手势，每个手势支持 1–2 段方向；全局手势下内置动作会向当前 App 发送标准快捷键（⌘[ / ⌘] / ⌘R / ⌘W / ⇧⌘T），支持该快捷键的浏览器类 App 会响应，不支持的 App 则无反应；也可以把动作设为「自定义快捷键」并录制组合键。轨迹颜色和粗细可自定义；普通右键点击仍打开菜单。",
               keys: ["mouseGestures.enabled", "mouseGestures.global", "mouseGestures.color", "mouseGestures.width", "mouseGestures.bindings"],
               words: ["mouse gesture", "mouse gestures", "gesture", "swipe", "right click", "right drag", "back", "forward", "reload", "close tab", "reopen closed tab", "reopen", "customize", "global", "trail", "鼠标手势", "手势", "自定义", "右键", "拖拽", "轨迹", "全局", "后退", "前进", "刷新", "关闭", "恢复", "重新打开", "刚关闭的标签"]),
         .init(id: "mail.webmail", group: "browser", icon: "envelope",

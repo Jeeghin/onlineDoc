@@ -27,6 +27,7 @@ enum MouseGestureAction: String, CaseIterable, Codable, Hashable {
     case reload
     case closeTab
     case reopenClosedTab
+    case customShortcut
 
     var title: String {
         switch self {
@@ -35,6 +36,7 @@ enum MouseGestureAction: String, CaseIterable, Codable, Hashable {
         case .reload: return "刷新"
         case .closeTab: return "关闭标签页"
         case .reopenClosedTab: return "恢复关闭的标签页"
+        case .customShortcut: return "自定义快捷键"
         }
     }
 
@@ -46,7 +48,24 @@ enum MouseGestureAction: String, CaseIterable, Codable, Hashable {
         case .reload: return "↑↓"
         case .closeTab: return "↓→ / ↓←"
         case .reopenClosedTab: return "↑←"
+        case .customShortcut: return "自定义"
         }
+    }
+}
+
+/// A keyboard shortcut sent to the app in front, for a gesture action that
+/// is not one of the built-in browser actions.
+struct MouseGestureShortcut: Codable, Equatable, Hashable {
+    var keyCode: UInt16
+    var key: String
+    var command = true
+    var shift = false
+    var option = false
+    var control = false
+
+    /// How the shortcut reads in Settings, e.g. ⇧⌘T.
+    var display: String {
+        (control ? "⌃" : "") + (option ? "⌥" : "") + (shift ? "⇧" : "") + (command ? "⌘" : "") + key.uppercased()
     }
 }
 
@@ -55,11 +74,15 @@ struct MouseGestureBinding: Codable, Equatable, Identifiable {
     var id: UUID
     var action: MouseGestureAction
     var directions: [MouseGestureDirection]
+    /// Only used when `action == .customShortcut`.
+    var shortcut: MouseGestureShortcut?
 
-    init(id: UUID = UUID(), action: MouseGestureAction, directions: [MouseGestureDirection]) {
+    init(id: UUID = UUID(), action: MouseGestureAction,
+         directions: [MouseGestureDirection], shortcut: MouseGestureShortcut? = nil) {
         self.id = id
         self.action = action
         self.directions = directions
+        self.shortcut = shortcut
     }
 }
 
@@ -129,8 +152,12 @@ enum MouseGestureBindings {
         return result
     }
 
+    static func rule(for directions: [MouseGestureDirection], rules: [MouseGestureBinding]) -> MouseGestureBinding? {
+        rules.first { $0.directions == directions }
+    }
+
     static func action(for directions: [MouseGestureDirection], rules: [MouseGestureBinding]) -> MouseGestureAction? {
-        rules.first { $0.directions == directions }?.action
+        rule(for: directions, rules: rules)?.action
     }
 
     /// Compare only what the rules do, not the identity UUIDs.
@@ -209,8 +236,13 @@ struct MouseGestureRecognizer {
 
     /// Ends a stroke and returns the action its rule maps to, if any.
     mutating func finish(using rules: [MouseGestureBinding] = MouseGestureBindings.defaultRules) -> MouseGestureAction? {
+        finishRule(using: rules)?.action
+    }
+
+    /// Ends a stroke and returns the whole rule, including a custom shortcut.
+    mutating func finishRule(using rules: [MouseGestureBinding] = MouseGestureBindings.defaultRules) -> MouseGestureBinding? {
         guard isActive else { return nil }
-        return MouseGestureBindings.action(for: directions, rules: rules)
+        return MouseGestureBindings.rule(for: directions, rules: rules)
     }
 
     /// The action each stroke sequence maps to under the built-in defaults.

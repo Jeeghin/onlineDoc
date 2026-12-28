@@ -186,13 +186,13 @@ final class MouseGestureRuntime {
         current.path.append(point)
         _ = current.recognizer.move(to: point)
         let active = current.recognizer.isActive
-        let action = current.recognizer.finish(using: Shared.prefs.mouseGestureBindings)
+        let binding = current.recognizer.finishRule(using: Shared.prefs.mouseGestureBindings)
         let source = current.source
         session = nil
         MouseGestureOverlay.shared.finish()
         guard active else { return .click }
-        if let action { perform(action, source: source) }
-        return .gesture(action)
+        if let binding { perform(binding, source: source) }
+        return .gesture(binding?.action)
     }
 
     func cancel() {
@@ -209,7 +209,14 @@ final class MouseGestureRuntime {
         return NSEvent.mouseLocation
     }
 
-    private func perform(_ action: MouseGestureAction, source: Source) {
+    private func perform(_ binding: MouseGestureBinding, source: Source) {
+        if binding.action == .customShortcut {
+            if let shortcut = binding.shortcut {
+                Self.postKey(keyCode: shortcut.keyCode, flags: shortcut.eventFlags)
+            }
+            return
+        }
+        let action = binding.action
         switch source {
         case .inApp(let page):
             _ = page.performMouseGesture(action)
@@ -233,6 +240,7 @@ final class MouseGestureRuntime {
             case .reload: little.tab.reload()
             case .closeTab: little.close()
             case .reopenClosedTab: little.reopenClosedTab()
+            case .customShortcut: return false
             }
             return true
         }
@@ -244,29 +252,49 @@ final class MouseGestureRuntime {
         case .reload: browser.reload()
         case .closeTab: browser.closeFront()
         case .reopenClosedTab: browser.reopen()
+        case .customShortcut: return false
         }
         return true
     }
 
     /// Sends the standard macOS shortcuts to whatever app is in front:
-    /// ⌘[ back, ⌘] forward, ⌘R reload, ⌘W close tab/window. Reopening a
-    /// closed tab is browser-only; in another app it does nothing.
+    /// ⌘[ back, ⌘] forward, ⌘R reload, ⌘W close tab/window, ⇧⌘T reopen
+    /// closed tab. Apps that don't know a shortcut simply ignore it.
     private static func postGlobalShortcut(_ action: MouseGestureAction) {
         let keyCode: CGKeyCode
+        var flags: CGEventFlags = .maskCommand
         switch action {
         case .back: keyCode = 33      // [
         case .forward: keyCode = 30   // ]
         case .reload: keyCode = 15    // R
         case .closeTab: keyCode = 13  // W
-        case .reopenClosedTab: return
+        case .reopenClosedTab:
+            keyCode = 17              // T
+            flags.insert(.maskShift)
+        case .customShortcut: return
         }
+        postKey(keyCode: keyCode, flags: flags)
+    }
+
+    private static func postKey(keyCode: CGKeyCode, flags: CGEventFlags) {
         let source = CGEventSource(stateID: .hidSystemState)
         guard let down = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: true),
               let up = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: false) else { return }
-        down.flags = .maskCommand
-        up.flags = .maskCommand
+        down.flags = flags
+        up.flags = flags
         down.post(tap: .cghidEventTap)
         up.post(tap: .cghidEventTap)
+    }
+}
+
+private extension MouseGestureShortcut {
+    var eventFlags: CGEventFlags {
+        var flags: CGEventFlags = []
+        if command { flags.insert(.maskCommand) }
+        if shift { flags.insert(.maskShift) }
+        if option { flags.insert(.maskAlternate) }
+        if control { flags.insert(.maskControl) }
+        return flags
     }
 }
 
@@ -477,6 +505,8 @@ struct MouseGesturesSettings: View {
     @ObservedObject var prefs: Preferences
     @ObservedObject private var globalTap = GlobalMouseGestureTap.shared
     @State private var trusted = AXIsProcessTrusted()
+    @State private var recordingRule: UUID?
+    @State private var shortcutMonitor: Any?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -508,7 +538,7 @@ struct MouseGesturesSettings: View {
                         }
                     }
                 }
-                Text("「恢复关闭的标签页」仅在云文档内生效；其他 App 中该手势不做任何事。")
+                Text("全局手势下，内置动作会向当前 App 发送标准快捷键：⌘[ 后退、⌘] 前进、⌘R 刷新、⌘W 关闭、⇧⌘T 恢复关闭的标签页；支持这些快捷键的 App 会响应，不支持的 App 则没有反应。选「自定义快捷键」可录制任意组合键并发送给当前 App。")
                     .font(.system(size: 11))
                     .foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -554,6 +584,7 @@ struct MouseGesturesSettings: View {
             trusted = AXIsProcessTrusted()
             GlobalMouseGestureTap.shared.refresh()
         }
+        .onDisappear { stopRecording() }
     }
 
     @ViewBuilder
@@ -592,39 +623,113 @@ struct MouseGesturesSettings: View {
 
     @ViewBuilder
     private func gestureRuleRow(_ index: Int) -> some View {
-        HStack(spacing: 8) {
-            Picker("手势", selection: strokeBinding(index)) {
-                ForEach(MouseGestureBindings.presetStrokes, id: \.self) { directions in
-                    Text(MouseGestureBindings.strokeText(directions))
-                        .tag(directions)
+        let rule = prefs.mouseGestureBindings.indices.contains(index) ? prefs.mouseGestureBindings[index] : nil
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                Picker("手势", selection: strokeBinding(index)) {
+                    ForEach(MouseGestureBindings.presetStrokes, id: \.self) { directions in
+                        Text(MouseGestureBindings.strokeText(directions))
+                            .tag(directions)
+                    }
                 }
-            }
-            .labelsHidden()
-            .pickerStyle(.menu)
-            .frame(width: 72)
+                .labelsHidden()
+                .pickerStyle(.menu)
+                .frame(width: 72)
 
-            Picker("操作", selection: actionBinding(index)) {
-                ForEach(MouseGestureAction.allCases, id: \.self) { action in
-                    Text(action.title)
-                        .tag(action)
+                Picker("操作", selection: actionBinding(index)) {
+                    ForEach(MouseGestureAction.allCases, id: \.self) { action in
+                        Text(action.title)
+                            .tag(action)
+                    }
                 }
-            }
-            .labelsHidden()
-            .pickerStyle(.menu)
-            .frame(width: 170, alignment: .leading)
+                .labelsHidden()
+                .pickerStyle(.menu)
+                .frame(width: 170, alignment: .leading)
 
-            Spacer(minLength: 0)
+                Spacer(minLength: 0)
 
-            Button {
-                removeGestureRule(at: index)
-            } label: {
-                Image(systemName: "minus.circle")
-                    .font(.system(size: 13))
-                    .foregroundStyle(Palette.muted)
+                Button {
+                    removeGestureRule(at: index)
+                } label: {
+                    Image(systemName: "minus.circle")
+                        .font(.system(size: 13))
+                        .foregroundStyle(Palette.muted)
+                }
+                .buttonStyle(.plain)
+                .help("删除这个手势")
             }
-            .buttonStyle(.plain)
-            .help("删除这个手势")
+            if let rule, rule.action == .customShortcut {
+                HStack(spacing: 6) {
+                    Text("发送快捷键：")
+                        .font(.system(size: 11))
+                        .foregroundStyle(Palette.muted)
+                    Pill(recordingRule == rule.id ? "请按快捷键…" : (rule.shortcut?.display ?? "录制快捷键")) {
+                        if recordingRule == rule.id {
+                            stopRecording()
+                        } else {
+                            startRecording(for: rule.id)
+                        }
+                    }
+                    if recordingRule == rule.id {
+                        Text("按 Esc 取消")
+                            .font(.system(size: 11))
+                            .foregroundStyle(Palette.faint)
+                    } else if rule.shortcut == nil {
+                        Text("尚未录制")
+                            .font(.system(size: 11))
+                            .foregroundStyle(Palette.faint)
+                    } else {
+                        Text("点击重新录制")
+                            .font(.system(size: 11))
+                            .foregroundStyle(Palette.faint)
+                    }
+                }
+                .padding(.leading, 2)
+            }
         }
+    }
+
+    private func startRecording(for id: UUID) {
+        stopRecording()
+        recordingRule = id
+        shortcutMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { event in
+            if event.keyCode == 53 { // Esc cancels.
+                DispatchQueue.main.async { stopRecording() }
+                return nil
+            }
+            let flags = event.modifierFlags.intersection([.command, .shift, .option, .control])
+            guard !flags.isEmpty,
+                  let chars = event.charactersIgnoringModifiers?.uppercased(),
+                  chars.count == 1 else { return nil }
+            let shortcut = MouseGestureShortcut(
+                keyCode: event.keyCode,
+                key: String(chars),
+                command: flags.contains(.command),
+                shift: flags.contains(.shift),
+                option: flags.contains(.option),
+                control: flags.contains(.control)
+            )
+            DispatchQueue.main.async {
+                assignShortcut(shortcut, to: id)
+                stopRecording()
+            }
+            return nil
+        }
+    }
+
+    private func stopRecording() {
+        if let monitor = shortcutMonitor {
+            NSEvent.removeMonitor(monitor)
+            shortcutMonitor = nil
+        }
+        recordingRule = nil
+    }
+
+    private func assignShortcut(_ shortcut: MouseGestureShortcut, to id: UUID) {
+        var rules = prefs.mouseGestureBindings
+        guard let index = rules.firstIndex(where: { $0.id == id }) else { return }
+        rules[index].shortcut = shortcut
+        prefs.mouseGestureBindings = MouseGestureBindings.sanitize(rules)
     }
 
     private func strokeBinding(_ index: Int) -> Binding<[MouseGestureDirection]> {

@@ -5066,6 +5066,7 @@ final class PageView: WKWebView, NSTextContent {
             case .reload: little.tab.reload()
             case .closeTab: little.close()
             case .reopenClosedTab: little.reopenClosedTab()
+            case .customShortcut: return false
             }
             return true
         }
@@ -5082,6 +5083,8 @@ final class PageView: WKWebView, NSTextContent {
             }
         case .reopenClosedTab:
             browser.reopen()
+        case .customShortcut:
+            return false
         }
         return true
     }

@@ -2,7 +2,7 @@ import Foundation
 
 /// Provenance of this fork, shown in About and used for fork-wide defaults.
 enum UpstreamFork {
-    static let version = "0.4"
+    static let version = "0.4.1"
     static let upstreamName = "Search"
     static let upstreamVersion = "1.0.30"
     static let upstreamCommit = "24179990"

@@ -521,11 +521,27 @@ enum WhatsNew {
     /// 云文档自己的版本卡片；界面上显示的更新内容只来自这里，不再展示
     /// 上游 Search 的发布历史。
     static let forkReleases: [Release] = [
+        Release(version: "0.4.1", changes: 2,
+                settings: ["mouse.gestures"],
+                lines: [
+                    "全局手势 ↑← 现在向其他 App 发送 ⇧⌘T，支持该快捷键的浏览器类 App 可恢复刚关闭的标签页；不支持的 App 没有反应。",
+                    "手势动作新增「自定义快捷键」，可录制任意组合键并发送给当前 App。",
+                ],
+                highlights: [
+                    Highlight(symbol: "arrow.uturn.backward", title: "跨 App 恢复关闭的标签页",
+                              text: "在其他浏览器中划 ↑← 会发送 ⇧⌘T，支持该快捷键的 App 都能恢复刚关闭的标签页。"),
+                    Highlight(symbol: "globe", title: "浏览器类 App 通用",
+                              text: "Safari、Chrome、Edge 等遵循标准快捷键的浏览器都会响应；不支持的 App 不会发生任何事。"),
+                    Highlight(symbol: "keyboard", title: "自定义快捷键动作",
+                              text: "手势动作新增「自定义快捷键」，可录制任意组合键并发送给当前 App。"),
+                    Highlight(symbol: "slider.horizontal.3", title: "最多六个手势",
+                              text: "在设置 › 通用 › 鼠标手势里继续添加、删除或恢复默认，最多 6 条规则。"),
+                ]),
         Release(version: "0.4", changes: 4,
                 settings: ["mouse.gestures"],
                 lines: [
                     "更新内容改为云文档自己的版本历史。",
-                    "新增 ↑← 手势，用来恢复刚刚关闭的标签页（仅在云文档内生效）。",
+                    "新增 ↑← 手势，用来恢复刚刚关闭的标签页。",
                     "鼠标手势支持自定义，最多 6 个手势，可添加、删除或恢复默认。",
                     "设置 › 关于新增 GitHub 仓库入口，可直接跳到项目主页。",
                 ],
@@ -668,11 +684,21 @@ enum WhatsNew {
     /// Newest first: 云文档's own version history, not upstream Search's.
     static let notes: [Notes] = [
         Notes(
+            version: "0.4.1", date: "2026-12-28",
+            headline: "「恢复关闭的标签页」手势支持其他浏览器类 App，并新增自定义快捷键动作。",
+            new: [
+                "全局手势 ↑← 向其他 App 发送 ⇧⌘T：Safari、Chrome、Edge 等支持该快捷键的浏览器可恢复刚关闭的标签页；不支持的 App（如飞书）不会响应。",
+                "手势动作新增「自定义快捷键」，可录制任意组合键并发送给当前 App。",
+            ],
+            better: [],
+            fixed: []
+        ),
+        Notes(
             version: "0.4", date: "2026-12-28",
             headline: "云文档自己的更新记录、可自定义的鼠标手势，以及关于页的 GitHub 入口。",
             new: [
                 "更新内容改为云文档自己的版本历史，不再显示 Search 浏览器的历史记录。",
-                "新增 ↑← 手势，用来恢复刚刚关闭的标签页（仅在云文档内生效）。",
+                "新增 ↑← 手势，用来恢复刚刚关闭的标签页。",
                 "鼠标手势支持自定义：最多 6 个手势，每个手势支持 1–2 段方向，可添加、删除或恢复默认。",
                 "设置 › 关于新增 GitHub 仓库入口，可直接跳转到项目主页。",
             ],
